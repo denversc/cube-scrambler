@@ -107,12 +107,31 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (positionals.length !== 1 || !VALID_FIELDS.includes(positionals[0] as Field)) {
-    throw new Error(USAGE);
+  if (positionals.length === 0) {
+    console.error("Error: missing required field argument.");
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (positionals.length > 1) {
+    console.error(`Error: expected exactly 1 field argument, got ${positionals.length}.`);
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
+  }
+
+  const field = positionals[0]!;
+  if (!VALID_FIELDS.includes(field as Field)) {
+    console.error(`Error: invalid field "${field}".`);
+    console.error(`Valid fields: ${VALID_FIELDS.join(", ")}`);
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
   }
 
   const info = await readVersionInfo();
-  console.log(getFieldValue(info, positionals[0] as Field));
+  console.log(getFieldValue(info, field as Field));
 }
 
 if (import.meta.main) {
