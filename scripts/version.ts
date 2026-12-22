@@ -68,7 +68,7 @@ function parseCliArguments(): ParsedArguments {
 
   const field = positionals[0]!;
   if (!VALID_FIELDS.includes(field as Field)) {
-    console.error(`Error: invalid field "${field}".`);
+    console.error(`Error: invalid field: ${field}`);
     console.error(`Valid fields: ${VALID_FIELDS.join(", ")}`);
     return { kind: "error" };
   }
