@@ -99,10 +99,27 @@ jobs:
       - name: apply android launcher icons
         run: cp -r assets/android/res/. android/app/src/main/res/
 
+      - name: read app version from package.json
+        id: app_info
+        run: |
+          version="$(bun scripts/version.ts package.json version)"
+          version_code="$(bun scripts/version.ts package.json version-code)"
+          {
+            echo "version=$version"
+            echo "version-code=$version_code"
+          } >> "$GITHUB_OUTPUT"
+          echo "Prepared Android version metadata: ${version} (versionCode=${version_code})"
+
       - name: assemble debug and release apks
+        env:
+          VERSION: ${{ steps.app_info.outputs.version }}
+          VERSION_CODE: ${{ steps.app_info.outputs.version-code }}
         run: |
           ./android/gradlew -p android \
             --init-script "${PWD}/scripts/sign_release_with_debug.gradle" \
+            --init-script "${PWD}/scripts/set_android_version.gradle" \
+            -PappVersionName="$VERSION" \
+            -PappVersionCode="$VERSION_CODE" \
             assembleDebug assembleRelease
 
       - name: save gradle cache

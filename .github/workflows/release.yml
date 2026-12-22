@@ -40,6 +40,7 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.app_info.outputs.version }}
+      version-code: ${{ steps.app_info.outputs.version-code }}
       tag: ${{ steps.app_info.outputs.tag }}
       release-apk-name: ${{ steps.app_info.outputs.release-apk-name }}
       debug-apk-name: ${{ steps.app_info.outputs.debug-apk-name }}
@@ -114,19 +115,17 @@ jobs:
       - name: read app version from package.json
         id: app_info
         run: |
-          version="$(bun -e 'const pkg = await Bun.file("package.json").json(); console.log(pkg.version);')"
-          if [[ -z "$version" ]]; then
-            echo "::error::Failed to read version from package.json"
-            exit 1
-          fi
-          tag="v${version}"
+          version="$(bun scripts/version.ts --forbid-dev package.json version)"
+          version_code="$(bun scripts/version.ts --forbid-dev package.json version-code)"
+          tag="$(bun scripts/version.ts --forbid-dev package.json tag)"
           {
             echo "version=$version"
+            echo "version-code=$version_code"
             echo "tag=$tag"
             echo "release-apk-name=${ASSET_PREFIX}-${tag}-release.apk"
             echo "debug-apk-name=${ASSET_PREFIX}-${tag}-debug.apk"
           } >> "$GITHUB_OUTPUT"
-          echo "Prepared release metadata for ${tag}"
+          echo "Prepared release metadata for ${tag} (versionCode=${version_code})"
 
       - name: build capacitor web bundle
         run: bun run build:capacitor
@@ -141,7 +140,16 @@ jobs:
         run: cp -r assets/android/res/. android/app/src/main/res/
 
       - name: assemble debug and release apks
-        run: ./android/gradlew -p android --no-daemon assembleDebug assembleRelease
+        env:
+          VERSION: ${{ steps.app_info.outputs.version }}
+          VERSION_CODE: ${{ steps.app_info.outputs.version-code }}
+        run: |
+          ./android/gradlew -p android \
+            --no-daemon \
+            --init-script "${PWD}/scripts/set_android_version.gradle" \
+            -PappVersionName="$VERSION" \
+            -PappVersionCode="$VERSION_CODE" \
+            assembleDebug assembleRelease
 
       - name: stage built apks
         env:
@@ -263,6 +271,7 @@ jobs:
     env:
       COMMIT: ${{ inputs.commit }}
       VERSION: ${{ needs.android-build.outputs.version }}
+      VERSION_CODE: ${{ needs.android-build.outputs.version-code }}
       TAG: ${{ needs.android-build.outputs.tag }}
       RELEASE_APK_NAME: ${{ needs.android-build.outputs.release-apk-name }}
       DEBUG_APK_NAME: ${{ needs.android-build.outputs.debug-apk-name }}
@@ -296,7 +305,7 @@ jobs:
         run: |
           cat <<EOF > "$RUNNER_TEMP/release-notes.md"
           - **Commit**: \`$COMMIT\`
-          - **Version**: \`$VERSION\`
+          - **Version**: \`$VERSION\` (versionCode \`$VERSION_CODE\`)
           - **Release APK**: \`$RELEASE_APK_NAME\` (SHA-256: \`$RELEASE_APK_SHA256\`)
           - **Debug APK**: \`$DEBUG_APK_NAME\` (SHA-256: \`$DEBUG_APK_SHA256\`)
           - **Release Signing Cert SHA-256**: \`$CERT_SHA256\`
