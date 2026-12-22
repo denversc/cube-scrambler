@@ -14,6 +14,18 @@
             mode === "dark" ||
             (mode === "auto" && globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.dataset.theme = isDark ? "dark" : "light";
+          const cubeScale = JSON.parse(
+            globalThis.localStorage.getItem("algorithmCubeScale") ?? "null",
+          );
+          if (typeof cubeScale === "number" && cubeScale >= 50 && cubeScale <= 200) {
+            document.documentElement.style.setProperty("--cube-scale", String(cubeScale / 100));
+          }
+          const textScale = JSON.parse(
+            globalThis.localStorage.getItem("algorithmTextScale") ?? "null",
+          );
+          if (typeof textScale === "number" && textScale >= 50 && textScale <= 200) {
+            document.documentElement.style.setProperty("--text-scale", String(textScale / 100));
+          }
         } catch {
           // Ignore storage errors and fall back to default theme styles.
         }
@@ -35,6 +47,8 @@
         --arrow-color: #f8fafc;
         --arrow-shadow: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
         --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
+        --cube-scale: 1;
+        --text-scale: 1;
       }
 
       :root[data-theme="dark"] {
@@ -241,15 +255,78 @@
       .alg-cell {
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-        font-size: 0.95rem;
+        font-size: calc(0.95rem * var(--text-scale));
         font-weight: 600;
         letter-spacing: -0.01em;
       }
 
       .case-diagram {
-        width: 120px;
-        height: 120px;
+        width: calc(120px * var(--cube-scale));
+        height: calc(120px * var(--cube-scale));
         flex-shrink: 0;
+      }
+
+      .scale-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 16px 28px;
+        padding: 14px 18px;
+      }
+
+      .stepper-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .stepper-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .stepper button {
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 6px 12px;
+        transition: background-color 0.15s ease;
+      }
+
+      .stepper button:hover:not(:disabled) {
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .stepper button:disabled {
+        color: var(--text-muted);
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .stepper .stepper-value {
+        min-width: 56px;
+        font-size: 0.82rem;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        border-inline: 1px solid var(--border);
+        padding: 6px 8px;
       }
 
       section[aria-label="2-Look PLL"] .case-diagram line {
@@ -1574,6 +1651,43 @@
             </tr>
           </tbody>
         </table>
+      </section>
+
+      <section class="card scale-controls" aria-label="Display size controls">
+        <div class="stepper-group">
+          <span class="stepper-label">Cubes</span>
+          <div class="stepper">
+            <button id="cube-scale-down" type="button" aria-label="Decrease cube size">
+              &minus;
+            </button>
+            <button
+              id="cube-scale-reset"
+              class="stepper-value"
+              type="button"
+              title="Reset cube size to 100%"
+            >
+              100%
+            </button>
+            <button id="cube-scale-up" type="button" aria-label="Increase cube size">+</button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Text</span>
+          <div class="stepper">
+            <button id="text-scale-down" type="button" aria-label="Decrease text size">
+              &minus;
+            </button>
+            <button
+              id="text-scale-reset"
+              class="stepper-value"
+              type="button"
+              title="Reset text size to 100%"
+            >
+              100%
+            </button>
+            <button id="text-scale-up" type="button" aria-label="Increase text size">+</button>
+          </div>
+        </div>
       </section>
     </main>
     <script type="module" src="./algorithms.ts"></script>

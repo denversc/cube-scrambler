@@ -8,7 +8,28 @@ const THEME_LABELS: Readonly<Record<ThemeMode, string>> = {
   light: "Light",
 };
 
+const SCALE_DEFAULT = 100;
+const SCALE_MAX = 200;
+const SCALE_MIN = 50;
+const SCALE_STEP = 10;
+
+interface ScaleControl {
+  cssVariable: string;
+  downButton: HTMLButtonElement;
+  getStoredValue: () => number | undefined;
+  resetButton: HTMLButtonElement;
+  setStoredValue: (value: number) => void;
+  upButton: HTMLButtonElement;
+}
+
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+function applyScale(control: ScaleControl, percent: number) {
+  document.documentElement.style.setProperty(control.cssVariable, String(percent / 100));
+  control.resetButton.textContent = `${percent}%`;
+  control.downButton.disabled = percent <= SCALE_MIN;
+  control.upButton.disabled = percent >= SCALE_MAX;
+}
 
 function applyTheme(themeButton: HTMLButtonElement, mode: ThemeMode) {
   const isDark =
@@ -21,6 +42,30 @@ function applyTheme(themeButton: HTMLButtonElement, mode: ThemeMode) {
   themeButton.setAttribute("aria-label", label);
   themeButton.title = label;
   themeButton.replaceChildren(createThemeIcon(mode));
+}
+
+function bindScaleControl(control: ScaleControl) {
+  const getCurrent = () => clampScale(control.getStoredValue() ?? SCALE_DEFAULT);
+  const update = (nextPercent: number) => {
+    const clamped = clampScale(nextPercent);
+    control.setStoredValue(clamped);
+    applyScale(control, clamped);
+  };
+
+  applyScale(control, getCurrent());
+  control.downButton.addEventListener("click", () => {
+    update(getCurrent() - SCALE_STEP);
+  });
+  control.resetButton.addEventListener("click", () => {
+    update(SCALE_DEFAULT);
+  });
+  control.upButton.addEventListener("click", () => {
+    update(getCurrent() + SCALE_STEP);
+  });
+}
+
+function clampScale(value: number): number {
+  return Math.min(SCALE_MAX, Math.max(SCALE_MIN, value));
 }
 
 function createThemeIcon(mode: ThemeMode): SVGSVGElement {
@@ -80,6 +125,14 @@ function createThemeIcon(mode: ThemeMode): SVGSVGElement {
   return svg;
 }
 
+function getButton(selector: string): HTMLButtonElement {
+  const element = document.querySelector(selector);
+  if (!(element instanceof HTMLButtonElement)) {
+    throw new TypeError(`unable to find ${selector} [err5m8rp2x]`);
+  }
+  return element;
+}
+
 function getNextThemeMode(current: ThemeMode): ThemeMode {
   const index = THEME_MODE_ORDER.indexOf(current);
   return THEME_MODE_ORDER[(index + 1) % THEME_MODE_ORDER.length]!;
@@ -104,6 +157,28 @@ function main() {
     if ((state.themeMode ?? "auto") === "auto") {
       applyTheme(themeButton, "auto");
     }
+  });
+
+  bindScaleControl({
+    cssVariable: "--cube-scale",
+    downButton: getButton("#cube-scale-down"),
+    getStoredValue: () => state.algorithmCubeScale,
+    resetButton: getButton("#cube-scale-reset"),
+    setStoredValue: value => {
+      state.algorithmCubeScale = value;
+    },
+    upButton: getButton("#cube-scale-up"),
+  });
+
+  bindScaleControl({
+    cssVariable: "--text-scale",
+    downButton: getButton("#text-scale-down"),
+    getStoredValue: () => state.algorithmTextScale,
+    resetButton: getButton("#text-scale-reset"),
+    setStoredValue: value => {
+      state.algorithmTextScale = value;
+    },
+    upButton: getButton("#text-scale-up"),
   });
 }
 

@@ -1,6 +1,8 @@
 import { isMove, type Move } from "../cube";
 
 export interface State {
+  algorithmCubeScale: number | undefined;
+  algorithmTextScale: number | undefined;
   lastScramble: Move[] | undefined;
   themeMode: ThemeMode | undefined;
 }
@@ -8,6 +10,8 @@ export interface State {
 export type ThemeMode = "auto" | "dark" | "light";
 
 const Keys = Object.freeze({
+  algorithmCubeScale: "algorithmCubeScale",
+  algorithmTextScale: "algorithmTextScale",
   lastScramble: "lastScramble",
   themeMode: "themeMode",
 } as const);
@@ -20,6 +24,22 @@ interface ValueAsserter<T> {
 }
 
 class StateImpl implements State {
+  get algorithmCubeScale(): number | undefined {
+    return this.#values.algorithmCubeScale.load();
+  }
+
+  set algorithmCubeScale(value: number | undefined) {
+    this.#values.algorithmCubeScale.store(value);
+  }
+
+  get algorithmTextScale(): number | undefined {
+    return this.#values.algorithmTextScale.load();
+  }
+
+  set algorithmTextScale(value: number | undefined) {
+    this.#values.algorithmTextScale.store(value);
+  }
+
   get lastScramble(): Move[] | undefined {
     return this.#values.lastScramble.load();
   }
@@ -40,6 +60,8 @@ class StateImpl implements State {
 
   constructor(storage: Storage | undefined) {
     this.#values = Object.freeze({
+      algorithmCubeScale: new StateValue(storage, Keys.algorithmCubeScale, isScalePercent),
+      algorithmTextScale: new StateValue(storage, Keys.algorithmTextScale, isScalePercent),
       lastScramble: new StateValue(storage, Keys.lastScramble, isMoveArray),
       themeMode: new StateValue(storage, Keys.themeMode, isThemeMode),
     });
@@ -106,6 +128,10 @@ function getStorage(): Storage | undefined {
 
 function isMoveArray(value: unknown): value is Move[] {
   return Array.isArray(value) && value.every(item => isMove(item));
+}
+
+function isScalePercent(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 50 && value <= 200;
 }
 
 function isThemeMode(value: unknown): value is ThemeMode {
