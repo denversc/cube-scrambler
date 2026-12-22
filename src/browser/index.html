@@ -274,33 +274,31 @@
         background-color: #f97316;
       }
 
-      .shortcut-hint {
-        margin: -8px 0 0;
-        font-size: 0.78rem;
-        color: var(--text-muted);
-      }
-
-      .shortcut-hint kbd {
-        display: inline-block;
-        padding: 1px 6px;
-        font-family: inherit;
-        font-size: 0.72rem;
-        font-weight: 500;
-        color: var(--text);
-        background-color: var(--surface);
-        border: 1px solid var(--border);
-        border-bottom-width: 2px;
-        border-radius: 5px;
-      }
-
-      #app-version {
+      .app-footer {
         margin-top: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
         font-size: 0.75rem;
         color: var(--text-muted);
       }
 
+      .shortcut-hint {
+        color: #8c959f;
+      }
+
+      .footer-separator {
+        color: #c8cdd5;
+      }
+
+      #app-version {
+        color: var(--text-muted);
+      }
+
       @media (hover: none) and (pointer: coarse) {
-        .shortcut-hint {
+        .shortcut-hint,
+        .footer-separator {
           display: none;
         }
       }
@@ -326,8 +324,9 @@
         </a>
       </header>
 
-      <button id="generate-button" type="button">Generate New Scramble</button>
-      <p class="shortcut-hint">Press <kbd>Space</kbd> for a new scramble</p>
+      <button id="generate-button" type="button" aria-keyshortcuts="Space">
+        Generate New Scramble
+      </button>
 
       <section class="card scramble-card" aria-label="Scramble sequence">
         <div class="card-header">
@@ -359,7 +358,11 @@
         <div id="cube-container"></div>
       </section>
 
-      <footer id="app-version"></footer>
+      <footer class="app-footer">
+        <span class="shortcut-hint">Press Space for a new scramble</span>
+        <span class="footer-separator" aria-hidden="true">·</span>
+        <span id="app-version"></span>
+      </footer>
     </main>
     <script type="module" src="./index.ts"></script>
   </body>
