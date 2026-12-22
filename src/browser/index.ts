@@ -87,16 +87,19 @@ function createThemeIcon(mode: ThemeMode): SVGSVGElement {
     path.setAttribute("d", "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z");
     svg.append(path);
   } else {
-    const circle = document.createElementNS(SVG_NAMESPACE, "circle");
-    circle.setAttribute("cx", "12");
-    circle.setAttribute("cy", "12");
-    circle.setAttribute("r", "8.5");
-    svg.append(circle);
+    const screen = document.createElementNS(SVG_NAMESPACE, "rect");
+    screen.setAttribute("x", "2");
+    screen.setAttribute("y", "3");
+    screen.setAttribute("width", "20");
+    screen.setAttribute("height", "14");
+    screen.setAttribute("rx", "2");
+    svg.append(screen);
 
-    const half = document.createElementNS(SVG_NAMESPACE, "path");
-    half.setAttribute("d", "M12 3.5a8.5 8.5 0 0 1 0 17z");
-    half.setAttribute("fill", "currentColor");
-    svg.append(half);
+    for (const d of ["M8 21h8", "M12 17v4"]) {
+      const path = document.createElementNS(SVG_NAMESPACE, "path");
+      path.setAttribute("d", d);
+      svg.append(path);
+    }
   }
 
   return svg;
