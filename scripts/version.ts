@@ -1,3 +1,19 @@
+// Small CLI that reads `version` from `package.json` and prints semver parts or the Android versionCode.
+// Used by CI and release workflows so they don't duplicate brittle shell parsing logic.
+//
+// How to use it:
+// Pass the field you want as a single argument, for example:
+//   bun scripts/version.ts version       # 1.2.0
+//   bun scripts/version.ts tag           # v1.2.0
+//   bun scripts/version.ts major         # 1
+//   bun scripts/version.ts minor         # 2
+//   bun scripts/version.ts patch         # 0
+//   bun scripts/version.ts version-code  # 1002000
+//
+// How versionCode is computed:
+// `major * 1_000_000 + minor * 1_000 + patch` (base-1000 encoding), so `minor` and `patch`
+// must each be less than 1000 to avoid collisions.
+
 export interface VersionInfo {
   major: number;
   minor: number;
