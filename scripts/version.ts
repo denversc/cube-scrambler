@@ -39,16 +39,25 @@ async function main(): Promise<void> {
 }
 
 function parseCliArguments(): ParsedArguments {
-  const { positionals, values } = parseArgs({
-    allowPositionals: true,
-    options: {
-      help: {
-        short: "h",
-        type: "boolean",
+  let positionals: string[];
+  let values: { help?: boolean | undefined };
+  try {
+    ({ positionals, values } = parseArgs({
+      allowPositionals: true,
+      options: {
+        help: {
+          short: "h",
+          type: "boolean",
+        },
       },
-    },
-    strict: true,
-  });
+      strict: true,
+    }));
+  } catch (error) {
+    const message = Error.isError(error) ? error.message : String(error);
+    console.error(`Error: ${message}`);
+    console.error("Run with -h for help.");
+    return { kind: "error" };
+  }
 
   if (values.help) {
     return { kind: "help" };
