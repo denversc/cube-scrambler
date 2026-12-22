@@ -33,7 +33,7 @@
         --sticker-off: #9aa4b2;
         --sticker-yellow: #facc15;
         --arrow-color: #1f2328;
-        --arrow-secondary: #2563eb;
+        --arrow-shadow: none;
         --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
       }
 
@@ -50,7 +50,7 @@
         --sticker-off: #3d4452;
         --sticker-yellow: #facc15;
         --arrow-color: #f8fafc;
-        --arrow-secondary: #60a5fa;
+        --arrow-shadow: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
       }
 
@@ -207,6 +207,10 @@
         width: 120px;
         height: 120px;
         flex-shrink: 0;
+      }
+
+      section[aria-label="2-Look PLL"] .case-diagram line {
+        filter: var(--arrow-shadow);
       }
 
       .page-footer {
@@ -873,17 +877,6 @@
                       >
                         <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--arrow-color)" />
                       </marker>
-                      <marker
-                        id="arr-t2"
-                        viewBox="0 0 10 10"
-                        refX="7"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--arrow-secondary)" />
-                      </marker>
                     </defs>
                     <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
                     <rect
@@ -959,16 +952,6 @@
                       fill="var(--sticker-yellow)"
                     />
                     <line
-                      x1="22"
-                      y1="40"
-                      x2="58"
-                      y2="40"
-                      stroke="var(--arrow-secondary)"
-                      stroke-width="3"
-                      marker-start="url(#arr-t2)"
-                      marker-end="url(#arr-t2)"
-                    />
-                    <line
                       x1="58"
                       y1="22"
                       x2="58"
@@ -999,17 +982,6 @@
                         orient="auto-start-reverse"
                       >
                         <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--arrow-color)" />
-                      </marker>
-                      <marker
-                        id="arr-y2"
-                        viewBox="0 0 10 10"
-                        refX="7"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--arrow-secondary)" />
                       </marker>
                     </defs>
                     <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
@@ -1094,16 +1066,6 @@
                       stroke-width="3"
                       marker-start="url(#arr-y)"
                       marker-end="url(#arr-y)"
-                    />
-                    <line
-                      x1="22"
-                      y1="40"
-                      x2="40"
-                      y2="22"
-                      stroke="var(--arrow-secondary)"
-                      stroke-width="3"
-                      marker-start="url(#arr-y2)"
-                      marker-end="url(#arr-y2)"
                     />
                   </svg>
                   <span>Y Perm</span>
