@@ -159,6 +159,27 @@ function main() {
     }
   });
 
+  const settingsButton = getButton("#settings-button");
+  const settingsCloseButton = getButton("#settings-close");
+  const settingsDialog = document.querySelector("#settings-dialog");
+  if (!(settingsDialog instanceof HTMLDialogElement)) {
+    throw new TypeError("unable to find #settings-dialog [err6q3np7v]");
+  }
+
+  settingsButton.addEventListener("click", () => {
+    settingsDialog.showModal();
+  });
+
+  settingsCloseButton.addEventListener("click", () => {
+    settingsDialog.close();
+  });
+
+  settingsDialog.addEventListener("click", event => {
+    if (event.target === settingsDialog) {
+      settingsDialog.close();
+    }
+  });
+
   bindScaleControl({
     cssVariable: "--cube-scale",
     downButton: getButton("#cube-scale-down"),

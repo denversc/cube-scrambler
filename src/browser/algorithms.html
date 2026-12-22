@@ -145,6 +145,14 @@
         outline-offset: 2px;
       }
 
+      #theme-button {
+        left: 0;
+      }
+
+      #settings-button {
+        right: 0;
+      }
+
       .back-link {
         color: var(--text);
         text-decoration: none;
@@ -261,24 +269,72 @@
       }
 
       .case-diagram {
-        width: calc(120px * var(--cube-scale));
-        height: calc(120px * var(--cube-scale));
+        width: calc(60px * var(--cube-scale));
+        height: calc(60px * var(--cube-scale));
         flex-shrink: 0;
+      }
+
+      dialog#settings-dialog {
+        width: min(320px, calc(100vw - 32px));
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background-color: var(--surface);
+        color: var(--text);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+
+      dialog#settings-dialog::backdrop {
+        background-color: rgba(0, 0, 0, 0.35);
+      }
+
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .dialog-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .dialog-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .dialog-close:hover {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
       }
 
       .scale-controls {
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 16px 28px;
-        padding: 14px 18px;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
       }
 
       .stepper-group {
-        display: inline-flex;
+        display: flex;
         align-items: center;
-        gap: 10px;
+        justify-content: space-between;
+        gap: 12px;
       }
 
       .stepper-label {
@@ -361,6 +417,30 @@
           title="Theme: Auto"
         ></button>
         <a class="back-link" href="./index.html">&larr; Scrambler</a>
+        <button
+          id="settings-button"
+          class="header-icon-button"
+          type="button"
+          aria-label="Display settings"
+          title="Display settings"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            />
+          </svg>
+        </button>
       </header>
 
       <section class="card" aria-label="2-Look OLL">
@@ -1652,8 +1732,16 @@
           </tbody>
         </table>
       </section>
+    </main>
 
-      <section class="card scale-controls" aria-label="Display size controls">
+    <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
+      <div class="dialog-header">
+        <h2 id="settings-dialog-title" class="dialog-title">Display Settings</h2>
+        <button id="settings-close" class="dialog-close" type="button" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="scale-controls">
         <div class="stepper-group">
           <span class="stepper-label">Cubes</span>
           <div class="stepper">
@@ -1688,8 +1776,8 @@
             <button id="text-scale-up" type="button" aria-label="Increase text size">+</button>
           </div>
         </div>
-      </section>
-    </main>
+      </div>
+    </dialog>
     <script type="module" src="./algorithms.ts"></script>
   </body>
 </html>
