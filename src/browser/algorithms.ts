@@ -11,12 +11,13 @@ const THEME_LABELS: Readonly<Record<ThemeMode, string>> = {
 const SCALE_DEFAULT = 100;
 const SCALE_MAX = 1000;
 const SCALE_MIN = 1;
-const SCALE_STEP = 10;
+const SCALE_STEP = 25;
 
 interface ScaleControl {
   cssVariable: string;
   downButton: HTMLButtonElement;
   getStoredValue: () => number | undefined;
+  input: HTMLInputElement;
   resetButton: HTMLButtonElement;
   setStoredValue: (value: number) => void;
   upButton: HTMLButtonElement;
@@ -26,8 +27,9 @@ const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 function applyScale(control: ScaleControl, percent: number) {
   document.documentElement.style.setProperty(control.cssVariable, String(percent / 100));
-  control.resetButton.textContent = `${percent}%`;
+  control.input.value = `${percent}%`;
   control.downButton.disabled = percent <= SCALE_MIN;
+  control.resetButton.disabled = percent === SCALE_DEFAULT;
   control.upButton.disabled = percent >= SCALE_MAX;
 }
 
@@ -51,6 +53,7 @@ function bindScaleControl(control: ScaleControl) {
     control.setStoredValue(clamped);
     applyScale(control, clamped);
   };
+  let wasCancelled = false;
 
   applyScale(control, getCurrent());
   control.downButton.addEventListener("click", () => {
@@ -61,6 +64,35 @@ function bindScaleControl(control: ScaleControl) {
   });
   control.upButton.addEventListener("click", () => {
     update(getCurrent() + SCALE_STEP);
+  });
+  control.input.addEventListener("focus", () => {
+    wasCancelled = false;
+    control.input.value = String(getCurrent());
+    control.input.select();
+  });
+  control.input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      control.input.blur();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      wasCancelled = true;
+      control.input.blur();
+    }
+  });
+  control.input.addEventListener("blur", () => {
+    if (wasCancelled) {
+      wasCancelled = false;
+      applyScale(control, getCurrent());
+      return;
+    }
+    const parsed = parsePositiveInteger(control.input.value);
+    if (parsed === undefined) {
+      applyScale(control, getCurrent());
+    } else {
+      update(parsed);
+    }
   });
 }
 
@@ -133,6 +165,14 @@ function getButton(selector: string): HTMLButtonElement {
   return element;
 }
 
+function getInput(selector: string): HTMLInputElement {
+  const element = document.querySelector(selector);
+  if (!(element instanceof HTMLInputElement)) {
+    throw new TypeError(`unable to find ${selector} [err9c4kt1b]`);
+  }
+  return element;
+}
+
 function getNextThemeMode(current: ThemeMode): ThemeMode {
   const index = THEME_MODE_ORDER.indexOf(current);
   return THEME_MODE_ORDER[(index + 1) % THEME_MODE_ORDER.length]!;
@@ -184,6 +224,7 @@ function main() {
     cssVariable: "--cube-scale",
     downButton: getButton("#cube-scale-down"),
     getStoredValue: () => state.algorithmCubeScale,
+    input: getInput("#cube-scale-input"),
     resetButton: getButton("#cube-scale-reset"),
     setStoredValue: value => {
       state.algorithmCubeScale = value;
@@ -195,12 +236,22 @@ function main() {
     cssVariable: "--text-scale",
     downButton: getButton("#text-scale-down"),
     getStoredValue: () => state.algorithmTextScale,
+    input: getInput("#text-scale-input"),
     resetButton: getButton("#text-scale-reset"),
     setStoredValue: value => {
       state.algorithmTextScale = value;
     },
     upButton: getButton("#text-scale-up"),
   });
+}
+
+function parsePositiveInteger(raw: string): number | undefined {
+  const trimmed = raw.trim().replace(/%$/, "");
+  if (!/^\d+$/.test(trimmed)) {
+    return undefined;
+  }
+  const value = Number(trimmed);
+  return Number.isSafeInteger(value) && value > 0 ? value : undefined;
 }
 
 main();

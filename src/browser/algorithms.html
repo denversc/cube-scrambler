@@ -351,6 +351,12 @@
         color: var(--text-muted);
       }
 
+      .stepper-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
       .stepper {
         display: inline-flex;
         align-items: center;
@@ -383,12 +389,53 @@
       }
 
       .stepper .stepper-value {
-        min-width: 56px;
+        width: 60px;
+        border: none;
+        border-inline: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
         font-size: 0.82rem;
         font-variant-numeric: tabular-nums;
         text-align: center;
-        border-inline: 1px solid var(--border);
-        padding: 6px 8px;
+        padding: 6px 6px;
+      }
+
+      .stepper .stepper-value:focus {
+        outline: none;
+        background-color: var(--surface);
+      }
+
+      .stepper-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .stepper-reset:hover:not(:disabled) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .stepper-reset:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .stepper-reset:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
       }
 
       section[aria-label="2-Look PLL"] .case-diagram line {
@@ -1750,36 +1797,84 @@
       <div class="scale-controls">
         <div class="stepper-group">
           <span class="stepper-label">Cubes</span>
-          <div class="stepper">
-            <button id="cube-scale-down" type="button" aria-label="Decrease cube size">
-              &minus;
-            </button>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="cube-scale-down" type="button" aria-label="Decrease cube size">
+                &minus;
+              </button>
+              <input
+                id="cube-scale-input"
+                class="stepper-value"
+                type="text"
+                inputmode="numeric"
+                aria-label="Cube size percentage"
+                value="100%"
+              />
+              <button id="cube-scale-up" type="button" aria-label="Increase cube size">+</button>
+            </div>
             <button
               id="cube-scale-reset"
-              class="stepper-value"
+              class="stepper-reset"
               type="button"
-              title="Reset cube size to 100%"
+              aria-label="Reset cube size to 100%"
+              title="Reset to 100%"
             >
-              100%
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
             </button>
-            <button id="cube-scale-up" type="button" aria-label="Increase cube size">+</button>
           </div>
         </div>
         <div class="stepper-group">
           <span class="stepper-label">Text</span>
-          <div class="stepper">
-            <button id="text-scale-down" type="button" aria-label="Decrease text size">
-              &minus;
-            </button>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="text-scale-down" type="button" aria-label="Decrease text size">
+                &minus;
+              </button>
+              <input
+                id="text-scale-input"
+                class="stepper-value"
+                type="text"
+                inputmode="numeric"
+                aria-label="Text size percentage"
+                value="100%"
+              />
+              <button id="text-scale-up" type="button" aria-label="Increase text size">+</button>
+            </div>
             <button
               id="text-scale-reset"
-              class="stepper-value"
+              class="stepper-reset"
               type="button"
-              title="Reset text size to 100%"
+              aria-label="Reset text size to 100%"
+              title="Reset to 100%"
             >
-              100%
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
             </button>
-            <button id="text-scale-up" type="button" aria-label="Increase text size">+</button>
           </div>
         </div>
       </div>
