@@ -13,6 +13,7 @@
 // How versionCode is computed:
 // `major * 1_000_000 + minor * 1_000 + patch` (base-1000 encoding), so `minor` and `patch`
 // must each be less than 1000 to avoid collisions.
+// If `version` ends with the `-dev` suffix (the only supported suffix), versionCode is `999999999`.
 
 /* eslint-disable perfectionist/sort-modules */
 import { parseArgs } from "node:util";
@@ -97,9 +98,11 @@ async function readVersionInfo(): Promise<VersionInfo> {
   }
 
   const version = packageJson.version;
-  const match = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$/v.exec(version);
+  const match = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<dev>-dev)?$/v.exec(version);
   if (!match?.groups) {
-    throw new Error(`expected semver X.Y.Z in package.json; got: ${version} [err7p2qk9x]`);
+    throw new Error(
+      `expected semver X.Y.Z or X.Y.Z-dev in package.json; got: ${version} [err7p2qk9x]`,
+    );
   }
 
   const major = Number(match.groups["major"]);
@@ -112,13 +115,15 @@ async function readVersionInfo(): Promise<VersionInfo> {
     );
   }
 
+  const isDevelopment = match.groups["dev"] !== undefined;
+
   return {
     major,
     minor,
     patch,
     tag: `v${version}`,
     version,
-    versionCode: major * 1_000_000 + minor * 1_000 + patch,
+    versionCode: isDevelopment ? 999_999_999 : major * 1_000_000 + minor * 1_000 + patch,
   };
 }
 
