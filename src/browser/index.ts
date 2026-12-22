@@ -5,6 +5,7 @@ import { renderCube, renderScrambleText } from "./scramble_renderer";
 import { state } from "./state";
 import { loadUi, type Ui } from "./ui";
 
+declare let ce2ycyt3gs_appVersion: string | undefined;
 declare let ce2ycyt3gs_isCapacitor: boolean | undefined;
 
 function generateAndRenderScramble(ui: Ui) {
@@ -19,6 +20,9 @@ function main() {
   }
 
   const ui = loadUi();
+  if (ce2ycyt3gs_appVersion) {
+    ui.appVersion.textContent = `v${ce2ycyt3gs_appVersion}`;
+  }
 
   ui.generateButton.addEventListener("click", event => {
     event.preventDefault();

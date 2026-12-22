@@ -1,6 +1,7 @@
 import { inspect } from "#platform";
 
 export interface Ui {
+  appVersion: HTMLElement;
   cubeContainer: HTMLElement;
   generateButton: HTMLButtonElement;
   scrambleText: HTMLElement;
@@ -8,6 +9,7 @@ export interface Ui {
 
 export function loadUi(): Ui {
   return {
+    appVersion: getElementById("app-version"),
     cubeContainer: getElementById("cube-container"),
     generateButton: getElementById("generate-button"),
     scrambleText: getElementById("scramble-sequence"),
