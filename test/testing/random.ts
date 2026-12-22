@@ -67,8 +67,9 @@ export class Random {
 const random = new Random(Math.random());
 
 /**
-Returns a randomly-generated non-negative integer intended for use as a seed of a random number generator.
-*/
+ * Returns a randomly-generated non-negative integer intended for use as a seed of a random number
+ * generator.
+ */
 export function randomSeed(): number {
   return random.intBetweenZeroAnd(Number.MAX_SAFE_INTEGER);
 }
