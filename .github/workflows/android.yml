@@ -32,7 +32,7 @@ on:
 
 env:
   E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.4.5' }}
-  E5VFCV_JDK_VERSION: ${{ inputs.jdk-version || '21' }}
+  E5VFCV_JDK_VERSION: ${{ inputs.jdk-version || '25' }}
 
 permissions:
   contents: read
