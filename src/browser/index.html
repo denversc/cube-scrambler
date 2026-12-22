@@ -288,6 +288,20 @@
         color: #8c959f;
       }
 
+      .shortcut-hint kbd {
+        display: inline-block;
+        padding: 0 5px;
+        font-family: inherit;
+        font-size: 0.68rem;
+        font-weight: 500;
+        line-height: 1.45;
+        color: var(--text-muted);
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+      }
+
       .footer-separator {
         color: #c8cdd5;
       }
@@ -359,7 +373,7 @@
       </section>
 
       <footer class="app-footer">
-        <span class="shortcut-hint">Press Space for a new scramble</span>
+        <span class="shortcut-hint">Press <kbd>Space</kbd> for a new scramble</span>
         <span class="footer-separator" aria-hidden="true">·</span>
         <span id="app-version"></span>
       </footer>
