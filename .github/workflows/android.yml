@@ -7,6 +7,10 @@ on:
         description: "Bun version to use"
         required: false
         type: string
+      jdk-version:
+        description: "JDK version to use"
+        required: false
+        type: string
       gradle-cache-mode:
         description: "Gradle cache mode"
         type: choice
@@ -27,7 +31,8 @@ on:
     - cron: "0 11 * * *" # Run nightly at 11am UTC (3am Pacific, 6am Eastern)
 
 env:
-  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || 'latest' }}
+  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.4.5' }}
+  E5VFCV_JDK_VERSION: ${{ inputs.jdk-version || '21' }}
 
 permissions:
   contents: read
@@ -58,11 +63,11 @@ jobs:
         with:
           bun-version: ${{ env.E5VFCV_BUN_VERSION }}
 
-      - name: set up jdk 21
+      - name: set up jdk
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # ratchet:actions/setup-java@v6.1.0
         with:
           distribution: "temurin"
-          java-version: "21"
+          java-version: ${{ env.E5VFCV_JDK_VERSION }}
 
       - name: restore gradle cache
         if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' &&
