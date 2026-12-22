@@ -55,13 +55,13 @@ function parseCliArguments(): ParsedArguments {
   }
 
   if (positionals.length === 0) {
-    console.error("Error: missing required field argument.");
+    console.error("Error: a field must be specified");
     console.error("Run with -h for help.");
     return { kind: "error" };
   }
 
   if (positionals.length > 1) {
-    console.error(`Error: expected exactly 1 field argument, got ${positionals.length}.`);
+    console.error(`Error: unexpected argument: ${positionals[1]}`);
     console.error("Run with -h for help.");
     return { kind: "error" };
   }
