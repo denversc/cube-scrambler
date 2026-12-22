@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <style>
+    .icon-bg {
+      fill: #f1f5f9;
+    }
+    .icon-frame {
+      fill: #1f2328;
+    }
+    @media (prefers-color-scheme: dark) {
+      .icon-bg {
+        fill: #1e293b;
+      }
+      .icon-frame {
+        fill: #090b0f;
+      }
+    }
+  </style>
+  <rect class="icon-bg" width="96" height="96" rx="22" />
+  <g transform="rotate(-14 48 48)">
+    <rect class="icon-frame" x="15" y="15" width="66" height="66" rx="11" />
+    <rect x="21" y="21" width="16" height="16" rx="3" fill="#facc15" />
+    <rect x="40" y="21" width="16" height="16" rx="3" fill="#dc2626" />
+    <rect x="59" y="21" width="16" height="16" rx="3" fill="#2563eb" />
+    <rect x="21" y="40" width="16" height="16" rx="3" fill="#f8fafc" />
+    <rect x="40" y="40" width="16" height="16" rx="3" fill="#f97316" />
+    <rect x="59" y="40" width="16" height="16" rx="3" fill="#16a34a" />
+    <rect x="21" y="59" width="16" height="16" rx="3" fill="#dc2626" />
+    <rect x="40" y="59" width="16" height="16" rx="3" fill="#facc15" />
+    <rect x="59" y="59" width="16" height="16" rx="3" fill="#f8fafc" />
+  </g>
+</svg>

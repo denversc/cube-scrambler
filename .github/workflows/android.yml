@@ -24,6 +24,7 @@ on:
       - ".github/workflows/android.yml"
       - "src/**"
       - "scripts/**"
+      - "assets/**"
       - "package.json"
       - "bun.lock"
       - "capacitor.config.ts"
@@ -94,6 +95,9 @@ jobs:
 
       - name: sync android platform
         run: bun run android:sync
+
+      - name: apply android launcher icons
+        run: cp -r assets/android/res/. android/app/src/main/res/
 
       - name: assemble debug and release apks
         run: |
