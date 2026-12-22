@@ -9,8 +9,8 @@ const THEME_LABELS: Readonly<Record<ThemeMode, string>> = {
 };
 
 const SCALE_DEFAULT = 100;
-const SCALE_MAX = 200;
-const SCALE_MIN = 50;
+const SCALE_MAX = 1000;
+const SCALE_MIN = 1;
 const SCALE_STEP = 10;
 
 interface ScaleControl {

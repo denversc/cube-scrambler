@@ -17,13 +17,13 @@
           const cubeScale = JSON.parse(
             globalThis.localStorage.getItem("algorithmCubeScale") ?? "null",
           );
-          if (typeof cubeScale === "number" && cubeScale >= 50 && cubeScale <= 200) {
+          if (typeof cubeScale === "number" && cubeScale >= 1 && cubeScale <= 1000) {
             document.documentElement.style.setProperty("--cube-scale", String(cubeScale / 100));
           }
           const textScale = JSON.parse(
             globalThis.localStorage.getItem("algorithmTextScale") ?? "null",
           );
-          if (typeof textScale === "number" && textScale >= 50 && textScale <= 200) {
+          if (typeof textScale === "number" && textScale >= 1 && textScale <= 1000) {
             document.documentElement.style.setProperty("--text-scale", String(textScale / 100));
           }
         } catch {
