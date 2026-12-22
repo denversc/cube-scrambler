@@ -1,14 +1,14 @@
-// Small CLI that reads `version` from `package.json` and prints semver parts or the Android versionCode.
+// Small CLI that reads `version` from a `package.json` file and prints semver parts or the Android versionCode.
 // Used by CI and release workflows so they don't duplicate brittle shell parsing logic.
 //
 // How to use it:
-// Pass the field you want as a single argument, for example:
-//   bun scripts/version.ts version       # 1.2.0
-//   bun scripts/version.ts tag           # v1.2.0
-//   bun scripts/version.ts major         # 1
-//   bun scripts/version.ts minor         # 2
-//   bun scripts/version.ts patch         # 0
-//   bun scripts/version.ts version-code  # 1002000
+// Pass the path to `package.json` and the field you want, for example:
+//   bun scripts/version.ts package.json version       # 1.2.0
+//   bun scripts/version.ts package.json tag           # v1.2.0
+//   bun scripts/version.ts package.json major         # 1
+//   bun scripts/version.ts package.json minor         # 2
+//   bun scripts/version.ts package.json patch         # 0
+//   bun scripts/version.ts package.json version-code  # 1002000
 //
 // How versionCode is computed:
 // `major * 1_000_000 + minor * 1_000 + patch` (base-1000 encoding), so `minor` and `patch`
@@ -19,7 +19,7 @@
 import { parseArgs } from "node:util";
 
 const VALID_FIELDS = ["major", "minor", "patch", "tag", "version", "version-code"] as const;
-const USAGE = `Usage: bun scripts/version.ts <${VALID_FIELDS.join("|")}>`;
+const USAGE = `Usage: bun scripts/version.ts <package.json-path> <${VALID_FIELDS.join("|")}>`;
 
 async function main(): Promise<void> {
   const parsedArguments = parseCliArguments();
@@ -34,7 +34,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const info = await readVersionInfo();
+  const info = await readVersionInfo(parsedArguments.packageJsonPath);
   const value = getFieldValue(info, parsedArguments.field);
   console.log(value);
 }
@@ -65,43 +65,50 @@ function parseCliArguments(): ParsedArguments {
   }
 
   if (positionals.length === 0) {
+    console.error("Error: path to package.json must be specified");
+    console.error("Run with -h for help.");
+    return { kind: "error" };
+  }
+
+  if (positionals.length === 1) {
     console.error("Error: a field must be specified");
     console.error("Run with -h for help.");
     return { kind: "error" };
   }
 
-  if (positionals.length > 1) {
-    console.error(`Error: unexpected argument: ${positionals[1]}`);
+  if (positionals.length > 2) {
+    console.error(`Error: unexpected argument: ${positionals[2]}`);
     console.error("Run with -h for help.");
     return { kind: "error" };
   }
 
-  const field = positionals[0]!;
+  const packageJsonPath = positionals[0]!;
+  const field = positionals[1]!;
   if (!VALID_FIELDS.includes(field as Field)) {
     console.error(`Error: invalid field: ${field}`);
     console.error(`Valid fields: ${VALID_FIELDS.join(", ")}`);
     return { kind: "error" };
   }
 
-  return { field: field as Field, kind: "field" };
+  return { field: field as Field, kind: "field", packageJsonPath };
 }
 
-async function readVersionInfo(): Promise<VersionInfo> {
-  const packageJson: unknown = await Bun.file("./package.json").json();
+async function readVersionInfo(packageJsonPath: string): Promise<VersionInfo> {
+  const packageJson: unknown = await Bun.file(packageJsonPath).json();
   if (
     typeof packageJson !== "object" ||
     packageJson === null ||
     !("version" in packageJson) ||
     typeof packageJson.version !== "string"
   ) {
-    throw new Error("missing or invalid version in package.json [err4m9vk2p]");
+    throw new Error(`missing or invalid version in ${packageJsonPath} [err4m9vk2p]`);
   }
 
   const version = packageJson.version;
   const match = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<dev>-dev)?$/v.exec(version);
   if (!match?.groups) {
     throw new Error(
-      `expected semver X.Y.Z or X.Y.Z-dev in package.json; got: ${version} [err7p2qk9x]`,
+      `expected semver X.Y.Z or X.Y.Z-dev in ${packageJsonPath}; got: ${version} [err7p2qk9x]`,
     );
   }
 
@@ -160,7 +167,8 @@ interface VersionInfo {
 }
 
 type Field = (typeof VALID_FIELDS)[number];
-type ParsedArguments = { field: Field; kind: "field" } | { kind: "error" } | { kind: "help" };
+type ParsedArguments =
+  { field: Field; kind: "field"; packageJsonPath: string } | { kind: "error" } | { kind: "help" };
 
 if (import.meta.main) {
   await main();
