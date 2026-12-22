@@ -1,19 +1,18 @@
 {
   "lockfileVersion": 1,
+  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "cube-scrambler",
       "dependencies": {
-        "@types/signale": "^1.4.7",
         "chalk": "^5.6.0",
-        "signale": "^1.4.0",
-        "typescript": "^5.9.2",
       },
       "devDependencies": {
         "@capacitor/android": "^7.4.3",
         "@capacitor/cli": "^7.4.3",
         "@capacitor/core": "^7.4.3",
         "@types/bun": "1.2.21",
+        "@types/signale": "^1.4.7",
         "@typescript-eslint/eslint-plugin": "^8.41.0",
         "@typescript-eslint/parser": "^8.41.0",
         "@vitest/browser": "^3.2.4",
@@ -22,6 +21,8 @@
         "eslint-plugin-unicorn": "^60.0.0",
         "jiti": "^2.5.1",
         "prettier": "^3.6.2",
+        "signale": "^1.4.0",
+        "typescript": "^5.9.2",
         "typescript-eslint": "^8.41.0",
         "vitest": "^3.2.4",
         "webdriverio": "^9.19.2",

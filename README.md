@@ -1,33 +1,32 @@
 # cube-scrambler
 
-This is a TypeScript project for the Bun runtime that has unit tests that can be run both via bun's built-in test runner AND in a web browser, to ensure that the compiled JavaScript works as expected in a browser runtime.
+A 3×3 Rubik's Cube scrambler, 2D net visualizer, move optimizer, and white-cross solver for Bun, web browsers, and Android (Capacitor).
 
-## Installation
-
-To install dependencies:
+## Install
 
 ```bash
 bun install
 ```
 
-## Running Tests
-
-This project uses `vitest` for testing. You can run the tests in two environments:
-
-### Bun Runtime
-
-To run the tests using Bun's built-in test runner, execute the following command:
+## Run & Build
 
 ```bash
-bun test
+bun run start            # CLI: scramble, solve white cross, optimize, draw
+bun run build:browser    # Bundle web app into build/browser
+bun run build:capacitor  # Bundle Capacitor app into build/capacitor
+bun run android:setup    # Add Android platform
+bun run android:sync     # Sync build/capacitor to Android
+bun run android:open     # Open Android project
 ```
 
-### Browser
+## Tests & Checks
 
-To run the tests in a headless Chrome browser using `vitest` and `webdriverio`, execute the following command:
+Tests use `vitest` imports and run natively under Bun or in headless Chrome via Vitest/WebdriverIO.
 
 ```bash
-bun run test:browser
+bun run test             # Bun test runner
+bun run test:browser     # Headless Chrome via Vitest
+bun run tsc              # Typecheck
+bun run lint:check       # ESLint (use `lint` to fix)
+bun run prettier:check   # Prettier (use `prettier` to write)
 ```
-
-This project was created using `bun init` in bun v1.2.21. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
