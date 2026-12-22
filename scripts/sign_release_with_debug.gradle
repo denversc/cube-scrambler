@@ -1,7 +1,6 @@
 // Gradle init script that signs the Android release APK with the debug key.
 // Used by CI and local builds to avoid touching Capacitor's generated `android/` files.
 //
-// What this file does:
 // Normally, Android builds sign the `debug` APK automatically with a local debug key,
 // while the `release` APK comes out unsigned unless you configure a real signing key.
 // Because our `android/` folder is generated fresh by Capacitor (`bun run android:setup`)
@@ -9,17 +8,15 @@
 //
 // How to use it:
 // Pass this file to Gradle with `--init-script`, for example:
-//   ./android/gradlew -p android --init-script "$PWD/scripts/sign_release_with_debug.gradle" assembleDebug assembleRelease
-// (That's the exact command `.github/workflows/android.yml` uses.)
+//   ./android/gradlew -p android \
+//     --init-script "$PWD/scripts/sign_release_with_debug.gradle" \
+//     assembleRelease
 //
 // Why it works:
 // A Gradle init script runs before Gradle loads the project's own build files.
 // We hook into the `app` module right after it finishes configuring itself (`afterEvaluate`),
 // look up its Android configuration block (`android`), and tell the `release` build type
 // to reuse the `debug` signing config (`signingConfigs.debug`).
-// That way Gradle handles both alignment and signing automatically—no shell scripts,
-// no regex edits to generated files, and on a fresh CI runner you get a brand-new debug key
-// on every run.
 
 gradle.beforeProject { project ->
   if (project.name == 'app') {
