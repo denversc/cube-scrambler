@@ -17,14 +17,20 @@ export function renderCube(cube: Cube, element: HTMLElement): void {
   }
 }
 
-export function renderScrambleText(scramble: Move[], element: HTMLElement): void {
+export function renderScrambleText(scramble: Move[], element: HTMLElement, movesPerRow = 5): void {
   element.replaceChildren();
 
-  for (const move of scramble) {
-    const moveElement = document.createElement("span");
-    moveElement.classList.add("scramble-move");
-    moveElement.textContent = move;
-    element.append(moveElement);
+  for (let index = 0; index < scramble.length; index += movesPerRow) {
+    const rowElement = document.createElement("div");
+    rowElement.classList.add("scramble-row");
+    const rowMoves = scramble.slice(index, index + movesPerRow);
+    for (const move of rowMoves) {
+      const moveElement = document.createElement("span");
+      moveElement.classList.add("scramble-move");
+      moveElement.textContent = move;
+      rowElement.append(moveElement);
+    }
+    element.append(rowElement);
   }
 }
 

@@ -186,10 +186,9 @@
       }
 
       #scramble-sequence {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        row-gap: 10px;
-        column-gap: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
         font-size: clamp(1.1rem, 4.2vw, 1.35rem);
@@ -197,10 +196,21 @@
         color: var(--text);
       }
 
+      .scramble-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        column-gap: 8px;
+        padding: 7px 4px;
+        border-radius: 8px;
+      }
+
+      .scramble-row:nth-child(even) {
+        background-color: #f4f5f7;
+      }
+
       .scramble-move {
         width: 2ch;
         justify-self: center;
-        padding: 2px 0;
         text-align: left;
         letter-spacing: -0.01em;
       }
