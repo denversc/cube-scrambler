@@ -49,7 +49,7 @@
     "@capacitor/android": "^7.6.11",
     "@capacitor/cli": "^7.6.11",
     "@capacitor/core": "^7.6.11",
-    "@types/bun": "1.2.21",
+    "@types/bun": "1.4.5",
     "@types/signale": "^1.4.7",
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.77.0",
