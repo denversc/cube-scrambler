@@ -5,7 +5,7 @@
  * Repeated elements in one array must be similarly repeated in the other array in order for the
  * given arrays to be considered "equal".
  */
-export function arraysContainSameElementsInAnyOrder(
+export function hasSameElementsInAnyOrder(
   array1: Readonly<unknown[]>,
   array2: Readonly<unknown[]>,
 ): boolean {

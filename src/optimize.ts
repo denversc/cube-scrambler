@@ -110,7 +110,7 @@ export function calculateOptimizedMoves(moves: readonly Move[]): Move[] {
       optimizedMoves.pop();
     } else {
       const resolvedMove = moveByMoveFamilyByMoveAmount[resolvedAmount]![currentMoveFamily];
-      optimizedMoves.splice(-1, 1, resolvedMove);
+      optimizedMoves[optimizedMoves.length - 1] = resolvedMove;
     }
   }
 

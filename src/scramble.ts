@@ -48,7 +48,7 @@ export interface GenerateScrambledCubeResult {
 
 export function generateScramble(options?: Partial<ScrambleOptions>): Move[] {
   const moveCount = options?.moveCount ?? DefaultScrambleOptions.moveCount;
-  if (!Number.isInteger(moveCount) || moveCount < 0) {
+  if (!Number.isSafeInteger(moveCount) || moveCount < 0) {
     throw new Error(`invalid moveCount: ${inspect(moveCount)} [errwq2n67e]`);
   }
 
@@ -61,30 +61,7 @@ export function generateScramble(options?: Partial<ScrambleOptions>): Move[] {
 
   const moves: Move[] = [];
   while (moves.length < moveCount) {
-    const lastMove = moves.at(-1);
-    const excludedMoveFamilies = new Set<MoveFamily>();
-    if (lastMove !== undefined) {
-      const lastMoveFamily = MoveFamilyByMove[lastMove];
-      const lastMoveAxis = MoveAxisByMoveFamily[lastMoveFamily];
-      excludedMoveFamilies.add(lastMoveFamily);
-
-      let index = -2;
-      while (true) {
-        const move = moves.at(index);
-        if (move === undefined) {
-          break;
-        }
-
-        const moveFamily = MoveFamilyByMove[move];
-        const moveAxis = MoveAxisByMoveFamily[moveFamily];
-        if (moveAxis !== lastMoveAxis) {
-          break;
-        }
-
-        excludedMoveFamilies.add(moveFamily);
-        index--;
-      }
-    }
+    const excludedMoveFamilies = getExcludedMoveFamilies(moves);
 
     const currentCandidateMoves: Move[] = [];
     for (const move of candidateMoves) {
@@ -108,4 +85,30 @@ export function generateScrambledCube(
   const moves = generateScramble(options);
   transform(cube, moves);
   return { cube, moves };
+}
+
+function getExcludedMoveFamilies(moves: Move[]): Set<MoveFamily> {
+  const excludedMoveFamilies = new Set<MoveFamily>();
+  const lastMove = moves.at(-1);
+  if (lastMove === undefined) {
+    return excludedMoveFamilies;
+  }
+
+  const lastMoveFamily = MoveFamilyByMove[lastMove];
+  const lastMoveAxis = MoveAxisByMoveFamily[lastMoveFamily];
+  excludedMoveFamilies.add(lastMoveFamily);
+
+  for (let index = -2; ; index--) {
+    const move = moves.at(index);
+    if (move === undefined) {
+      return excludedMoveFamilies;
+    }
+
+    const moveFamily = MoveFamilyByMove[move];
+    if (MoveAxisByMoveFamily[moveFamily] !== lastMoveAxis) {
+      return excludedMoveFamilies;
+    }
+
+    excludedMoveFamilies.add(moveFamily);
+  }
 }

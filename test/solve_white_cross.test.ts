@@ -1,5 +1,6 @@
-import { inspect } from "#platform";
 import { describe, expect, test } from "vitest";
+
+import { inspect } from "#platform";
 
 import { type Color, type Cube, type CubeIndex, CubeIndexes, solvedCube } from "../src/cube";
 import { findEdge } from "../src/finder";

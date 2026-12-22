@@ -24,7 +24,7 @@ export class Random {
   }
 
   intBetweenZeroAnd(max: number): number {
-    if (!Number.isInteger(max) || max < 0) {
+    if (!Number.isSafeInteger(max) || max < 0) {
       throw new Error(`invalid max: ${inspect(max)} [errk23edm7]`);
     }
     return Math.floor(this.#alea.next() * max);
@@ -40,7 +40,7 @@ export class Random {
 
   shuffle(array: unknown[], config: ShuffleConfig): void {
     const { permutationCount } = config;
-    if (!Number.isInteger(permutationCount) || permutationCount < 0) {
+    if (!Number.isSafeInteger(permutationCount) || permutationCount < 0) {
       throw new Error(`invalid permutation count: ${inspect(permutationCount)} [ba677jsazn]`);
     }
 

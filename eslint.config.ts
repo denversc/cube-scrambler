@@ -1,9 +1,10 @@
 import eslint from "@eslint/js";
 import perfectionist from "eslint-plugin-perfectionist";
 import unicorn from "eslint-plugin-unicorn";
-import tseslint, { type Config } from "typescript-eslint";
+import { type Config, defineConfig } from "eslint/config";
+import tseslint from "typescript-eslint";
 
-const config: Config = tseslint.config(
+const config: Config[] = defineConfig(
   {
     ignores: ["android/", "build/", "gh-pages/", "node_modules/"],
   },
@@ -35,6 +36,7 @@ const config: Config = tseslint.config(
           allowNumber: true,
         },
       ],
+      "unicorn/consistent-class-member-order": "off",
       "unicorn/consistent-function-scoping": "off",
       "unicorn/filename-case": [
         "error",
@@ -42,8 +44,11 @@ const config: Config = tseslint.config(
           case: "snakeCase",
         },
       ],
+      "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
+      "unicorn/no-manually-wrapped-comments": "off",
       "unicorn/number-literal-case": "off",
       "unicorn/numeric-separators-style": "off",
+      "unicorn/single-line-block-comment-style": "off",
     },
   },
   {
