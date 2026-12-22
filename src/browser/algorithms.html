@@ -17,13 +17,13 @@
           const cubeScale = JSON.parse(
             globalThis.localStorage.getItem("algorithmCubeScale") ?? "null",
           );
-          if (typeof cubeScale === "number" && cubeScale >= 1 && cubeScale <= 1000) {
+          if (typeof cubeScale === "number" && cubeScale >= 1 && cubeScale <= 999999) {
             document.documentElement.style.setProperty("--cube-scale", String(cubeScale / 100));
           }
           const textScale = JSON.parse(
             globalThis.localStorage.getItem("algorithmTextScale") ?? "null",
           );
-          if (typeof textScale === "number" && textScale >= 1 && textScale <= 1000) {
+          if (typeof textScale === "number" && textScale >= 1 && textScale <= 999999) {
             document.documentElement.style.setProperty("--text-scale", String(textScale / 100));
           }
         } catch {
@@ -389,7 +389,7 @@
       }
 
       .stepper .stepper-value {
-        width: 60px;
+        width: 74px;
         border: none;
         border-inline: 1px solid var(--border);
         background: transparent;

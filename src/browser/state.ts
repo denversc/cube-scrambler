@@ -131,7 +131,7 @@ function isMoveArray(value: unknown): value is Move[] {
 }
 
 function isScalePercent(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 1 && value <= 1000;
+  return typeof value === "number" && Number.isFinite(value) && value >= 1 && value <= 999_999;
 }
 
 function isThemeMode(value: unknown): value is ThemeMode {
