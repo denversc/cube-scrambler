@@ -46,6 +46,8 @@
         --sticker-yellow: #facc15;
         --arrow-color: #f8fafc;
         --arrow-shadow: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 1));
+        --accent-oll: #d97706;
+        --accent-pll: #2563eb;
         --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
         --cube-scale: 1;
         --text-scale: 1;
@@ -63,6 +65,8 @@
         --cube-frame: #090b0f;
         --sticker-off: #3d4452;
         --sticker-yellow: #facc15;
+        --accent-oll: #facc15;
+        --accent-pll: #60a5fa;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
       }
 
@@ -103,7 +107,7 @@
         max-width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 32px;
       }
 
       .page-header {
@@ -170,10 +174,25 @@
         background-color: rgba(128, 128, 128, 0.12);
       }
 
+      .alg-section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .alg-section-oll {
+        --section-accent: var(--accent-oll);
+      }
+
+      .alg-section-pll {
+        --section-accent: var(--accent-pll);
+      }
+
       .card {
         width: 100%;
         background-color: var(--surface);
         border: 1px solid var(--border);
+        border-top: 3px solid var(--section-accent, var(--border));
         border-radius: 14px;
         box-shadow: var(--shadow);
         padding: 18px;
@@ -185,14 +204,17 @@
         align-items: baseline;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 12px;
+        padding: 0 2px;
       }
 
       .section-title {
         margin: 0;
-        font-size: 1.05rem;
-        font-weight: 700;
-        letter-spacing: -0.01em;
+        padding-left: 10px;
+        border-left: 4px solid var(--section-accent, var(--border-strong));
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        scroll-margin-top: 20px;
       }
 
       .section-jump {
@@ -501,1295 +523,1493 @@
         </button>
       </header>
 
-      <section class="card" aria-label="2-Look OLL">
+      <div class="alg-section alg-section-oll">
         <div class="section-header">
           <h2 id="oll" class="section-title">2-Look OLL</h2>
           <a class="section-jump" href="#pll">2-Look PLL &darr;</a>
         </div>
+        <section class="card" aria-label="2-Look OLL">
+          <div class="group-label">Step 1: Edges</div>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="32" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="14" y="32" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="32" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="32" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="3"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="3"
+                        y="32"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="72"
+                        y="32"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">F R U R' U' F' f R U R' U' f'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="32" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="32" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="3"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">F R U R' U' F'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="32" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect x="14" y="32" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="3"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="3"
+                        y="32"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">f R U R' U' f'</td>
+              </tr>
+            </tbody>
+          </table>
 
-        <div class="group-label">Step 1: Edges</div>
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="32" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="14" y="32" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="32" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="32" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="32" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="32" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="3" y="32" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="72" y="32" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">F R U R' U' F' f R U R' U' f'</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="32" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="32" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="32" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="32" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">F R U R' U' F'</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="32" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="14" y="32" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="32" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="3" y="32" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">f R U R' U' f'</td>
-            </tr>
-          </tbody>
-        </table>
+          <div class="group-label">Step 2: Corners</div>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="14"
+                        y="3"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="72"
+                        y="14"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">R U R' U R U2 R'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="3"
+                        y="14"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="72"
+                        y="50"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">R U2 R' U' R U' R'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="3"
+                        y="14"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="3"
+                        y="50"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="72"
+                        y="14"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="72"
+                        y="50"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">R U R' U R U' R' U R U2 R'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="3"
+                        y="14"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="3"
+                        y="50"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="3"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">R U2 R2 U' R2 U' R2 U2 R</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="72"
+                        y="14"
+                        width="5"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">F R' F' r U R U' r'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="3"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">r U R' U' r' F R F'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
+                      <rect
+                        x="14"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="72"
+                        width="16"
+                        height="5"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">R2 D R' U2 R D' R' U2 R'</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
 
-        <div class="group-label">Step 2: Corners</div>
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="14" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="50" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="72" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">R U R' U R U2 R'</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="3" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="14" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="72" y="50" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">R U2 R' U' R U' R'</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="3" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="3" y="50" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="72" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="72" y="50" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">R U R' U R U' R' U R U2 R'</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="3" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="3" y="50" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="50" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="50" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">R U2 R2 U' R2 U' R2 U2 R</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect
-                      x="14"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="72" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">F R' F' r U R U' r'</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="14" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">r U R' U' r' F R F'</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect
-                      x="14"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="var(--sticker-off)" />
-                    <rect x="14" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                    <rect x="50" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">R2 D R' U2 R D' R' U2 R'</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section class="card" aria-label="2-Look PLL">
+      <div class="alg-section alg-section-pll">
         <div class="section-header">
           <h2 id="pll" class="section-title">2-Look PLL</h2>
           <a class="section-jump" href="#oll">2-Look OLL &uarr;</a>
         </div>
+        <section class="card" aria-label="2-Look PLL">
+          <div class="group-label">Step 1: Corners</div>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <defs>
+                        <marker
+                          id="arr-t"
+                          viewBox="0 0 10 10"
+                          refX="5.25"
+                          refY="5"
+                          markerWidth="5"
+                          markerHeight="5"
+                          orient="auto-start-reverse"
+                        >
+                          <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
+                        </marker>
+                      </defs>
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <line
+                        x1="58"
+                        y1="22"
+                        x2="58"
+                        y2="58"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-start="url(#arr-t)"
+                        marker-end="url(#arr-t)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">R U R' U' R' F R2 U' R' U' R U R' F'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <defs>
+                        <marker
+                          id="arr-y"
+                          viewBox="0 0 10 10"
+                          refX="5.25"
+                          refY="5"
+                          markerWidth="5"
+                          markerHeight="5"
+                          orient="auto-start-reverse"
+                        >
+                          <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
+                        </marker>
+                      </defs>
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <line
+                        x1="22"
+                        y1="22"
+                        x2="58"
+                        y2="58"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-start="url(#arr-y)"
+                        marker-end="url(#arr-y)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">F R U' R' U' R U R' F' R U R' U' R' F R F'</td>
+              </tr>
+            </tbody>
+          </table>
 
-        <div class="group-label">Step 1: Corners</div>
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <defs>
-                      <marker
-                        id="arr-t"
-                        viewBox="0 0 10 10"
-                        refX="5.25"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
-                      </marker>
-                    </defs>
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect
-                      x="14"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <line
-                      x1="58"
-                      y1="22"
-                      x2="58"
-                      y2="58"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-start="url(#arr-t)"
-                      marker-end="url(#arr-t)"
-                    />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">R U R' U' R' F R2 U' R' U' R U R' F'</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <defs>
-                      <marker
-                        id="arr-y"
-                        viewBox="0 0 10 10"
-                        refX="5.25"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
-                      </marker>
-                    </defs>
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect
-                      x="14"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <line
-                      x1="22"
-                      y1="22"
-                      x2="58"
-                      y2="58"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-start="url(#arr-y)"
-                      marker-end="url(#arr-y)"
-                    />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">F R U' R' U' R U R' F' R U R' U' R' F R F'</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="group-label">Step 2: Edges</div>
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <defs>
-                      <marker
-                        id="arr-ua"
-                        viewBox="0 0 10 10"
-                        refX="5.25"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto"
-                      >
-                        <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
-                      </marker>
-                    </defs>
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect
-                      x="14"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <line
-                      x1="25"
-                      y1="40"
-                      x2="55"
-                      y2="40"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-end="url(#arr-ua)"
-                    />
-                    <line
-                      x1="58"
-                      y1="43"
-                      x2="43"
-                      y2="58"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-end="url(#arr-ua)"
-                    />
-                    <line
-                      x1="37"
-                      y1="58"
-                      x2="22"
-                      y2="43"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-end="url(#arr-ua)"
-                    />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">M2 U M U2 M' U M2</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <defs>
-                      <marker
-                        id="arr-ub"
-                        viewBox="0 0 10 10"
-                        refX="5.25"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto"
-                      >
-                        <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
-                      </marker>
-                    </defs>
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect
-                      x="14"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <line
-                      x1="55"
-                      y1="40"
-                      x2="25"
-                      y2="40"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-end="url(#arr-ub)"
-                    />
-                    <line
-                      x1="22"
-                      y1="43"
-                      x2="37"
-                      y2="58"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-end="url(#arr-ub)"
-                    />
-                    <line
-                      x1="43"
-                      y1="58"
-                      x2="58"
-                      y2="43"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-end="url(#arr-ub)"
-                    />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">M2 U' M U2 M' U' M2</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <defs>
-                      <marker
-                        id="arr-h"
-                        viewBox="0 0 10 10"
-                        refX="5.25"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
-                      </marker>
-                    </defs>
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect
-                      x="14"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <line
-                      x1="22"
-                      y1="40"
-                      x2="58"
-                      y2="40"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-start="url(#arr-h)"
-                      marker-end="url(#arr-h)"
-                    />
-                    <line
-                      x1="40"
-                      y1="22"
-                      x2="40"
-                      y2="58"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-start="url(#arr-h)"
-                      marker-end="url(#arr-h)"
-                    />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">M2 U M2 U2 M2 U M2</td>
-            </tr>
-            <tr>
-              <td>
-                <div class="case-cell">
-                  <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-                    <defs>
-                      <marker
-                        id="arr-z"
-                        viewBox="0 0 10 10"
-                        refX="5.25"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
-                      </marker>
-                    </defs>
-                    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
-                    <rect
-                      x="14"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="14"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="32"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="14"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="32"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <rect
-                      x="50"
-                      y="50"
-                      width="16"
-                      height="16"
-                      rx="2"
-                      fill="var(--sticker-yellow)"
-                    />
-                    <line
-                      x1="22"
-                      y1="40"
-                      x2="40"
-                      y2="22"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-start="url(#arr-z)"
-                      marker-end="url(#arr-z)"
-                    />
-                    <line
-                      x1="40"
-                      y1="58"
-                      x2="58"
-                      y2="40"
-                      stroke="var(--arrow-color)"
-                      stroke-width="3"
-                      marker-start="url(#arr-z)"
-                      marker-end="url(#arr-z)"
-                    />
-                  </svg>
-                </div>
-              </td>
-              <td class="alg-cell">M' U M2 U M2 U M' U2 M2</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+          <div class="group-label">Step 2: Edges</div>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <defs>
+                        <marker
+                          id="arr-ua"
+                          viewBox="0 0 10 10"
+                          refX="5.25"
+                          refY="5"
+                          markerWidth="5"
+                          markerHeight="5"
+                          orient="auto"
+                        >
+                          <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
+                        </marker>
+                      </defs>
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <line
+                        x1="25"
+                        y1="40"
+                        x2="55"
+                        y2="40"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-end="url(#arr-ua)"
+                      />
+                      <line
+                        x1="58"
+                        y1="43"
+                        x2="43"
+                        y2="58"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-end="url(#arr-ua)"
+                      />
+                      <line
+                        x1="37"
+                        y1="58"
+                        x2="22"
+                        y2="43"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-end="url(#arr-ua)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">M2 U M U2 M' U M2</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <defs>
+                        <marker
+                          id="arr-ub"
+                          viewBox="0 0 10 10"
+                          refX="5.25"
+                          refY="5"
+                          markerWidth="5"
+                          markerHeight="5"
+                          orient="auto"
+                        >
+                          <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
+                        </marker>
+                      </defs>
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <line
+                        x1="55"
+                        y1="40"
+                        x2="25"
+                        y2="40"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-end="url(#arr-ub)"
+                      />
+                      <line
+                        x1="22"
+                        y1="43"
+                        x2="37"
+                        y2="58"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-end="url(#arr-ub)"
+                      />
+                      <line
+                        x1="43"
+                        y1="58"
+                        x2="58"
+                        y2="43"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-end="url(#arr-ub)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">M2 U' M U2 M' U' M2</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <defs>
+                        <marker
+                          id="arr-h"
+                          viewBox="0 0 10 10"
+                          refX="5.25"
+                          refY="5"
+                          markerWidth="5"
+                          markerHeight="5"
+                          orient="auto-start-reverse"
+                        >
+                          <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
+                        </marker>
+                      </defs>
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <line
+                        x1="22"
+                        y1="40"
+                        x2="58"
+                        y2="40"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-start="url(#arr-h)"
+                        marker-end="url(#arr-h)"
+                      />
+                      <line
+                        x1="40"
+                        y1="22"
+                        x2="40"
+                        y2="58"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-start="url(#arr-h)"
+                        marker-end="url(#arr-h)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">M2 U M2 U2 M2 U M2</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <svg class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
+                      <defs>
+                        <marker
+                          id="arr-z"
+                          viewBox="0 0 10 10"
+                          refX="5.25"
+                          refY="5"
+                          markerWidth="5"
+                          markerHeight="5"
+                          orient="auto-start-reverse"
+                        >
+                          <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color)" />
+                        </marker>
+                      </defs>
+                      <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame)" />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="14"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="32"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="14"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="32"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <rect
+                        x="50"
+                        y="50"
+                        width="16"
+                        height="16"
+                        rx="2"
+                        fill="var(--sticker-yellow)"
+                      />
+                      <line
+                        x1="22"
+                        y1="40"
+                        x2="40"
+                        y2="22"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-start="url(#arr-z)"
+                        marker-end="url(#arr-z)"
+                      />
+                      <line
+                        x1="40"
+                        y1="58"
+                        x2="58"
+                        y2="40"
+                        stroke="var(--arrow-color)"
+                        stroke-width="3"
+                        marker-start="url(#arr-z)"
+                        marker-end="url(#arr-z)"
+                      />
+                    </svg>
+                  </div>
+                </td>
+                <td class="alg-cell">M' U M2 U M2 U M' U2 M2</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
     </main>
 
     <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
