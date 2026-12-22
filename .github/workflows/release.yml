@@ -115,9 +115,9 @@ jobs:
       - name: read app version from package.json
         id: app_info
         run: |
-          version="$(bun scripts/version.ts package.json version)"
-          version_code="$(bun scripts/version.ts package.json version-code)"
-          tag="$(bun scripts/version.ts package.json tag)"
+          version="$(bun scripts/version.ts --forbid-dev package.json version)"
+          version_code="$(bun scripts/version.ts --forbid-dev package.json version-code)"
+          tag="$(bun scripts/version.ts --forbid-dev package.json tag)"
           {
             echo "version=$version"
             echo "version-code=$version_code"

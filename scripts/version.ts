@@ -14,12 +14,13 @@
 // `major * 1_000_000 + minor * 1_000 + patch` (base-1000 encoding), so `minor` and `patch`
 // must each be less than 1000 to avoid collisions.
 // If `version` ends with the `-dev` suffix (the only supported suffix), versionCode is `999999999`.
+// Pass `--forbid-dev` to fail with exit code 2 if the version has the `-dev` suffix (used by releases).
 
 /* eslint-disable perfectionist/sort-modules */
 import { parseArgs } from "node:util";
 
 const VALID_FIELDS = ["major", "minor", "patch", "tag", "version", "version-code"] as const;
-const USAGE = `Usage: bun scripts/version.ts <package.json-path> <${VALID_FIELDS.join("|")}>`;
+const USAGE = `Usage: bun scripts/version.ts [--forbid-dev] <package.json-path> <${VALID_FIELDS.join("|")}>`;
 
 async function main(): Promise<void> {
   const parsedArguments = parseCliArguments();
@@ -35,17 +36,26 @@ async function main(): Promise<void> {
   }
 
   const info = await readVersionInfo(parsedArguments.packageJsonPath);
+  if (parsedArguments.forbidDevelopment && info.isDevelopment) {
+    console.error(`Error: development version is forbidden: ${info.version}`);
+    process.exitCode = 2;
+    return;
+  }
+
   const value = getFieldValue(info, parsedArguments.field);
   console.log(value);
 }
 
 function parseCliArguments(): ParsedArguments {
   let positionals: string[];
-  let values: { help?: boolean | undefined };
+  let values: { "forbid-dev"?: boolean | undefined; help?: boolean | undefined };
   try {
     ({ positionals, values } = parseArgs({
       allowPositionals: true,
       options: {
+        "forbid-dev": {
+          type: "boolean",
+        },
         help: {
           short: "h",
           type: "boolean",
@@ -90,7 +100,12 @@ function parseCliArguments(): ParsedArguments {
     return { kind: "error" };
   }
 
-  return { field: field as Field, kind: "field", packageJsonPath };
+  return {
+    field: field as Field,
+    forbidDevelopment: values["forbid-dev"] ?? false,
+    kind: "field",
+    packageJsonPath,
+  };
 }
 
 async function readVersionInfo(packageJsonPath: string): Promise<VersionInfo> {
@@ -125,6 +140,7 @@ async function readVersionInfo(packageJsonPath: string): Promise<VersionInfo> {
   const isDevelopment = match.groups["dev"] !== undefined;
 
   return {
+    isDevelopment,
     major,
     minor,
     patch,
@@ -158,6 +174,7 @@ function getFieldValue(info: VersionInfo, field: Field): string {
 }
 
 interface VersionInfo {
+  isDevelopment: boolean;
   major: number;
   minor: number;
   patch: number;
@@ -168,7 +185,9 @@ interface VersionInfo {
 
 type Field = (typeof VALID_FIELDS)[number];
 type ParsedArguments =
-  { field: Field; kind: "field"; packageJsonPath: string } | { kind: "error" } | { kind: "help" };
+  | { field: Field; forbidDevelopment: boolean; kind: "field"; packageJsonPath: string }
+  | { kind: "error" }
+  | { kind: "help" };
 
 if (import.meta.main) {
   await main();
