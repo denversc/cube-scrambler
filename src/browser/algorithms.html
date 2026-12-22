@@ -52,6 +52,10 @@
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
       }
 
+      html {
+        scroll-behavior: smooth;
+      }
+
       *,
       *::before,
       *::after {
@@ -153,11 +157,32 @@
         padding: 18px;
       }
 
+      .section-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
       .section-title {
-        margin: 0 0 4px;
+        margin: 0;
         font-size: 1.05rem;
         font-weight: 700;
         letter-spacing: -0.01em;
+      }
+
+      .section-jump {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .section-jump:hover {
+        color: var(--text);
+        text-decoration: underline;
       }
 
       .section-subtitle {
@@ -262,7 +287,10 @@
       </header>
 
       <section class="card" aria-label="2-Look OLL">
-        <h2 class="section-title">2-Look OLL</h2>
+        <div class="section-header">
+          <h2 id="oll" class="section-title">2-Look OLL</h2>
+          <a class="section-jump" href="#pll">2-Look PLL &darr;</a>
+        </div>
 
         <div class="group-label">Step 1: Edges</div>
         <table>
@@ -846,7 +874,10 @@
       </section>
 
       <section class="card" aria-label="2-Look PLL">
-        <h2 class="section-title">2-Look PLL</h2>
+        <div class="section-header">
+          <h2 id="pll" class="section-title">2-Look PLL</h2>
+          <a class="section-jump" href="#oll">2-Look OLL &uarr;</a>
+        </div>
 
         <div class="group-label">Step 1: Corners</div>
         <table>
