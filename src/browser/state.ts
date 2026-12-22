@@ -2,10 +2,14 @@ import { isMove, type Move } from "../cube";
 
 export interface State {
   lastScramble: Move[] | undefined;
+  themeMode: ThemeMode | undefined;
 }
+
+export type ThemeMode = "auto" | "dark" | "light";
 
 const Keys = Object.freeze({
   lastScramble: "lastScramble",
+  themeMode: "themeMode",
 } as const);
 
 type Key = keyof typeof Keys;
@@ -24,11 +28,20 @@ class StateImpl implements State {
     this.#values.lastScramble.store(value);
   }
 
+  get themeMode(): ThemeMode | undefined {
+    return this.#values.themeMode.load();
+  }
+
+  set themeMode(value: ThemeMode | undefined) {
+    this.#values.themeMode.store(value);
+  }
+
   readonly #values: Readonly<{ [K in Key]: StateValue<K, Value<K>> }>;
 
   constructor(storage: Storage | undefined) {
     this.#values = Object.freeze({
       lastScramble: new StateValue(storage, Keys.lastScramble, isMoveArray),
+      themeMode: new StateValue(storage, Keys.themeMode, isThemeMode),
     });
   }
 }
@@ -93,6 +106,10 @@ function getStorage(): Storage | undefined {
 
 function isMoveArray(value: unknown): value is Move[] {
   return Array.isArray(value) && value.every(item => isMove(item));
+}
+
+function isThemeMode(value: unknown): value is ThemeMode {
+  return ["auto", "dark", "light"].includes(value as string);
 }
 
 export const state: State = new StateImpl(getStorage());

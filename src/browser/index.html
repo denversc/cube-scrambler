@@ -4,21 +4,71 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Cube Scrambler</title>
+    <script>
+      (() => {
+        try {
+          const saved = JSON.parse(globalThis.localStorage.getItem("themeMode") ?? "null");
+          const mode = saved === "dark" || saved === "light" ? saved : "auto";
+          const isDark =
+            mode === "dark" ||
+            (mode === "auto" && globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = isDark ? "dark" : "light";
+        } catch {
+          // Ignore storage errors and fall back to default theme styles.
+        }
+      })();
+    </script>
     <style>
       :root {
+        color-scheme: light;
         --bg: #f4f5f7;
         --surface: #ffffff;
         --border: #e2e5ea;
+        --border-strong: #c8cdd5;
         --text: #1f2328;
         --text-muted: #656d76;
+        --text-subtle: #8c959f;
         --accent: #1f2328;
         --accent-hover: #32383f;
+        --accent-text: #ffffff;
+        --icon-hover-bg: rgba(31, 35, 40, 0.06);
+        --button-hover-bg: #f9fafb;
+        --row-stripe: #f4f5f7;
         --cube-frame: #1f2328;
+        --cube-frame-border: transparent;
+        --cube-shadow: 0 2px 6px rgba(16, 24, 40, 0.16);
         --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
+        --copied-color: #16a34a;
+        --copied-border: #bbf7d0;
+        --copied-bg: #f0fdf4;
         --sticker-size: clamp(18px, 5.4vw, 30px);
         --sticker-gap: clamp(2px, 0.6vw, 3px);
         --face-pad: clamp(3px, 0.8vw, 5px);
         --net-gap: clamp(4px, 1.2vw, 8px);
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1115;
+        --surface: #181b21;
+        --border: #2a2f3a;
+        --border-strong: #3d4452;
+        --text: #e6edf3;
+        --text-muted: #9aa4b2;
+        --text-subtle: #76808f;
+        --accent: #e6edf3;
+        --accent-hover: #ffffff;
+        --accent-text: #0f1115;
+        --icon-hover-bg: rgba(230, 237, 243, 0.1);
+        --button-hover-bg: #22262e;
+        --row-stripe: #21262f;
+        --cube-frame: #090b0f;
+        --cube-frame-border: #2e3440;
+        --cube-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+        --copied-color: #4ade80;
+        --copied-border: #166534;
+        --copied-bg: rgba(22, 163, 74, 0.15);
       }
 
       *,
@@ -75,9 +125,8 @@
         color: var(--text);
       }
 
-      #github-link {
+      .header-icon-button {
         position: absolute;
-        right: 0;
         top: 50%;
         transform: translateY(-50%);
         display: inline-flex;
@@ -85,16 +134,28 @@
         justify-content: center;
         width: 36px;
         height: 36px;
+        padding: 0;
+        border: none;
         border-radius: 8px;
+        background: transparent;
         color: var(--text-muted);
+        cursor: pointer;
         transition:
           color 0.15s ease,
           background-color 0.15s ease;
       }
 
-      #github-link:hover {
+      .header-icon-button:hover {
         color: var(--text);
-        background-color: rgba(31, 35, 40, 0.06);
+        background-color: var(--icon-hover-bg);
+      }
+
+      #theme-button {
+        left: 0;
+      }
+
+      #github-link {
+        right: 0;
       }
 
       #generate-button {
@@ -102,7 +163,7 @@
         border: none;
         border-radius: 10px;
         background-color: var(--accent);
-        color: #ffffff;
+        color: var(--accent-text);
         font-size: 0.95rem;
         font-weight: 600;
         letter-spacing: -0.01em;
@@ -123,7 +184,7 @@
 
       #generate-button:focus-visible,
       #copy-button:focus-visible,
-      #github-link:focus-visible {
+      .header-icon-button:focus-visible {
         outline: 2px solid #2563eb;
         outline-offset: 2px;
       }
@@ -175,14 +236,14 @@
 
       #copy-button:hover {
         color: var(--text);
-        border-color: #c8cdd5;
-        background-color: #f9fafb;
+        border-color: var(--border-strong);
+        background-color: var(--button-hover-bg);
       }
 
       #copy-button.copied {
-        color: #16a34a;
-        border-color: #bbf7d0;
-        background-color: #f0fdf4;
+        color: var(--copied-color);
+        border-color: var(--copied-border);
+        background-color: var(--copied-bg);
       }
 
       #scramble-sequence {
@@ -205,7 +266,7 @@
       }
 
       .scramble-row:nth-child(even) {
-        background-color: #f4f5f7;
+        background-color: var(--row-stripe);
       }
 
       .scramble-move {
@@ -238,8 +299,9 @@
         gap: var(--sticker-gap);
         padding: var(--face-pad);
         background-color: var(--cube-frame);
+        border: 1px solid var(--cube-frame-border);
         border-radius: 6px;
-        box-shadow: 0 2px 6px rgba(16, 24, 40, 0.16);
+        box-shadow: var(--cube-shadow);
       }
 
       .sticker {
@@ -297,7 +359,7 @@
       }
 
       .shortcut-hint {
-        color: #8c959f;
+        color: var(--text-subtle);
       }
 
       .shortcut-hint kbd {
@@ -315,7 +377,7 @@
       }
 
       .footer-separator {
-        color: #c8cdd5;
+        color: var(--border-strong);
       }
 
       #app-version {
@@ -333,9 +395,17 @@
   <body>
     <main class="app">
       <header class="app-header">
+        <button
+          id="theme-button"
+          class="header-icon-button"
+          type="button"
+          aria-label="Theme: Auto"
+          title="Theme: Auto"
+        ></button>
         <h1 class="app-title">Cube Scrambler</h1>
         <a
           id="github-link"
+          class="header-icon-button"
           href="https://github.com/denversc/cube-scrambler"
           target="_blank"
           rel="noopener noreferrer"
