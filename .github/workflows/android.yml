@@ -102,19 +102,8 @@ jobs:
       - name: read app version from package.json
         id: app_info
         run: |
-          version="$(bun -e 'const pkg = await Bun.file("package.json").json(); console.log(pkg.version);')"
-          if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-            echo "::error::Expected semver X.Y.Z in package.json; got: $version"
-            exit 1
-          fi
-          major="${BASH_REMATCH[1]}"
-          minor="${BASH_REMATCH[2]}"
-          patch="${BASH_REMATCH[3]}"
-          if (( 10#$minor >= 1000 || 10#$patch >= 1000 )); then
-            echo "::error::Minor and patch versions must be < 1000 for base-1000 versionCode; got: $version"
-            exit 1
-          fi
-          version_code="$(( 10#$major * 1000000 + 10#$minor * 1000 + 10#$patch ))"
+          version="$(bun scripts/version.ts version)"
+          version_code="$(bun scripts/version.ts version-code)"
           {
             echo "version=$version"
             echo "version-code=$version_code"

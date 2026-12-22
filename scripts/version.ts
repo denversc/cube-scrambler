@@ -1,0 +1,85 @@
+export interface VersionInfo {
+  major: number;
+  minor: number;
+  patch: number;
+  tag: string;
+  version: string;
+  versionCode: number;
+}
+
+const VALID_FIELDS = ["major", "minor", "patch", "tag", "version", "version-code"] as const;
+type Field = (typeof VALID_FIELDS)[number];
+
+export async function readVersionInfo(): Promise<VersionInfo> {
+  const packageJson: unknown = await Bun.file("./package.json").json();
+  if (
+    typeof packageJson !== "object" ||
+    packageJson === null ||
+    !("version" in packageJson) ||
+    typeof packageJson.version !== "string"
+  ) {
+    throw new Error("missing or invalid version in package.json [err4m9vk2p]");
+  }
+
+  const version = packageJson.version;
+  const match = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$/v.exec(version);
+  if (!match?.groups) {
+    throw new Error(`expected semver X.Y.Z in package.json; got: ${version} [err7p2qk9x]`);
+  }
+
+  const major = Number(match.groups["major"]);
+  const minor = Number(match.groups["minor"]);
+  const patch = Number(match.groups["patch"]);
+
+  if (minor >= 1000 || patch >= 1000) {
+    throw new Error(
+      `minor and patch versions must be < 1000 for base-1000 versionCode; got: ${version} [err3x8wn4r]`,
+    );
+  }
+
+  return {
+    major,
+    minor,
+    patch,
+    tag: `v${version}`,
+    version,
+    versionCode: major * 1_000_000 + minor * 1_000 + patch,
+  };
+}
+
+function getFieldValue(info: VersionInfo, field: Field): string {
+  switch (field) {
+    case "major": {
+      return String(info.major);
+    }
+    case "minor": {
+      return String(info.minor);
+    }
+    case "patch": {
+      return String(info.patch);
+    }
+    case "tag": {
+      return info.tag;
+    }
+    case "version": {
+      return info.version;
+    }
+    case "version-code": {
+      return String(info.versionCode);
+    }
+  }
+}
+
+async function main(): Promise<void> {
+  const field = process.argv[2];
+  if (!field || !VALID_FIELDS.includes(field as Field)) {
+    throw new Error(`Usage: bun scripts/version.ts <${VALID_FIELDS.join("|")}>`);
+  }
+
+  const info = await readVersionInfo();
+  console.log(getFieldValue(info, field as Field));
+}
+
+if (import.meta.main) {
+  await main();
+}
