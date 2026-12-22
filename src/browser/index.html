@@ -380,13 +380,24 @@
         color: var(--border-strong);
       }
 
+      .footer-link {
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.15s ease;
+      }
+
+      .footer-link:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+
       #app-version {
         color: var(--text-muted);
       }
 
       @media (hover: none) and (pointer: coarse) {
         .shortcut-hint,
-        .footer-separator {
+        .shortcut-separator {
           display: none;
         }
       }
@@ -456,6 +467,8 @@
 
       <footer class="app-footer">
         <span class="shortcut-hint">Press <kbd>Space</kbd> for a new scramble</span>
+        <span class="footer-separator shortcut-separator" aria-hidden="true">·</span>
+        <a class="footer-link" href="./algorithms.html">algorithms</a>
         <span class="footer-separator" aria-hidden="true">·</span>
         <span id="app-version"></span>
       </footer>
