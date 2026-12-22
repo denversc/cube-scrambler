@@ -21,20 +21,20 @@ const VALID_FIELDS = ["major", "minor", "patch", "tag", "version", "version-code
 const USAGE = `Usage: bun scripts/version.ts <${VALID_FIELDS.join("|")}>`;
 
 async function main(): Promise<void> {
-  const arguments_ = parseCliArguments();
+  const parsedArguments = parseCliArguments();
 
-  if (arguments_.kind === "help") {
+  if (parsedArguments.kind === "help") {
     console.log(USAGE);
     return;
   }
 
-  if (arguments_.kind === "error") {
-    process.exitCode = 1;
+  if (parsedArguments.kind === "error") {
+    process.exitCode = 2;
     return;
   }
 
   const info = await readVersionInfo();
-  const value = getFieldValue(info, arguments_.field);
+  const value = getFieldValue(info, parsedArguments.field);
   console.log(value);
 }
 
@@ -70,14 +70,13 @@ function parseCliArguments(): ParsedArguments {
   if (!VALID_FIELDS.includes(field as Field)) {
     console.error(`Error: invalid field "${field}".`);
     console.error(`Valid fields: ${VALID_FIELDS.join(", ")}`);
-    console.error("Run with -h for help.");
     return { kind: "error" };
   }
 
   return { field: field as Field, kind: "field" };
 }
 
-export async function readVersionInfo(): Promise<VersionInfo> {
+async function readVersionInfo(): Promise<VersionInfo> {
   const packageJson: unknown = await Bun.file("./package.json").json();
   if (
     typeof packageJson !== "object" ||
@@ -137,7 +136,7 @@ function getFieldValue(info: VersionInfo, field: Field): string {
   }
 }
 
-export interface VersionInfo {
+interface VersionInfo {
   major: number;
   minor: number;
   patch: number;
