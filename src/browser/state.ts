@@ -35,20 +35,20 @@ class StateImpl implements State {
 
 class StateValue<K extends Key, V extends Value<K>> {
   #cachedValue: undefined | V = undefined;
+  readonly #isValueValid: ValueAsserter<V>;
   readonly #key: K;
+
   readonly #storage: Storage | undefined;
 
-  readonly #valueAsserter: ValueAsserter<V>;
-
-  constructor(storage: Storage | undefined, key: K, valueAsserter: ValueAsserter<V>) {
+  constructor(storage: Storage | undefined, key: K, isValueValid: ValueAsserter<V>) {
     this.#storage = storage;
     this.#key = key;
-    this.#valueAsserter = valueAsserter;
+    this.#isValueValid = isValueValid;
   }
 
   load(): undefined | V {
     const value = this.#loadJSON();
-    if (value !== undefined && this.#valueAsserter(value)) {
+    if (value !== undefined && this.#isValueValid(value)) {
       this.#cachedValue = value;
       return value;
     }

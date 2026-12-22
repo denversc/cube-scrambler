@@ -1,4 +1,4 @@
-import { arraysContainSameElementsInAnyOrder } from "./util/arrays";
+import { hasSameElementsInAnyOrder } from "./util/arrays";
 
 export type Color = "Blue" | "Green" | "Orange" | "Red" | "White" | "Yellow";
 
@@ -296,7 +296,7 @@ export const EdgePieces: Readonly<Array<Readonly<[EdgeCubeIndex, EdgeCubeIndex]>
 export function isEdgePiece(
   piece: Readonly<[CubeIndex, CubeIndex]>,
 ): piece is [EdgeCubeIndex, EdgeCubeIndex] {
-  return EdgePieces.some(edgePiece => arraysContainSameElementsInAnyOrder(edgePiece, piece));
+  return EdgePieces.some(edgePiece => hasSameElementsInAnyOrder(edgePiece, piece));
 }
 
 export const EdgePieceColors: Readonly<Array<Readonly<[Color, Color]>>> = Object.freeze([
@@ -560,7 +560,7 @@ export interface MoveFamilyByMove extends Record<Move, MoveFamily> {
 export function isCornerPiece(
   piece: Readonly<[CubeIndex, CubeIndex, CubeIndex]>,
 ): piece is [CornerCubeIndex, CornerCubeIndex, CornerCubeIndex] {
-  return CornerPieces.some(cornerPiece => arraysContainSameElementsInAnyOrder(cornerPiece, piece));
+  return CornerPieces.some(cornerPiece => hasSameElementsInAnyOrder(cornerPiece, piece));
 }
 
 export const CornerPieceColors: Readonly<Array<Readonly<[Color, Color, Color]>>> = Object.freeze([
@@ -575,7 +575,7 @@ export const CornerPieceColors: Readonly<Array<Readonly<[Color, Color, Color]>>>
 ]);
 
 export function isMove(value: unknown): value is Move {
-  return typeof value === "string" && value in MoveFamilyByMove;
+  return typeof value === "string" && Object.hasOwn(MoveFamilyByMove, value);
 }
 
 export const MoveFamilyByMove: Readonly<MoveFamilyByMove> = Object.freeze({

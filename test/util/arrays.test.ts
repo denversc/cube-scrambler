@@ -2,10 +2,10 @@ import { describe, expect, test } from "vitest";
 
 import { inspect } from "#platform";
 
-import { arraysContainSameElementsInAnyOrder } from "../../src/util/arrays";
+import { hasSameElementsInAnyOrder } from "../../src/util/arrays";
 import { Random } from "../testing/random";
 
-describe("arraysContainSameElementsInAnyOrder [anfxm35xkf]", () => {
+describe("hasSameElementsInAnyOrder [anfxm35xkf]", () => {
   const exampleArrays: Array<Array<unknown>> = [
     [],
     [0],
@@ -14,7 +14,7 @@ describe("arraysContainSameElementsInAnyOrder [anfxm35xkf]", () => {
     [0n],
     [NaN],
     [Infinity],
-    [Number.NEGATIVE_INFINITY],
+    [-Infinity],
     [true],
     [false],
     [undefined],
@@ -29,7 +29,7 @@ describe("arraysContainSameElementsInAnyOrder [anfxm35xkf]", () => {
   ];
 
   test("empty arrays [erjztbz2xq]", () => {
-    expect(arraysContainSameElementsInAnyOrder([], [])).toBe(true);
+    expect(hasSameElementsInAnyOrder([], [])).toBe(true);
   });
 
   test("unequal arrays [jcm4n9seh7]", () => {
@@ -41,7 +41,7 @@ describe("arraysContainSameElementsInAnyOrder [anfxm35xkf]", () => {
         const array1 = exampleArrays[index1]!;
         const array2 = exampleArrays[index2]!;
         const failMessage = `array1=${inspect(array1)}, array2=${inspect(array2)})`;
-        expect(arraysContainSameElementsInAnyOrder(array1, array2), failMessage).toBe(false);
+        expect(hasSameElementsInAnyOrder(array1, array2), failMessage).toBe(false);
       }
     }
   });
@@ -49,7 +49,7 @@ describe("arraysContainSameElementsInAnyOrder [anfxm35xkf]", () => {
   test("same arrays [y2eza2wy33]", () => {
     for (const array of exampleArrays) {
       const failMessage = `array1=${inspect(array)}, array2=<same object as array1>)`;
-      expect(arraysContainSameElementsInAnyOrder(array, array), failMessage).toBe(true);
+      expect(hasSameElementsInAnyOrder(array, array), failMessage).toBe(true);
     }
   });
 
@@ -57,7 +57,7 @@ describe("arraysContainSameElementsInAnyOrder [anfxm35xkf]", () => {
     for (const array1 of exampleArrays) {
       const array2 = [...array1];
       const failMessage = `array1=${inspect(array1)}, array2=${inspect(array2)})`;
-      expect(arraysContainSameElementsInAnyOrder(array1, array2), failMessage).toBe(true);
+      expect(hasSameElementsInAnyOrder(array1, array2), failMessage).toBe(true);
     }
   });
 
@@ -85,7 +85,7 @@ describe("arraysContainSameElementsInAnyOrder [anfxm35xkf]", () => {
       const failMessage =
         `array1=${inspect(array)}, array2=${inspect(array2)}, ` +
         `iterationsRemaining=${iterationsRemaining}, random.seed=${random.seed}`;
-      expect(arraysContainSameElementsInAnyOrder(array, array2), failMessage).toBe(true);
+      expect(hasSameElementsInAnyOrder(array, array2), failMessage).toBe(true);
     }
   });
 });

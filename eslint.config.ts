@@ -36,6 +36,7 @@ const config: Config[] = defineConfig(
           allowNumber: true,
         },
       ],
+      "unicorn/consistent-class-member-order": "off",
       "unicorn/consistent-function-scoping": "off",
       "unicorn/filename-case": [
         "error",

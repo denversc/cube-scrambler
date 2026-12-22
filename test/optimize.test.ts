@@ -139,11 +139,9 @@ describe("calculateOptimizedMoves() [s6w78n6x3w]", () => {
           } else {
             scramble.push(move2, move1);
           }
-          if (move2.at(-1) === "'") {
-            expectedOptimizedScramble.push(moveFamily);
-          } else {
-            expectedOptimizedScramble.push((moveFamily + "'") as Move);
-          }
+          expectedOptimizedScramble.push(
+            move2.at(-1) === "'" ? moveFamily : ((moveFamily + "'") as Move),
+          );
         }
         return { expectedOptimizedScramble, scramble };
       },
@@ -157,14 +155,12 @@ describe("calculateOptimizedMoves() [s6w78n6x3w]", () => {
         const scrambleFront: Move[] = [];
         const scrambleBack: Move[] = [];
         for (const move of randomMoves) {
+          scrambleFront.push(move);
           if (move.at(-1) === "2") {
-            scrambleFront.push(move);
             scrambleBack.push(move);
           } else if (move.at(-1) === "'") {
-            scrambleFront.push(move);
             scrambleBack.push(move.slice(0, -1) as Move);
           } else {
-            scrambleFront.push(move);
             scrambleBack.push((move + "'") as Move);
           }
         }

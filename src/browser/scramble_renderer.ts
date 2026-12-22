@@ -30,7 +30,7 @@ export function renderScrambleText(
   options?: Partial<RenderScrambleTextOptions>,
 ): void {
   const maximumMovesPerLine = options?.maximumMovesPerLine ?? 5;
-  if (!Number.isInteger(maximumMovesPerLine) || maximumMovesPerLine < 1) {
+  if (!Number.isSafeInteger(maximumMovesPerLine) || maximumMovesPerLine < 1) {
     throw new Error(`invalid maximum moves per line: ${inspect(maximumMovesPerLine)} [err23xgq9y]`);
   }
 
