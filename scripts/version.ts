@@ -14,23 +14,68 @@
 // `major * 1_000_000 + minor * 1_000 + patch` (base-1000 encoding), so `minor` and `patch`
 // must each be less than 1000 to avoid collisions.
 
+/* eslint-disable perfectionist/sort-modules */
 import { parseArgs } from "node:util";
 
-export interface VersionInfo {
-  major: number;
-  minor: number;
-  patch: number;
-  tag: string;
-  version: string;
-  versionCode: number;
-}
-
 const VALID_FIELDS = ["major", "minor", "patch", "tag", "version", "version-code"] as const;
-type Field = (typeof VALID_FIELDS)[number];
-
 const USAGE = `Usage: bun scripts/version.ts <${VALID_FIELDS.join("|")}>`;
 
-type ParsedArguments = { field: Field; kind: "field" } | { kind: "error" } | { kind: "help" };
+async function main(): Promise<void> {
+  const arguments_ = parseCliArguments();
+
+  if (arguments_.kind === "help") {
+    console.log(USAGE);
+    return;
+  }
+
+  if (arguments_.kind === "error") {
+    process.exitCode = 1;
+    return;
+  }
+
+  const info = await readVersionInfo();
+  const value = getFieldValue(info, arguments_.field);
+  console.log(value);
+}
+
+function parseCliArguments(): ParsedArguments {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      help: {
+        short: "h",
+        type: "boolean",
+      },
+    },
+    strict: true,
+  });
+
+  if (values.help) {
+    return { kind: "help" };
+  }
+
+  if (positionals.length === 0) {
+    console.error("Error: missing required field argument.");
+    console.error("Run with -h for help.");
+    return { kind: "error" };
+  }
+
+  if (positionals.length > 1) {
+    console.error(`Error: expected exactly 1 field argument, got ${positionals.length}.`);
+    console.error("Run with -h for help.");
+    return { kind: "error" };
+  }
+
+  const field = positionals[0]!;
+  if (!VALID_FIELDS.includes(field as Field)) {
+    console.error(`Error: invalid field "${field}".`);
+    console.error(`Valid fields: ${VALID_FIELDS.join(", ")}`);
+    console.error("Run with -h for help.");
+    return { kind: "error" };
+  }
+
+  return { field: field as Field, kind: "field" };
+}
 
 export async function readVersionInfo(): Promise<VersionInfo> {
   const packageJson: unknown = await Bun.file("./package.json").json();
@@ -92,62 +137,17 @@ function getFieldValue(info: VersionInfo, field: Field): string {
   }
 }
 
-async function main(): Promise<void> {
-  const arguments_ = parseCliArguments();
-
-  if (arguments_.kind === "help") {
-    console.log(USAGE);
-    return;
-  }
-
-  if (arguments_.kind === "error") {
-    process.exitCode = 1;
-    return;
-  }
-
-  const info = await readVersionInfo();
-  const value = getFieldValue(info, arguments_.field);
-  console.log(value);
+export interface VersionInfo {
+  major: number;
+  minor: number;
+  patch: number;
+  tag: string;
+  version: string;
+  versionCode: number;
 }
 
-function parseCliArguments(): ParsedArguments {
-  const { positionals, values } = parseArgs({
-    allowPositionals: true,
-    options: {
-      help: {
-        short: "h",
-        type: "boolean",
-      },
-    },
-    strict: true,
-  });
-
-  if (values.help) {
-    return { kind: "help" };
-  }
-
-  if (positionals.length === 0) {
-    console.error("Error: missing required field argument.");
-    console.error("Run with -h for help.");
-    return { kind: "error" };
-  }
-
-  if (positionals.length > 1) {
-    console.error(`Error: expected exactly 1 field argument, got ${positionals.length}.`);
-    console.error("Run with -h for help.");
-    return { kind: "error" };
-  }
-
-  const field = positionals[0]!;
-  if (!VALID_FIELDS.includes(field as Field)) {
-    console.error(`Error: invalid field "${field}".`);
-    console.error(`Valid fields: ${VALID_FIELDS.join(", ")}`);
-    console.error("Run with -h for help.");
-    return { kind: "error" };
-  }
-
-  return { field: field as Field, kind: "field" };
-}
+type Field = (typeof VALID_FIELDS)[number];
+type ParsedArguments = { field: Field; kind: "field" } | { kind: "error" } | { kind: "help" };
 
 if (import.meta.main) {
   await main();
