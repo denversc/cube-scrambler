@@ -14,7 +14,7 @@
 // `major * 1_000_000 + minor * 1_000 + patch` (base-1000 encoding), so `minor` and `patch`
 // must each be less than 1000 to avoid collisions.
 // If `version` ends with the `-dev` suffix (the only supported suffix), versionCode is `999999999`.
-// Pass `--forbid-dev` to fail with exit code 2 if the version has the `-dev` suffix (used by releases).
+// Pass `--forbid-dev` to fail if the version has the `-dev` suffix (used by releases).
 
 /* eslint-disable perfectionist/sort-modules */
 import { parseArgs } from "node:util";
@@ -38,7 +38,7 @@ async function main(): Promise<void> {
   const info = await readVersionInfo(parsedArguments.packageJsonPath);
   if (parsedArguments.forbidDevelopment && info.isDevelopment) {
     console.error(`Error: development version is forbidden: ${info.version}`);
-    process.exitCode = 2;
+    process.exitCode = 1;
     return;
   }
 
