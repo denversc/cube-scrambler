@@ -7,7 +7,7 @@ export interface RenderScrambleTextOptions {
 }
 
 export function renderCube(cube: Cube, element: HTMLElement): void {
-  element.innerHTML = "";
+  element.replaceChildren();
 
   for (const faceName of RENDER_CUBE_FACE_ORDER) {
     const faceElement = document.createElement("div");
@@ -34,7 +34,7 @@ export function renderScrambleText(
     throw new Error(`invalid maximum moves per line: ${inspect(maximumMovesPerLine)} [err23xgq9y]`);
   }
 
-  element.innerHTML = "";
+  element.replaceChildren();
 
   for (let index = 0; index < scramble.length; index += maximumMovesPerLine) {
     const chunk = scramble.slice(index, index + maximumMovesPerLine);
@@ -55,4 +55,4 @@ const RENDER_CUBE_FACE_ORDER: Readonly<Face[]> = Object.freeze([
   "Down",
 ]);
 
-const NON_BREAKING_SPACE = "\u00A0";
+const NON_BREAKING_SPACE = "\u{A0}";

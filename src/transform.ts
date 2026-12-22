@@ -160,7 +160,9 @@ export function transform(cube: Cube, move: Move | Move[]): void {
   }
 }
 
-/** Rotates the Back face of the given Cube one turn clockwise. */
+/**
+Rotates the Back face of the given Cube one turn clockwise.
+*/
 export function transformB(cube: Cube): void {
   rotateFaceClockwise(cube, "Back");
 
@@ -192,20 +194,26 @@ export function transformB(cube: Cube): void {
   }
 }
 
-/** Rotates the Back face of the given Cube two turns. */
+/**
+Rotates the Back face of the given Cube two turns.
+*/
 export function transformB2(cube: Cube): void {
   transformB(cube);
   transformB(cube);
 }
 
-/** Rotates the Back face of the given Cube one turn counterclockwise. */
+/**
+Rotates the Back face of the given Cube one turn counterclockwise.
+*/
 export function transformBPrime(cube: Cube): void {
   transformB(cube);
   transformB(cube);
   transformB(cube);
 }
 
-/** Rotates the Down face of the given Cube one turn clockwise. */
+/**
+Rotates the Down face of the given Cube one turn clockwise.
+*/
 export function transformD(cube: Cube): void {
   rotateFaceClockwise(cube, "Down");
 
@@ -237,20 +245,26 @@ export function transformD(cube: Cube): void {
   }
 }
 
-/** Rotates the Down face of the given Cube two turns. */
+/**
+Rotates the Down face of the given Cube two turns.
+*/
 export function transformD2(cube: Cube): void {
   transformD(cube);
   transformD(cube);
 }
 
-/** Rotates the Down face of the given Cube one turn counterclockwise. */
+/**
+Rotates the Down face of the given Cube one turn counterclockwise.
+*/
 export function transformDPrime(cube: Cube): void {
   transformD(cube);
   transformD(cube);
   transformD(cube);
 }
 
-/** Rotates the middle slice between U and D clockwise (like D). */
+/**
+Rotates the middle slice between U and D clockwise (like D).
+*/
 export function transformE(cube: Cube): void {
   {
     const originalFrontMiddleLeftColor = cube[CubeIndexes.Front.MiddleLeft];
@@ -277,20 +291,26 @@ export function transformE(cube: Cube): void {
   }
 }
 
-/** Rotates the middle slice between U and D two turns. */
+/**
+Rotates the middle slice between U and D two turns.
+*/
 export function transformE2(cube: Cube): void {
   transformE(cube);
   transformE(cube);
 }
 
-/** Rotates the middle slice between U and D counter-clockwise (like D'). */
+/**
+Rotates the middle slice between U and D counter-clockwise (like D').
+*/
 export function transformEPrime(cube: Cube): void {
   transformE(cube);
   transformE(cube);
   transformE(cube);
 }
 
-/** Rotates the Front face of the given Cube one turn clockwise. */
+/**
+Rotates the Front face of the given Cube one turn clockwise.
+*/
 export function transformF(cube: Cube): void {
   rotateFaceClockwise(cube, "Front");
 
@@ -322,20 +342,26 @@ export function transformF(cube: Cube): void {
   }
 }
 
-/** Rotates the Front face of the given Cube two turns. */
+/**
+Rotates the Front face of the given Cube two turns.
+*/
 export function transformF2(cube: Cube): void {
   transformF(cube);
   transformF(cube);
 }
 
-/** Rotates the Front face of the given Cube one turn counterclockwise. */
+/**
+Rotates the Front face of the given Cube one turn counterclockwise.
+*/
 export function transformFPrime(cube: Cube): void {
   transformF(cube);
   transformF(cube);
   transformF(cube);
 }
 
-/** Rotates the Left face of the given Cube one turn clockwise. */
+/**
+Rotates the Left face of the given Cube one turn clockwise.
+*/
 export function transformL(cube: Cube): void {
   rotateFaceClockwise(cube, "Left");
 
@@ -367,20 +393,26 @@ export function transformL(cube: Cube): void {
   }
 }
 
-/** Rotates the Left face of the given Cube two turns. */
+/**
+Rotates the Left face of the given Cube two turns.
+*/
 export function transformL2(cube: Cube): void {
   transformL(cube);
   transformL(cube);
 }
 
-/** Rotates the Left face of the given Cube one turn counterclockwise. */
+/**
+Rotates the Left face of the given Cube one turn counterclockwise.
+*/
 export function transformLPrime(cube: Cube): void {
   transformL(cube);
   transformL(cube);
   transformL(cube);
 }
 
-/** Rotates the middle slice between R and L counter-clockwise (like L). */
+/**
+Rotates the middle slice between R and L counter-clockwise (like L).
+*/
 export function transformM(cube: Cube): void {
   {
     const originalFrontTopMiddleColor = cube[CubeIndexes.Front.TopMiddle];
@@ -407,20 +439,26 @@ export function transformM(cube: Cube): void {
   }
 }
 
-/** Rotates the middle slice between R and L two turns. */
+/**
+Rotates the middle slice between R and L two turns.
+*/
 export function transformM2(cube: Cube): void {
   transformM(cube);
   transformM(cube);
 }
 
-/** Rotates the middle slice between R and L clockwise (like R). */
+/**
+Rotates the middle slice between R and L clockwise (like R).
+*/
 export function transformMPrime(cube: Cube): void {
   transformM(cube);
   transformM(cube);
   transformM(cube);
 }
 
-/** Rotates the Right face of the given Cube one turn clockwise. */
+/**
+Rotates the Right face of the given Cube one turn clockwise.
+*/
 export function transformR(cube: Cube): void {
   rotateFaceClockwise(cube, "Right");
 
@@ -452,20 +490,26 @@ export function transformR(cube: Cube): void {
   }
 }
 
-/** Rotates the Right face of the given Cube two turns. */
+/**
+Rotates the Right face of the given Cube two turns.
+*/
 export function transformR2(cube: Cube): void {
   transformR(cube);
   transformR(cube);
 }
 
-/** Rotates the Right face of the given Cube one turn counterclockwise. */
+/**
+Rotates the Right face of the given Cube one turn counterclockwise.
+*/
 export function transformRPrime(cube: Cube): void {
   transformR(cube);
   transformR(cube);
   transformR(cube);
 }
 
-/** Rotates the middle slice between F and B clockwise (like F). */
+/**
+Rotates the middle slice between F and B clockwise (like F).
+*/
 export function transformS(cube: Cube): void {
   {
     const originalUpMiddleLeftColor = cube[CubeIndexes.Up.MiddleLeft];
@@ -492,20 +536,26 @@ export function transformS(cube: Cube): void {
   }
 }
 
-/** Rotates the middle slice between F and B two turns. */
+/**
+Rotates the middle slice between F and B two turns.
+*/
 export function transformS2(cube: Cube): void {
   transformS(cube);
   transformS(cube);
 }
 
-/** Rotates the middle slice between F and B counter-clockwise (like F'). */
+/**
+Rotates the middle slice between F and B counter-clockwise (like F').
+*/
 export function transformSPrime(cube: Cube): void {
   transformS(cube);
   transformS(cube);
   transformS(cube);
 }
 
-/** Rotates the Up face of the given Cube one turn clockwise. */
+/**
+Rotates the Up face of the given Cube one turn clockwise.
+*/
 export function transformU(cube: Cube): void {
   rotateFaceClockwise(cube, "Up");
 
@@ -537,73 +587,95 @@ export function transformU(cube: Cube): void {
   }
 }
 
-/** Rotates the Up face of the given Cube two turns. */
+/**
+Rotates the Up face of the given Cube two turns.
+*/
 export function transformU2(cube: Cube): void {
   transformU(cube);
   transformU(cube);
 }
 
-/** Rotates the Up face of the given Cube one turn counterclockwise. */
+/**
+Rotates the Up face of the given Cube one turn counterclockwise.
+*/
 export function transformUPrime(cube: Cube): void {
   transformU(cube);
   transformU(cube);
   transformU(cube);
 }
 
-/** Rotates the entire Cube up (like the R move). */
+/**
+Rotates the entire Cube up (like the R move).
+*/
 export function transformX(cube: Cube): void {
   transformR(cube);
   transformLPrime(cube);
   transformMPrime(cube);
 }
 
-/** Rotates the entire Cube up two turns. */
+/**
+Rotates the entire Cube up two turns.
+*/
 export function transformX2(cube: Cube): void {
   transformX(cube);
   transformX(cube);
 }
 
-/** Rotates the entire Cube up counter-clockwise. */
+/**
+Rotates the entire Cube up counter-clockwise.
+*/
 export function transformXPrime(cube: Cube): void {
   transformX(cube);
   transformX(cube);
   transformX(cube);
 }
 
-/** Rotates the entire Cube left (like the U move). */
+/**
+Rotates the entire Cube left (like the U move).
+*/
 export function transformY(cube: Cube): void {
   transformU(cube);
   transformEPrime(cube);
   transformDPrime(cube);
 }
 
-/** Rotates the entire Cube left two turns. */
+/**
+Rotates the entire Cube left two turns.
+*/
 export function transformY2(cube: Cube): void {
   transformY(cube);
   transformY(cube);
 }
 
-/** Rotates the entire Cube right (like the U' move). */
+/**
+Rotates the entire Cube right (like the U' move).
+*/
 export function transformYPrime(cube: Cube): void {
   transformY(cube);
   transformY(cube);
   transformY(cube);
 }
 
-/** Rotates the entire Cube clockwise (like the F move). */
+/**
+Rotates the entire Cube clockwise (like the F move).
+*/
 export function transformZ(cube: Cube): void {
   transformF(cube);
   transformS(cube);
   transformBPrime(cube);
 }
 
-/** Rotates the entire Cube clockwise two turns. */
+/**
+Rotates the entire Cube clockwise two turns.
+*/
 export function transformZ2(cube: Cube): void {
   transformZ(cube);
   transformZ(cube);
 }
 
-/** Rotates the entire Cube counter-clockwise (like the F' move). */
+/**
+Rotates the entire Cube counter-clockwise (like the F' move).
+*/
 export function transformZPrime(cube: Cube): void {
   transformZ(cube);
   transformZ(cube);

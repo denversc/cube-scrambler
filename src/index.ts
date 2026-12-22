@@ -17,7 +17,7 @@ function runScramble() {
   const cube = solvedCube();
   const scramble = generateScramble();
   transform(cube, scramble);
-  console.log(`scramble: ${scramble.join(" ")} ` + `(length=${scramble.length})`);
+  console.log(`scramble: ${scramble.join(" ")} (length=${scramble.length})`);
 
   const whiteCrossSolveMoves = solveWhiteCross(cube);
   console.log(
@@ -27,11 +27,11 @@ function runScramble() {
 
   const unoptimizedMoves = [...scramble, ...whiteCrossSolveMoves];
   console.log(
-    `unoptimizedMoves: ${unoptimizedMoves.join(" ")} ` + `(length=${unoptimizedMoves.length})`,
+    `unoptimizedMoves: ${unoptimizedMoves.join(" ")} (length=${unoptimizedMoves.length})`,
   );
 
   const optimizedMoves = calculateOptimizedMoves(unoptimizedMoves);
-  console.log(`optimizedMoves: ${optimizedMoves.join(" ")} ` + `(length=${optimizedMoves.length})`);
+  console.log(`optimizedMoves: ${optimizedMoves.join(" ")} (length=${optimizedMoves.length})`);
 
   draw(cube);
 }

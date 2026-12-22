@@ -1,5 +1,6 @@
-import { inspect } from "#platform";
 import { describe, expect, test } from "vitest";
+
+import { inspect } from "#platform";
 
 import {
   type CornerCubeIndex,
@@ -96,10 +97,7 @@ describe("isEdgePiece() [bv8h6xec4m]", () => {
       });
       random.shuffle(arrangement, { permutationCount: 5 });
 
-      const piece: CubeIndex[] = [];
-      for (const element of arrangement) {
-        piece.push(randomCubeIndex(element));
-      }
+      const piece: CubeIndex[] = Array.from(arrangement, element => randomCubeIndex(element));
       expect(piece.length).toBe(2);
 
       const failMessage =
@@ -157,7 +155,7 @@ function assertEachValueOccurrenceCount(
   }
 
   const incorrectOccurrenceCounts = new Map<unknown, number>();
-  for (const [key, occurrenceCount] of map.entries()) {
+  for (const [key, occurrenceCount] of map) {
     if (occurrenceCount !== expectedOccurrenceCount) {
       incorrectOccurrenceCounts.set(key, occurrenceCount);
     }
@@ -234,10 +232,7 @@ describe("isCornerPiece() [j8tnmzn2qf]", () => {
       });
       random.shuffle(arrangement, { permutationCount: 5 });
 
-      const piece: CubeIndex[] = [];
-      for (const element of arrangement) {
-        piece.push(randomCubeIndex(element));
-      }
+      const piece: CubeIndex[] = Array.from(arrangement, element => randomCubeIndex(element));
       expect(piece.length).toBe(3);
 
       const failMessage =

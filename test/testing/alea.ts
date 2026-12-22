@@ -21,14 +21,14 @@
 type MashFunction = (data: number | string) => number;
 
 /**
- * A pseudo-random number generator using the "Alea" algorithm.
- *
- * This is based on the work by Johannes Baagøe in 2010, which is mirrored at
- * https://github.com/nquinlan/better-random-numbers-for-javascript-mirror
- *
- * This code is an adaptation of the random number generator from
- * https://github.com/davidbau/seedrandom/blob/4460ad32/lib/alea.js
- */
+A pseudo-random number generator using the "Alea" algorithm.
+
+This is based on the work by Johannes Baagøe in 2010, which is mirrored at
+https://github.com/nquinlan/better-random-numbers-for-javascript-mirror
+
+This code is an adaptation of the random number generator from
+https://github.com/davidbau/seedrandom/blob/4460ad32/lib/alea.js
+*/
 export class Alea {
   private c = 1;
   private s0: number;
@@ -36,14 +36,14 @@ export class Alea {
   private s2: number;
 
   /**
-   * Creates a new {@link Alea} instance with the given seed.
-   *
-   * Instances of this class generate pseudo-random data. Any two {@link Alea}
-   * objects instantiated with the same `seed` are guaranteed to generate the
-   * same sequence of numbers.
-   *
-   * @param seed the seed to use for random number generation.
-   */
+  Creates a new {@link Alea} instance with the given seed.
+  
+  Instances of this class generate pseudo-random data. Any two {@link Alea}
+  objects instantiated with the same `seed` are guaranteed to generate the
+  same sequence of numbers.
+  
+  @param seed the seed to use for random number generation.
+  */
   constructor(seed: number | string) {
     const mash = Mash();
 
@@ -64,7 +64,9 @@ export class Alea {
     }
   }
 
-  /** Returns a random number in the range [0..1]. */
+  /**
+  Returns a random number in the range [0..1].
+  */
   next(): number {
     return this._next() + Math.trunc(this._next() * 0x200000) * 1.1102230246251565e-16; // 2^-53
   }

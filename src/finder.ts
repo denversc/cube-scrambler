@@ -15,7 +15,8 @@ export function findEdge(
     const candidateColor2 = cube[edgeIndex2];
     if (color1 === candidateColor1 && color2 === candidateColor2) {
       return [edgeIndex1, edgeIndex2];
-    } else if (color1 === candidateColor2 && color2 === candidateColor1) {
+    }
+    if (color1 === candidateColor2 && color2 === candidateColor1) {
       return [edgeIndex2, edgeIndex1];
     }
   }

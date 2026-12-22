@@ -1,5 +1,6 @@
-import { inspect } from "#platform";
 import { describe, expect, test } from "vitest";
+
+import { inspect } from "#platform";
 
 import { arraysContainSameElementsInAnyOrder } from "../../src/util/arrays";
 import { Random } from "../testing/random";
@@ -11,8 +12,8 @@ describe("arraysContainSameElementsInAnyOrder [anfxm35xkf]", () => {
     [0, 1],
     [Symbol()],
     [0n],
-    [Number.NaN],
-    [Number.POSITIVE_INFINITY],
+    [NaN],
+    [Infinity],
     [Number.NEGATIVE_INFINITY],
     [true],
     [false],

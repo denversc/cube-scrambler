@@ -1,5 +1,6 @@
-import { inspect } from "#platform";
 import { describe, expect, test } from "vitest";
+
+import { inspect } from "#platform";
 
 import { type Move, MoveFamilyByMove, Moves, solvedCube } from "../src/cube";
 import { calculateOptimizedMoves } from "../src/optimize";

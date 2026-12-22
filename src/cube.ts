@@ -387,32 +387,32 @@ export const CornerPieces: Readonly<
 ]);
 
 /**
- * An array that represents the state of a Rubik's cube.
- * Each face of the cube is represented by 9 entries in the array.
- * Since there are 6 faces the array has a length of 9 x 6 = 54.
- * The index ranges for each face are defined in the `FaceRanges` object.
- *
- * The colors of each of the 9 stickers on each face are in order from top-left to bottom-right.
- *
- * Front: The "top-left" of the `Right` face is the sticker on the top left when looking directly at
- * the front. This is the "obvious" face, and the other faces' "top-left" are taken relative to this
- * perspective.
- *
- * Back: The "top-left" of the `Back` face is the sticker on the top left if the cube is rotated
- * two turns to the right (or to the left).
- *
- * Right: The "top-left" of the `Right` face is the sticker on the top left if the cube is rotated
- * one turn to the left.
- *
- * Left: The "top-left" of the `Left` face is the sticker on the top left if the cube is rotated
- * one turn to the right.
- *
- * Up: The "top-left" of the `Up` face is the sticker on the top left if the cube is rotated one
- * turn in the "down" direction.
- *
- * Down: The "top-left" of the `Down` face is the sticker on the top left if the cube is rotated
- * one turn in the "up" direction.
- */
+An array that represents the state of a Rubik's cube.
+Each face of the cube is represented by 9 entries in the array.
+Since there are 6 faces the array has a length of 9 x 6 = 54.
+The index ranges for each face are defined in the `FaceRanges` object.
+
+The colors of each of the 9 stickers on each face are in order from top-left to bottom-right.
+
+Front: The "top-left" of the `Right` face is the sticker on the top left when looking directly at
+the front. This is the "obvious" face, and the other faces' "top-left" are taken relative to this
+perspective.
+
+Back: The "top-left" of the `Back` face is the sticker on the top left if the cube is rotated
+two turns to the right (or to the left).
+
+Right: The "top-left" of the `Right` face is the sticker on the top left if the cube is rotated
+one turn to the left.
+
+Left: The "top-left" of the `Left` face is the sticker on the top left if the cube is rotated
+one turn to the right.
+
+Up: The "top-left" of the `Up` face is the sticker on the top left if the cube is rotated one
+turn in the "down" direction.
+
+Down: The "top-left" of the `Down` face is the sticker on the top left if the cube is rotated
+one turn in the "up" direction.
+*/
 export type Cube = [
   // Front
   Color,
