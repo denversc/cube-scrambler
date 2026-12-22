@@ -695,47 +695,6 @@
       </div>
       <div class="scale-controls">
         <div class="stepper-group">
-          <span class="stepper-label">Cube</span>
-          <div class="stepper-row">
-            <div class="stepper">
-              <button id="cube-scale-down" type="button" aria-label="Decrease cube size">
-                &minus;
-              </button>
-              <input
-                id="cube-scale-input"
-                class="stepper-value"
-                type="text"
-                inputmode="numeric"
-                aria-label="Cube size percentage"
-                value="100%"
-              />
-              <button id="cube-scale-up" type="button" aria-label="Increase cube size">+</button>
-            </div>
-            <button
-              id="cube-scale-reset"
-              class="stepper-reset"
-              type="button"
-              aria-label="Reset cube size to 100%"
-              title="Reset to 100%"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div class="stepper-group">
           <span class="stepper-label">Moves</span>
           <div class="stepper-row">
             <div class="stepper">
@@ -759,6 +718,47 @@
               class="stepper-reset"
               type="button"
               aria-label="Reset scramble text size to 100%"
+              title="Reset to 100%"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Cube</span>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="cube-scale-down" type="button" aria-label="Decrease cube size">
+                &minus;
+              </button>
+              <input
+                id="cube-scale-input"
+                class="stepper-value"
+                type="text"
+                inputmode="numeric"
+                aria-label="Cube size percentage"
+                value="100%"
+              />
+              <button id="cube-scale-up" type="button" aria-label="Increase cube size">+</button>
+            </div>
+            <button
+              id="cube-scale-reset"
+              class="stepper-reset"
+              type="button"
+              aria-label="Reset cube size to 100%"
               title="Reset to 100%"
             >
               <svg
