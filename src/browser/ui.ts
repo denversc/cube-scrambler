@@ -2,17 +2,23 @@ import { inspect } from "#platform";
 
 export interface Ui {
   appVersion: HTMLElement;
+  copyButton: HTMLButtonElement;
+  copyButtonLabel: HTMLElement;
   cubeContainer: HTMLElement;
   generateButton: HTMLButtonElement;
   scrambleText: HTMLElement;
+  themeButton: HTMLButtonElement;
 }
 
 export function loadUi(): Ui {
   return {
     appVersion: getElementById("app-version"),
+    copyButton: getElementById("copy-button"),
+    copyButtonLabel: getElementById("copy-button-label"),
     cubeContainer: getElementById("cube-container"),
     generateButton: getElementById("generate-button"),
     scrambleText: getElementById("scramble-sequence"),
+    themeButton: getElementById("theme-button"),
   };
 }
 

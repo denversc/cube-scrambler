@@ -2,132 +2,463 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Cube Scrambler</title>
+    <script>
+      (() => {
+        try {
+          const saved = JSON.parse(globalThis.localStorage.getItem("themeMode") ?? "null");
+          const mode = saved === "dark" || saved === "light" ? saved : "auto";
+          const isDark =
+            mode === "dark" ||
+            (mode === "auto" && globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = isDark ? "dark" : "light";
+        } catch {
+          // Ignore storage errors and fall back to default theme styles.
+        }
+      })();
+    </script>
     <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --border: #e2e5ea;
+        --border-strong: #c8cdd5;
+        --text: #1f2328;
+        --text-muted: #656d76;
+        --text-subtle: #8c959f;
+        --accent: #1f2328;
+        --accent-hover: #32383f;
+        --accent-text: #ffffff;
+        --icon-hover-bg: rgba(31, 35, 40, 0.06);
+        --button-hover-bg: #f9fafb;
+        --row-stripe: #f4f5f7;
+        --cube-frame: #1f2328;
+        --cube-frame-border: transparent;
+        --cube-shadow: 0 2px 6px rgba(16, 24, 40, 0.16);
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
+        --copied-color: #16a34a;
+        --copied-border: #bbf7d0;
+        --copied-bg: #f0fdf4;
+        --sticker-size: clamp(18px, 5.4vw, 30px);
+        --sticker-gap: clamp(2px, 0.6vw, 3px);
+        --face-pad: clamp(3px, 0.8vw, 5px);
+        --net-gap: clamp(4px, 1.2vw, 8px);
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1115;
+        --surface: #181b21;
+        --border: #2a2f3a;
+        --border-strong: #3d4452;
+        --text: #e6edf3;
+        --text-muted: #9aa4b2;
+        --text-subtle: #76808f;
+        --accent: #e6edf3;
+        --accent-hover: #ffffff;
+        --accent-text: #0f1115;
+        --icon-hover-bg: rgba(230, 237, 243, 0.1);
+        --button-hover-bg: #22262e;
+        --row-stripe: #21262f;
+        --cube-frame: #090b0f;
+        --cube-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+        --copied-color: #4ade80;
+        --copied-border: #166534;
+        --copied-bg: rgba(22, 163, 74, 0.15);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       body {
-        position: relative;
-        font-family: sans-serif;
-        background-color: #f0f0f0;
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px
+          calc(env(safe-area-inset-bottom, 0px) + 24px);
+        background-color: var(--bg);
+        color: var(--text);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
         display: flex;
         flex-direction: column;
         align-items: center;
-        height: 100vh;
-        margin: 8px;
       }
-      #scramble-sequence {
-        margin-bottom: 20px;
-        font-size: 2em;
-        font-family: monospace;
-        border: 1px solid #ccc;
-        border-radius: 5px;
+
+      .app {
+        position: relative;
+        width: 100%;
+        max-width: 560px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
       }
-      .scramble-line {
-        padding: 5px 10px;
+
+      .app-header {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
       }
-      .scramble-line:nth-child(odd) {
-        background-color: #fff;
+
+      .app-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text);
       }
-      .scramble-line:nth-child(even) {
-        background-color: #f0f0f0;
-      }
-      #generate-button {
-        margin-bottom: 20px;
-        padding: 10px 20px;
-        font-size: 1em;
+
+      .header-icon-button {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-muted);
         cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
       }
+
+      .header-icon-button:hover {
+        color: var(--text);
+        background-color: var(--icon-hover-bg);
+      }
+
+      #theme-button {
+        left: 0;
+      }
+
+      #github-link {
+        right: 0;
+      }
+
+      #generate-button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 10px;
+        background-color: var(--accent);
+        color: var(--accent-text);
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+        transition:
+          background-color 0.15s ease,
+          transform 0.08s ease;
+      }
+
+      #generate-button:hover {
+        background-color: var(--accent-hover);
+      }
+
+      #generate-button:active {
+        transform: translateY(1px);
+      }
+
+      #generate-button:focus-visible,
+      #copy-button:focus-visible,
+      .header-icon-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .card {
+        width: 100%;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+
+      .scramble-card {
+        padding: 14px 18px 18px;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .card-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+      }
+
+      #copy-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background-color: var(--surface);
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      #copy-button:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+        background-color: var(--button-hover-bg);
+      }
+
+      #copy-button.copied {
+        color: var(--copied-color);
+        border-color: var(--copied-border);
+        background-color: var(--copied-bg);
+      }
+
+      #scramble-sequence {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: clamp(1.1rem, 4.2vw, 1.35rem);
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .scramble-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        column-gap: 8px;
+        padding: 7px 4px;
+        border-radius: 8px;
+      }
+
+      .scramble-row:nth-child(even) {
+        background-color: var(--row-stripe);
+      }
+
+      .scramble-move {
+        width: 2ch;
+        justify-self: center;
+        text-align: left;
+        letter-spacing: -0.01em;
+      }
+
+      .cube-card {
+        padding: 20px 14px;
+        display: flex;
+        justify-content: center;
+        overflow-x: auto;
+      }
+
       #cube-container {
         display: grid;
-        grid-template-columns: repeat(12, 30px);
-        grid-template-rows: repeat(9, 30px);
-        gap: 4px;
+        grid-template-columns: repeat(4, auto);
+        grid-template-rows: repeat(3, auto);
+        gap: var(--net-gap);
+        justify-items: center;
+        align-items: center;
       }
+
       .face {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        grid-template-rows: repeat(3, 1fr);
-        gap: 2px;
+        grid-template-columns: repeat(3, var(--sticker-size));
+        grid-template-rows: repeat(3, var(--sticker-size));
+        gap: var(--sticker-gap);
+        padding: var(--face-pad);
+        background-color: var(--cube-frame);
+        border: 1px solid var(--cube-frame-border);
+        border-radius: 6px;
+        box-shadow: var(--cube-shadow);
       }
+
       .sticker {
-        width: 30px;
-        height: 30px;
-        border: 1px solid #333;
-        box-sizing: border-box;
+        width: var(--sticker-size);
+        height: var(--sticker-size);
+        border-radius: 3px;
       }
+
       .up-face {
-        grid-area: 1 / 4 / 4 / 7;
+        grid-area: 1 / 2;
       }
       .left-face {
-        grid-area: 4 / 1 / 7 / 4;
+        grid-area: 2 / 1;
       }
       .front-face {
-        grid-area: 4 / 4 / 7 / 7;
+        grid-area: 2 / 2;
       }
       .right-face {
-        grid-area: 4 / 7 / 7 / 10;
+        grid-area: 2 / 3;
       }
       .back-face {
-        grid-area: 4 / 10 / 7 / 13;
+        grid-area: 2 / 4;
       }
       .down-face {
-        grid-area: 7 / 4 / 10 / 7;
+        grid-area: 3 / 2;
       }
 
       .sticker-White {
-        background-color: #ffffff;
+        background-color: #f8fafc;
       }
       .sticker-Yellow {
-        background-color: #ffff00;
+        background-color: #facc15;
       }
       .sticker-Green {
-        background-color: #008000;
+        background-color: #16a34a;
       }
       .sticker-Blue {
-        background-color: #0000ff;
+        background-color: #2563eb;
       }
       .sticker-Red {
-        background-color: #ff0000;
+        background-color: #dc2626;
       }
       .sticker-Orange {
-        background-color: #ffa500;
+        background-color: #f97316;
       }
-      #github-link {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        color: #555;
-        transition: color 0.15s ease;
+
+      .app-footer {
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
       }
-      #github-link:hover {
-        color: #000;
+
+      .shortcut-hint {
+        color: var(--text-subtle);
       }
+
+      .shortcut-hint kbd {
+        display: inline-block;
+        padding: 0 5px;
+        font-family: inherit;
+        font-size: 0.68rem;
+        font-weight: 500;
+        line-height: 1.45;
+        color: var(--text-muted);
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+      }
+
+      .footer-separator {
+        color: var(--border-strong);
+      }
+
       #app-version {
-        margin-top: 20px;
-        font-size: 0.75em;
-        color: #666;
+        color: var(--text-muted);
+      }
+
+      @media (hover: none) and (pointer: coarse) {
+        .shortcut-hint,
+        .footer-separator {
+          display: none;
+        }
       }
     </style>
   </head>
   <body>
-    <a
-      id="github-link"
-      href="https://github.com/denversc/cube-scrambler"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="View source on GitHub"
-      title="View source on GitHub"
-    >
-      <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path
-          d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-        />
-      </svg>
-    </a>
-    <button id="generate-button">Generate New Scramble</button>
-    <div id="scramble-sequence"></div>
-    <div id="cube-container"></div>
-    <footer id="app-version"></footer>
+    <main class="app">
+      <header class="app-header">
+        <button
+          id="theme-button"
+          class="header-icon-button"
+          type="button"
+          aria-label="Theme: Auto"
+          title="Theme: Auto"
+        ></button>
+        <h1 class="app-title">Cube Scrambler</h1>
+        <a
+          id="github-link"
+          class="header-icon-button"
+          href="https://github.com/denversc/cube-scrambler"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View source on GitHub"
+          title="View source on GitHub"
+        >
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
+          </svg>
+        </a>
+      </header>
+
+      <button id="generate-button" type="button" aria-keyshortcuts="Space">
+        Generate New Scramble
+      </button>
+
+      <section class="card scramble-card" aria-label="Scramble sequence">
+        <div class="card-header">
+          <span class="card-label">Scramble</span>
+          <button id="copy-button" type="button" aria-label="Copy scramble">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="5" width="9" height="9" rx="1.5" />
+              <path
+                d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"
+              />
+            </svg>
+            <span id="copy-button-label">Copy</span>
+          </button>
+        </div>
+        <div id="scramble-sequence"></div>
+      </section>
+
+      <section class="card cube-card" aria-label="Scrambled cube net">
+        <div id="cube-container"></div>
+      </section>
+
+      <footer class="app-footer">
+        <span class="shortcut-hint">Press <kbd>Space</kbd> for a new scramble</span>
+        <span class="footer-separator" aria-hidden="true">·</span>
+        <span id="app-version"></span>
+      </footer>
+    </main>
     <script type="module" src="./index.ts"></script>
   </body>
 </html>
