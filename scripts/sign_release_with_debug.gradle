@@ -1,0 +1,10 @@
+gradle.beforeProject { project ->
+  if (project.name == 'app') {
+    project.afterEvaluate {
+      def androidExt = project.extensions.findByName('android')
+      if (androidExt != null) {
+        androidExt.buildTypes.release.signingConfig = androidExt.signingConfigs.debug
+      }
+    }
+  }
+}
