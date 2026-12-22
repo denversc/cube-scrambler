@@ -14,6 +14,18 @@
             mode === "dark" ||
             (mode === "auto" && globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.dataset.theme = isDark ? "dark" : "light";
+          const cubeScale = JSON.parse(
+            globalThis.localStorage.getItem("scramblerCubeScale") ?? "null",
+          );
+          if (typeof cubeScale === "number" && cubeScale >= 1 && cubeScale <= 999999) {
+            document.documentElement.style.setProperty("--cube-scale", String(cubeScale / 100));
+          }
+          const textScale = JSON.parse(
+            globalThis.localStorage.getItem("scramblerTextScale") ?? "null",
+          );
+          if (typeof textScale === "number" && textScale >= 1 && textScale <= 999999) {
+            document.documentElement.style.setProperty("--text-scale", String(textScale / 100));
+          }
         } catch {
           // Ignore storage errors and fall back to default theme styles.
         }
@@ -42,10 +54,12 @@
         --copied-color: #16a34a;
         --copied-border: #bbf7d0;
         --copied-bg: #f0fdf4;
-        --sticker-size: clamp(18px, 5.4vw, 30px);
-        --sticker-gap: clamp(2px, 0.6vw, 3px);
-        --face-pad: clamp(3px, 0.8vw, 5px);
-        --net-gap: clamp(4px, 1.2vw, 8px);
+        --cube-scale: 1;
+        --text-scale: 1;
+        --sticker-size: calc(clamp(18px, 5.4vw, 30px) * var(--cube-scale));
+        --sticker-gap: calc(clamp(2px, 0.6vw, 3px) * var(--cube-scale));
+        --face-pad: calc(clamp(3px, 0.8vw, 5px) * var(--cube-scale));
+        --net-gap: calc(clamp(4px, 1.2vw, 8px) * var(--cube-scale));
       }
 
       :root[data-theme="dark"] {
@@ -100,8 +114,9 @@
 
       .app {
         position: relative;
-        width: 100%;
-        max-width: 560px;
+        width: fit-content;
+        min-width: min(560px, 100%);
+        max-width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -154,7 +169,7 @@
         left: 0;
       }
 
-      #github-link {
+      #settings-button {
         right: 0;
       }
 
@@ -199,6 +214,7 @@
 
       .scramble-card {
         padding: 14px 18px 18px;
+        overflow-x: auto;
       }
 
       .card-header {
@@ -252,7 +268,7 @@
         gap: 2px;
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-        font-size: clamp(1.1rem, 4.2vw, 1.35rem);
+        font-size: calc(clamp(1.1rem, 4.2vw, 1.35rem) * var(--text-scale));
         font-weight: 600;
         color: var(--text);
       }
@@ -274,6 +290,7 @@
         justify-self: center;
         text-align: left;
         letter-spacing: -0.01em;
+        white-space: nowrap;
       }
 
       .cube-card {
@@ -395,6 +412,176 @@
         color: var(--text-muted);
       }
 
+      .footer-icon-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        transition: color 0.15s ease;
+      }
+
+      .footer-icon-link:hover {
+        color: var(--text);
+      }
+
+      dialog#settings-dialog {
+        width: min(320px, calc(100vw - 32px));
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background-color: var(--surface);
+        color: var(--text);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+
+      dialog#settings-dialog::backdrop {
+        background-color: rgba(0, 0, 0, 0.35);
+      }
+
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .dialog-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .dialog-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .dialog-close:hover {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .scale-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+      }
+
+      .stepper-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .stepper-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      .stepper-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .stepper button {
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 6px 12px;
+        transition: background-color 0.15s ease;
+      }
+
+      .stepper button:hover:not(:disabled) {
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .stepper button:disabled {
+        color: var(--text-muted);
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .stepper .stepper-value {
+        width: 74px;
+        border: none;
+        border-inline: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        padding: 6px 6px;
+      }
+
+      .stepper .stepper-value:focus {
+        outline: none;
+        background-color: var(--surface);
+      }
+
+      .stepper-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .stepper-reset:hover:not(:disabled) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .stepper-reset:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .stepper-reset:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
       @media (hover: none) and (pointer: coarse) {
         .shortcut-hint,
         .shortcut-separator {
@@ -414,21 +601,30 @@
           title="Theme: Auto"
         ></button>
         <h1 class="app-title">Cube Scrambler</h1>
-        <a
-          id="github-link"
+        <button
+          id="settings-button"
           class="header-icon-button"
-          href="https://github.com/denversc/cube-scrambler"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View source on GitHub"
-          title="View source on GitHub"
+          type="button"
+          aria-label="Display settings"
+          title="Display settings"
         >
-          <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
             <path
-              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
             />
           </svg>
-        </a>
+        </button>
       </header>
 
       <button id="generate-button" type="button" aria-keyshortcuts="Space">
@@ -471,8 +667,119 @@
         <a class="footer-link" href="./algorithms.html">algorithms</a>
         <span class="footer-separator" aria-hidden="true">·</span>
         <span id="app-version"></span>
+        <span class="footer-separator" aria-hidden="true">·</span>
+        <a
+          id="github-link"
+          class="footer-icon-link"
+          href="https://github.com/denversc/cube-scrambler"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View source on GitHub"
+          title="View source on GitHub"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
+          </svg>
+        </a>
       </footer>
     </main>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
+      <div class="dialog-header">
+        <h2 id="settings-dialog-title" class="dialog-title">Display Settings</h2>
+        <button id="settings-close" class="dialog-close" type="button" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="scale-controls">
+        <div class="stepper-group">
+          <span class="stepper-label">Cube</span>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="cube-scale-down" type="button" aria-label="Decrease cube size">
+                &minus;
+              </button>
+              <input
+                id="cube-scale-input"
+                class="stepper-value"
+                type="text"
+                inputmode="numeric"
+                aria-label="Cube size percentage"
+                value="100%"
+              />
+              <button id="cube-scale-up" type="button" aria-label="Increase cube size">+</button>
+            </div>
+            <button
+              id="cube-scale-reset"
+              class="stepper-reset"
+              type="button"
+              aria-label="Reset cube size to 100%"
+              title="Reset to 100%"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Moves</span>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="text-scale-down" type="button" aria-label="Decrease scramble text size">
+                &minus;
+              </button>
+              <input
+                id="text-scale-input"
+                class="stepper-value"
+                type="text"
+                inputmode="numeric"
+                aria-label="Scramble text size percentage"
+                value="100%"
+              />
+              <button id="text-scale-up" type="button" aria-label="Increase scramble text size">
+                +
+              </button>
+            </div>
+            <button
+              id="text-scale-reset"
+              class="stepper-reset"
+              type="button"
+              aria-label="Reset scramble text size to 100%"
+              title="Reset to 100%"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
     <script type="module" src="./index.ts"></script>
   </body>
 </html>

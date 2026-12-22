@@ -4,6 +4,8 @@ export interface State {
   algorithmCubeScale: number | undefined;
   algorithmTextScale: number | undefined;
   lastScramble: Move[] | undefined;
+  scramblerCubeScale: number | undefined;
+  scramblerTextScale: number | undefined;
   themeMode: ThemeMode | undefined;
 }
 
@@ -13,6 +15,8 @@ const Keys = Object.freeze({
   algorithmCubeScale: "algorithmCubeScale",
   algorithmTextScale: "algorithmTextScale",
   lastScramble: "lastScramble",
+  scramblerCubeScale: "scramblerCubeScale",
+  scramblerTextScale: "scramblerTextScale",
   themeMode: "themeMode",
 } as const);
 
@@ -48,6 +52,22 @@ class StateImpl implements State {
     this.#values.lastScramble.store(value);
   }
 
+  get scramblerCubeScale(): number | undefined {
+    return this.#values.scramblerCubeScale.load();
+  }
+
+  set scramblerCubeScale(value: number | undefined) {
+    this.#values.scramblerCubeScale.store(value);
+  }
+
+  get scramblerTextScale(): number | undefined {
+    return this.#values.scramblerTextScale.load();
+  }
+
+  set scramblerTextScale(value: number | undefined) {
+    this.#values.scramblerTextScale.store(value);
+  }
+
   get themeMode(): ThemeMode | undefined {
     return this.#values.themeMode.load();
   }
@@ -63,6 +83,8 @@ class StateImpl implements State {
       algorithmCubeScale: new StateValue(storage, Keys.algorithmCubeScale, isScalePercent),
       algorithmTextScale: new StateValue(storage, Keys.algorithmTextScale, isScalePercent),
       lastScramble: new StateValue(storage, Keys.lastScramble, isMoveArray),
+      scramblerCubeScale: new StateValue(storage, Keys.scramblerCubeScale, isScalePercent),
+      scramblerTextScale: new StateValue(storage, Keys.scramblerTextScale, isScalePercent),
       themeMode: new StateValue(storage, Keys.themeMode, isThemeMode),
     });
   }
