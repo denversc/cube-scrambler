@@ -1,0 +1,125 @@
+name: android
+
+on:
+  workflow_dispatch:
+    inputs:
+      bun-version:
+        description: "Bun version to use"
+        required: false
+        type: string
+      jdk-version:
+        description: "JDK version to use"
+        required: false
+        type: string
+      gradle-cache-mode:
+        description: "Gradle cache mode"
+        type: choice
+        options:
+          - restore
+          - save
+          - none
+        default: restore
+  pull_request:
+    paths:
+      - ".github/workflows/android.yml"
+      - "src/**"
+      - "scripts/**"
+      - "package.json"
+      - "bun.lock"
+      - "capacitor.config.ts"
+  schedule:
+    - cron: "0 11 * * *" # Run nightly at 11am UTC (3am Pacific, 6am Eastern)
+
+env:
+  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.4.5' }}
+  E5VFCV_JDK_VERSION: ${{ inputs.jdk-version || '25' }}
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  android:
+    name: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
+        with:
+          show-progress: false
+          persist-credentials: false
+
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
+
+      - name: set up jdk
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # ratchet:actions/setup-java@v6.1.0
+        with:
+          distribution: "temurin"
+          java-version: ${{ env.E5VFCV_JDK_VERSION }}
+
+      - name: restore gradle cache
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' &&
+          inputs['gradle-cache-mode'] == 'restore')
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # ratchet:actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            !~/.gradle/**/*.lock
+            !~/.gradle/**/gc.properties
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: ${{ github.workflow }}-gradle-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: ${{ github.workflow }}-gradle-
+
+      - name: install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: build capacitor web bundle
+        run: bun run build:capacitor
+
+      - name: add android platform
+        run: bun run android:setup
+
+      - name: sync android platform
+        run: bun run android:sync
+
+      - name: assemble debug and release apks
+        run: |
+          ./android/gradlew -p android \
+            --init-script "${PWD}/scripts/sign_release_with_debug.gradle" \
+            assembleDebug assembleRelease
+
+      - name: save gradle cache
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' &&
+          inputs['gradle-cache-mode'] == 'save')
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # ratchet:actions/cache/save@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            !~/.gradle/**/*.lock
+            !~/.gradle/**/gc.properties
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: ${{ github.workflow }}-gradle-${{ github.ref_name }}-${{ github.run_id }}
+
+      - name: upload debug and release apks
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # ratchet:actions/upload-artifact@v7
+        with:
+          name: android-apks
+          retention-days: 7
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
