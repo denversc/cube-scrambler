@@ -3,136 +3,183 @@ name: ci
 on:
   workflow_dispatch:
     inputs:
-      node-version:
+      bun-version:
+        description: "Bun version to use"
+        required: false
+        type: string
   pull_request:
   schedule:
     - cron: "0 11 * * *" # Run nightly at 11am UTC (3am Pacific, 6am Eastern)
 
 env:
-  E5VFCV_NODE_VERSION: ${{ inputs.node-version || '22' }}
+  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || 'latest' }}
+
+permissions:
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   tsc:
+    name: tsc
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
           show-progress: false
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
         with:
-          node-version: ${{ env.E5VFCV_NODE_VERSION }}
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
 
-      - run: npm clean-install --fund=false --audit=false
+      - name: install dependencies
+        run: bun install --frozen-lockfile
 
-      - run: npm run tsc
+      - name: tsc
+        run: bun run tsc
 
-  mocha:
+  test:
+    name: test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
           show-progress: false
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
         with:
-          node-version: ${{ env.E5VFCV_NODE_VERSION }}
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
 
-      - run: npm clean-install --fund=false --audit=false
+      - name: install dependencies
+        run: bun install --frozen-lockfile
 
-      - run: npm run mocha -- --exit
+      - name: bun test
+        run: bun run test
 
   prettier:
+    name: prettier
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
           show-progress: false
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
         with:
-          node-version: ${{ env.E5VFCV_NODE_VERSION }}
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
 
-      - run: npm clean-install --fund=false --audit=false
+      - name: install dependencies
+        run: bun install --frozen-lockfile
 
-      - run: npm run prettier:check
+      - name: prettier
+        run: bun run prettier:check
 
   eslint:
+    name: eslint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
           show-progress: false
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
         with:
-          node-version: ${{ env.E5VFCV_NODE_VERSION }}
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
 
-      - run: npm clean-install --fund=false --audit=false
+      - name: install dependencies
+        run: bun install --frozen-lockfile
 
-      - run: npm run lint:check
+      - name: eslint
+        run: bun run lint:check
 
-  mocha-browser-serve:
+  build-browser:
+    name: build-browser
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
           show-progress: false
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
         with:
-          node-version: ${{ env.E5VFCV_NODE_VERSION }}
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
 
-      - run: npm clean-install --fund=false --audit=false
+      - name: install dependencies
+        run: bun install --frozen-lockfile
 
-      # Specify --exit-immediately so that it doesn't hang indefinitely.
-      # This test basically just verifies that the command launches, but
-      # nothing more than that.
-      - run: npm run mocha:browser:serve -- --exit-immediately
+      - name: build browser
+        run: bun run build:browser
 
-  mocha-browser-build:
+  build-capacitor:
+    name: build-capacitor
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
           show-progress: false
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
         with:
-          node-version: ${{ env.E5VFCV_NODE_VERSION }}
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
 
-      - run: npm clean-install --fund=false --audit=false
+      - name: install dependencies
+        run: bun install --frozen-lockfile
 
-      - run: npm run mocha:browser:build
+      - name: build capacitor
+        run: bun run build:capacitor
 
-  mocha-browser-test:
+  test-browser:
+    name: test-browser
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
           show-progress: false
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
         with:
-          node-version: ${{ env.E5VFCV_NODE_VERSION }}
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
 
-      - run: npm clean-install --fund=false --audit=false
+      - name: install dependencies
+        run: bun install --frozen-lockfile
 
       # Workaround "No usable sandbox!" error from Chrome.
-      - name: Disable AppArmor
+      - name: disable AppArmor
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
-      - run: npm run mocha:browser:test
-
-  actionlint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          show-progress: false
-          sparse-checkout: ".github/"
-      - uses: docker://rhysd/actionlint:1.7.7
+      - name: vitest browser tests
+        run: bun run test:browser
