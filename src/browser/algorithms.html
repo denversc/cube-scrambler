@@ -96,15 +96,43 @@
         min-height: 36px;
       }
 
-      .back-link {
+      .header-icon-button {
         position: absolute;
         left: 0;
         top: 50%;
         transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
         color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .header-icon-button:hover {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .header-icon-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .back-link {
+        color: var(--text);
         text-decoration: none;
-        font-size: 0.9rem;
-        font-weight: 500;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
         padding: 6px 10px;
         border-radius: 8px;
         transition:
@@ -113,15 +141,7 @@
       }
 
       .back-link:hover {
-        color: var(--text);
         background-color: rgba(128, 128, 128, 0.12);
-      }
-
-      .page-title {
-        margin: 0;
-        font-size: 1.25rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
       }
 
       .card {
@@ -231,15 +251,18 @@
   <body>
     <main class="page">
       <header class="page-header">
+        <button
+          id="theme-button"
+          class="header-icon-button"
+          type="button"
+          aria-label="Theme: Auto"
+          title="Theme: Auto"
+        ></button>
         <a class="back-link" href="./index.html">&larr; Scrambler</a>
-        <h1 class="page-title">2-Look OLL &amp; PLL</h1>
       </header>
 
       <section class="card" aria-label="2-Look OLL">
         <h2 class="section-title">2-Look OLL</h2>
-        <p class="section-subtitle">
-          Orient the yellow cross first, then orient the remaining corners.
-        </p>
 
         <div class="group-label">Step 1: Edges</div>
         <table>
@@ -276,7 +299,6 @@
                     <rect x="3" y="32" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="72" y="32" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>Dot</span>
                 </div>
               </td>
               <td class="alg-cell">F R U R' U' F' f R U R' U' f'</td>
@@ -319,7 +341,6 @@
                     <rect x="32" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="32" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>I-Shape</span>
                 </div>
               </td>
               <td class="alg-cell">F R U R' U' F'</td>
@@ -362,7 +383,6 @@
                     <rect x="32" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="3" y="32" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>L-Shape</span>
                 </div>
               </td>
               <td class="alg-cell">f R U R' U' f'</td>
@@ -439,7 +459,6 @@
                     <rect x="50" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="72" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>Sune</span>
                 </div>
               </td>
               <td class="alg-cell">R U R' U R U2 R'</td>
@@ -504,7 +523,6 @@
                     <rect x="14" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="72" y="50" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>Antisune</span>
                 </div>
               </td>
               <td class="alg-cell">R U2 R' U' R U' R'</td>
@@ -563,7 +581,6 @@
                     <rect x="72" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="72" y="50" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>H</span>
                 </div>
               </td>
               <td class="alg-cell">R U R' U R U' R' U R U2 R'</td>
@@ -622,7 +639,6 @@
                     <rect x="50" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="50" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>Pi</span>
                 </div>
               </td>
               <td class="alg-cell">R U2 R2 U' R2 U' R2 U2 R</td>
@@ -693,7 +709,6 @@
                     <rect x="14" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="72" y="14" width="5" height="16" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>L</span>
                 </div>
               </td>
               <td class="alg-cell">F R' F' r U R U' r'</td>
@@ -764,7 +779,6 @@
                     <rect x="14" y="3" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="14" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>T</span>
                 </div>
               </td>
               <td class="alg-cell">r U R' U' r' F R F'</td>
@@ -835,7 +849,6 @@
                     <rect x="14" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                     <rect x="50" y="72" width="16" height="5" rx="2" fill="var(--sticker-yellow)" />
                   </svg>
-                  <span>U</span>
                 </div>
               </td>
               <td class="alg-cell">R2 D R' U2 R D' R' U2 R'</td>
@@ -846,9 +859,6 @@
 
       <section class="card" aria-label="2-Look PLL">
         <h2 class="section-title">2-Look PLL</h2>
-        <p class="section-subtitle">
-          Permute the corners first (look for matching headlights), then permute the edges.
-        </p>
 
         <div class="group-label">Step 1: Corners</div>
         <table>
@@ -960,7 +970,6 @@
                       marker-end="url(#arr-t)"
                     />
                   </svg>
-                  <span>T Perm</span>
                 </div>
               </td>
               <td class="alg-cell">R U R' U' R' F R2 U' R' U' R U R' F'</td>
@@ -1066,7 +1075,6 @@
                       marker-end="url(#arr-y)"
                     />
                   </svg>
-                  <span>Y Perm</span>
                 </div>
               </td>
               <td class="alg-cell">F R U' R' U' R U R' F' R U R' U' R' F R F'</td>
@@ -1201,7 +1209,6 @@
                       marker-end="url(#arr-ua)"
                     />
                   </svg>
-                  <span>Ua Perm</span>
                 </div>
               </td>
               <td class="alg-cell">M2 U M U2 M' U M2</td>
@@ -1324,7 +1331,6 @@
                       marker-end="url(#arr-ub)"
                     />
                   </svg>
-                  <span>Ub Perm</span>
                 </div>
               </td>
               <td class="alg-cell">M2 U' M U2 M' U' M2</td>
@@ -1440,7 +1446,6 @@
                       marker-end="url(#arr-h)"
                     />
                   </svg>
-                  <span>H Perm</span>
                 </div>
               </td>
               <td class="alg-cell">M2 U M2 U2 M2 U M2</td>
@@ -1556,7 +1561,6 @@
                       marker-end="url(#arr-z)"
                     />
                   </svg>
-                  <span>Z Perm</span>
                 </div>
               </td>
               <td class="alg-cell">M' U M2 U M2 U M' U2 M2</td>
@@ -1564,17 +1568,7 @@
           </tbody>
         </table>
       </section>
-
-      <footer class="page-footer">
-        Algorithms adapted from
-        <a href="https://jperm.net/algs/2lookoll" target="_blank" rel="noopener noreferrer"
-          >J Perm (2-Look OLL)</a
-        >
-        &amp;
-        <a href="https://jperm.net/algs/2look/pll" target="_blank" rel="noopener noreferrer"
-          >J Perm (2-Look PLL)</a
-        >
-      </footer>
     </main>
+    <script type="module" src="./algorithms.ts"></script>
   </body>
 </html>
