@@ -46,8 +46,7 @@
         --sticker-yellow: #facc15;
         --arrow-color: #f8fafc;
         --arrow-shadow: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 1));
-        --accent-oll: #d97706;
-        --accent-pll: #2563eb;
+        --section-accent: #2563eb;
         --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
         --cube-scale: 1;
         --text-scale: 1;
@@ -65,8 +64,7 @@
         --cube-frame: #090b0f;
         --sticker-off: #3d4452;
         --sticker-yellow: #facc15;
-        --accent-oll: #facc15;
-        --accent-pll: #60a5fa;
+        --section-accent: #60a5fa;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
       }
 
@@ -180,19 +178,11 @@
         gap: 10px;
       }
 
-      .alg-section-oll {
-        --section-accent: var(--accent-oll);
-      }
-
-      .alg-section-pll {
-        --section-accent: var(--accent-pll);
-      }
-
       .card {
         width: 100%;
         background-color: var(--surface);
         border: 1px solid var(--border);
-        border-top: 3px solid var(--section-accent, var(--border));
+        border-top: 3px solid var(--section-accent);
         border-radius: 14px;
         box-shadow: var(--shadow);
         padding: 18px;
@@ -209,8 +199,6 @@
 
       .section-title {
         margin: 0;
-        padding-left: 10px;
-        border-left: 4px solid var(--section-accent, var(--border-strong));
         font-size: 1.25rem;
         font-weight: 800;
         letter-spacing: -0.02em;
@@ -523,7 +511,7 @@
         </button>
       </header>
 
-      <div class="alg-section alg-section-oll">
+      <div class="alg-section">
         <div class="section-header">
           <h2 id="oll" class="section-title">2-Look OLL</h2>
           <a class="section-jump" href="#pll">2-Look PLL &darr;</a>
@@ -1307,7 +1295,7 @@
         </section>
       </div>
 
-      <div class="alg-section alg-section-pll">
+      <div class="alg-section">
         <div class="section-header">
           <h2 id="pll" class="section-title">2-Look PLL</h2>
           <a class="section-jump" href="#oll">2-Look OLL &uarr;</a>
