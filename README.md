@@ -2,6 +2,8 @@
 
 A 3×3 Rubik's Cube scrambler, 2D net visualizer, move optimizer, and white-cross solver for Bun, web browsers, and Android (Capacitor).
 
+**[Try it online →](https://denversc.github.io/cube-scrambler)**
+
 ## Install
 
 ```bash
