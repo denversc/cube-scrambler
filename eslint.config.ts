@@ -1,9 +1,10 @@
 import eslint from "@eslint/js";
 import perfectionist from "eslint-plugin-perfectionist";
 import unicorn from "eslint-plugin-unicorn";
-import tseslint, { type Config } from "typescript-eslint";
+import { type Config, defineConfig } from "eslint/config";
+import tseslint from "typescript-eslint";
 
-const config: Config = tseslint.config(
+const config: Config[] = defineConfig(
   {
     ignores: ["android/", "build/", "gh-pages/", "node_modules/"],
   },
