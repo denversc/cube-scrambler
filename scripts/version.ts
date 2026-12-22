@@ -14,6 +14,8 @@
 // `major * 1_000_000 + minor * 1_000 + patch` (base-1000 encoding), so `minor` and `patch`
 // must each be less than 1000 to avoid collisions.
 
+import { parseArgs } from "node:util";
+
 export interface VersionInfo {
   major: number;
   minor: number;
@@ -25,6 +27,8 @@ export interface VersionInfo {
 
 const VALID_FIELDS = ["major", "minor", "patch", "tag", "version", "version-code"] as const;
 type Field = (typeof VALID_FIELDS)[number];
+
+const USAGE = `Usage: bun scripts/version.ts <${VALID_FIELDS.join("|")}>`;
 
 export async function readVersionInfo(): Promise<VersionInfo> {
   const packageJson: unknown = await Bun.file("./package.json").json();
@@ -87,13 +91,28 @@ function getFieldValue(info: VersionInfo, field: Field): string {
 }
 
 async function main(): Promise<void> {
-  const field = process.argv[2];
-  if (!field || !VALID_FIELDS.includes(field as Field)) {
-    throw new Error(`Usage: bun scripts/version.ts <${VALID_FIELDS.join("|")}>`);
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      help: {
+        short: "h",
+        type: "boolean",
+      },
+    },
+    strict: true,
+  });
+
+  if (values.help) {
+    console.log(USAGE);
+    return;
+  }
+
+  if (positionals.length !== 1 || !VALID_FIELDS.includes(positionals[0] as Field)) {
+    throw new Error(USAGE);
   }
 
   const info = await readVersionInfo();
-  console.log(getFieldValue(info, field as Field));
+  console.log(getFieldValue(info, positionals[0] as Field));
 }
 
 if (import.meta.main) {
