@@ -1,8 +1,8 @@
 // Local development HTTP server that serves `build/serve` and lazily rebuilds on demand.
 //
 // How to use it:
-//   bun run serve                # random available port (port 0)
-//   bun scripts/serve.ts -p 8080 # explicit port
+//   bun run serve                                   # random port on 127.0.0.1
+//   bun scripts/serve.ts --host 0.0.0.0 --port 8080 # explicit interface and port
 //
 // How rebuilding works:
 // No build runs at startup or automatically when files change. Instead, a filesystem watcher
@@ -17,8 +17,9 @@ import { parseArgs } from "node:util";
 import { bundle } from "./bundle";
 import { logger } from "./logger";
 
+const DEFAULT_HOST = "127.0.0.1";
 const OUTPUT_DIRECTORY = path.resolve("./build/serve");
-const USAGE = "Usage: bun scripts/serve.ts [--port <0-65535>]";
+const USAGE = "Usage: bun scripts/serve.ts [--host <hostname>] [--port <0-65535>]";
 const WATCH_TARGETS = [
   { path: "./src", recursive: true },
   { path: "./assets/algorithms", recursive: true },
@@ -27,7 +28,8 @@ const WATCH_TARGETS = [
 
 type BuildState = "building" | "building_pending_dirty" | "clean" | "dirty";
 
-type ParsedArguments = { kind: "error" } | { kind: "help" } | { kind: "run"; port: number };
+type ParsedArguments =
+  { host: string; kind: "run"; port: number } | { kind: "error" } | { kind: "help" };
 
 class DevServerState {
   #activeBuild: Promise<void> | undefined = undefined;
@@ -145,10 +147,13 @@ function main(): void {
         headers: { "Cache-Control": "no-store" },
       });
     },
+    hostname: parsedArguments.host,
     port: parsedArguments.port,
   });
 
-  logger.info(`Listening on http://localhost:${server.port} (serving ${OUTPUT_DIRECTORY})`);
+  logger.info(
+    `Listening on http://${server.hostname}:${server.port} (serving ${OUTPUT_DIRECTORY})`,
+  );
 
   const watchers: FSWatcher[] = [];
   for (const target of WATCH_TARGETS) {
@@ -172,7 +177,11 @@ function main(): void {
 
 function parseCliArguments(): ParsedArguments {
   let positionals: string[];
-  let values: { help?: boolean | undefined; port?: string | undefined };
+  let values: {
+    help?: boolean | undefined;
+    host?: string | undefined;
+    port?: string | undefined;
+  };
   try {
     ({ positionals, values } = parseArgs({
       allowPositionals: true,
@@ -180,6 +189,9 @@ function parseCliArguments(): ParsedArguments {
         help: {
           short: "h",
           type: "boolean",
+        },
+        host: {
+          type: "string",
         },
         port: {
           short: "p",
@@ -205,8 +217,15 @@ function parseCliArguments(): ParsedArguments {
     return { kind: "error" };
   }
 
+  const host = values.host ?? DEFAULT_HOST;
+  if (host.length === 0) {
+    logger.error("Error: host must not be empty");
+    logger.error("Run with -h for help.");
+    return { kind: "error" };
+  }
+
   if (values.port === undefined) {
-    return { kind: "run", port: 0 };
+    return { host, kind: "run", port: 0 };
   }
 
   if (!/^\d+$/u.test(values.port)) {
@@ -222,7 +241,7 @@ function parseCliArguments(): ParsedArguments {
     return { kind: "error" };
   }
 
-  return { kind: "run", port };
+  return { host, kind: "run", port };
 }
 
 main();
