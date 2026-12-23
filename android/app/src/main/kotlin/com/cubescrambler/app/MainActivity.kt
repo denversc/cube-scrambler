@@ -74,6 +74,7 @@ import com.cubescrambler.app.ui.settings.SettingsViewModel
 import com.cubescrambler.app.ui.theme.CubeScramblerTheme
 import com.cubescrambler.app.ui.theme.ThemeMode
 import com.cubescrambler.app.ui.timer.TimerScreen
+import com.cubescrambler.app.ui.timer.TimerTestTags
 import com.cubescrambler.app.ui.timer.TimerViewModel
 
 class MainActivity : ComponentActivity() {
@@ -245,7 +246,7 @@ fun CubeScramblerApp(
                 IconButton(
                   onClick = { isTimerFullscreen = true },
                   enabled = !hideChromeInPlace,
-                  modifier = hideChromeSemantics.testTag("timer_fullscreen_button"),
+                  modifier = hideChromeSemantics.testTag(TimerTestTags.FULLSCREEN_BUTTON),
                 ) {
                   Icon(
                     imageVector = Icons.Rounded.Fullscreen,

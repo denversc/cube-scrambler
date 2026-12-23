@@ -24,6 +24,20 @@ object CubeStickerColors {
   val Orange: Color = Color(0xFFF97316)
 }
 
+object CubeFrameColors {
+  val LightFrame: Color = Color(0xFF1F2328)
+  val DarkFrame: Color = Color(0xFF090B0F)
+  val DarkBorder: Color = Color.White.copy(alpha = 0.16f)
+}
+
+object CopyFeedbackDefaults {
+  const val DURATION_MILLIS: Long = 1_500L
+  val LightTint: Color = Color(0xFF16A34A)
+  val LightBackground: Color = Color(0xFF16A34A).copy(alpha = 0.14f)
+  val DarkTint: Color = Color(0xFF4ADE80)
+  val DarkBackground: Color = Color(0xFF16A34A).copy(alpha = 0.22f)
+}
+
 @Composable
 fun CubeScramblerTheme(
   themeMode: ThemeMode = ThemeMode.SYSTEM,

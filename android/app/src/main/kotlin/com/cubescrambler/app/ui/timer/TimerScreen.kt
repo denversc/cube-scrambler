@@ -50,7 +50,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -79,6 +78,7 @@ import com.cubescrambler.app.R
 import com.cubescrambler.app.data.TimerLayout
 import com.cubescrambler.app.data.TimerRotation
 import com.cubescrambler.app.data.TimerStartMode
+import com.cubescrambler.app.ui.theme.CopyFeedbackDefaults
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -98,10 +98,10 @@ object TimerTestTags {
   const val RIGHT_PAD: String = "timer_right_pad"
   const val MINIMAL_SURFACE: String = "timer_minimal_surface"
   const val MINIMAL_HINT: String = "timer_minimal_hint"
+  const val FULLSCREEN_BUTTON: String = "timer_fullscreen_button"
   const val EXIT_FULLSCREEN_BUTTON: String = "timer_exit_fullscreen_button"
 }
 
-private const val COPY_FEEDBACK_DURATION_MILLIS = 1_500L
 private const val MIN_DIGIT_FONT_SIZE_SP = 12f
 private const val MAX_DIGIT_FONT_SIZE_SP = 112f
 private const val FONT_SEARCH_ITERATIONS = 12
@@ -116,11 +116,6 @@ private val DeckElementGap = 12.dp
 private val CenterDisplayGap = 16.dp
 private val CopySlotHeight = 48.dp
 private val ExitFullscreenButtonSize = 48.dp
-
-private val LightCopiedTint = Color(0xFF16A34A)
-private val LightCopiedBackground = Color(0xFF16A34A).copy(alpha = 0.14f)
-private val DarkCopiedTint = Color(0xFF4ADE80)
-private val DarkCopiedBackground = Color(0xFF16A34A).copy(alpha = 0.22f)
 
 /** Stateful Solve Timer destination wired to [TimerViewModel]. */
 @Composable
@@ -644,13 +639,15 @@ private fun CopyTimeButton(
 
   LaunchedEffect(copyTrigger, solveId, formattedTime) {
     if (copyTrigger > 0) {
-      delay(COPY_FEEDBACK_DURATION_MILLIS)
+      delay(CopyFeedbackDefaults.DURATION_MILLIS)
       copyTrigger = 0
     }
   }
 
-  val copiedTint = if (isDarkTheme) DarkCopiedTint else LightCopiedTint
-  val copiedBackground = if (isDarkTheme) DarkCopiedBackground else LightCopiedBackground
+  val copiedTint =
+    if (isDarkTheme) CopyFeedbackDefaults.DarkTint else CopyFeedbackDefaults.LightTint
+  val copiedBackground =
+    if (isDarkTheme) CopyFeedbackDefaults.DarkBackground else CopyFeedbackDefaults.LightBackground
   val copyCd = stringResource(R.string.timer_copy_cd)
   val copiedCd = stringResource(R.string.timer_copied_cd)
 

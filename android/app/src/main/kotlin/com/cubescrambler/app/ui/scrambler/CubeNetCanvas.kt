@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.cubescrambler.app.R
 import com.cubescrambler.app.data.AppSettings
+import com.cubescrambler.app.ui.theme.CubeFrameColors
 import com.cubescrambler.app.ui.theme.CubeStickerColors
 import com.cubescrambler.cube.CubeColor
 import com.cubescrambler.cube.CubeState
@@ -38,10 +39,6 @@ private const val FACE_GRID_SIZE = 3
 
 private val COMPACT_AVAILABLE_WIDTH = 300.dp
 private val WIDE_AVAILABLE_WIDTH = 440.dp
-
-private val LightFaceFrameColor = Color(0xFF1F2328)
-private val DarkFaceFrameColor = Color(0xFF090B0F)
-private val DarkFaceBorderColor = Color.White.copy(alpha = 0.16f)
 
 private data class FacePlacement(val face: Face, val row: Int, val col: Int)
 
@@ -143,7 +140,7 @@ fun CubeNetCanvas(
     }
   val stickerCodes = remember(cubeState) { cubeState.toStickerCodes() }
   val description = stringResource(R.string.scrambler_cube_net_cd)
-  val faceFrameColor = if (isDarkTheme) DarkFaceFrameColor else LightFaceFrameColor
+  val faceFrameColor = if (isDarkTheme) CubeFrameColors.DarkFrame else CubeFrameColors.LightFrame
 
   Canvas(
     modifier =
@@ -183,7 +180,7 @@ fun CubeNetCanvas(
         val halfStroke = borderStroke.width / 2f
         val insetSize = (faceSizePx - borderStroke.width).coerceAtLeast(0f)
         drawRoundRect(
-          color = DarkFaceBorderColor,
+          color = CubeFrameColors.DarkBorder,
           topLeft = Offset(faceLeft + halfStroke, faceTop + halfStroke),
           size = Size(insetSize, insetSize),
           cornerRadius = CornerRadius((faceCornerPx - halfStroke).coerceAtLeast(0f)),

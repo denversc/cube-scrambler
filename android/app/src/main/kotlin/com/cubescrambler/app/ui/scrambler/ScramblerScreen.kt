@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
@@ -71,6 +70,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cubescrambler.app.R
 import com.cubescrambler.app.data.AppSettings
+import com.cubescrambler.app.ui.theme.CopyFeedbackDefaults
 import com.cubescrambler.cube.CubeState
 import com.cubescrambler.cube.Move
 import kotlinx.coroutines.delay
@@ -87,7 +87,6 @@ object ScramblerTestTags {
 }
 
 private const val MOVES_PER_ROW = 5
-private const val COPY_FEEDBACK_DURATION_MILLIS = 1_500L
 
 private val WIDE_LANDSCAPE_MIN_WIDTH = 560.dp
 private val COMPACT_LANDSCAPE_MAX_HEIGHT = 260.dp
@@ -95,11 +94,6 @@ private val COMPACT_CARD_INNER_WIDTH = 300.dp
 private val WIDE_CARD_INNER_WIDTH = 420.dp
 private val CardShape = RoundedCornerShape(16.dp)
 private val RowStripeShape = RoundedCornerShape(8.dp)
-
-private val LightCopiedTint = Color(0xFF16A34A)
-private val LightCopiedBackground = Color(0xFF16A34A).copy(alpha = 0.14f)
-private val DarkCopiedTint = Color(0xFF4ADE80)
-private val DarkCopiedBackground = Color(0xFF16A34A).copy(alpha = 0.22f)
 
 /** Stateful Scrambler destination wired to [ScramblerViewModel]. */
 @Composable
@@ -269,7 +263,7 @@ private fun ScrambleCard(
 
   LaunchedEffect(copyTrigger, generationId, moves) {
     if (copyTrigger > 0) {
-      delay(COPY_FEEDBACK_DURATION_MILLIS)
+      delay(CopyFeedbackDefaults.DURATION_MILLIS)
       copyTrigger = 0
     }
   }
@@ -339,8 +333,10 @@ private fun CopyScrambleButton(
   isDarkTheme: Boolean,
   onClick: () -> Unit,
 ) {
-  val copiedTint = if (isDarkTheme) DarkCopiedTint else LightCopiedTint
-  val copiedBackground = if (isDarkTheme) DarkCopiedBackground else LightCopiedBackground
+  val copiedTint =
+    if (isDarkTheme) CopyFeedbackDefaults.DarkTint else CopyFeedbackDefaults.LightTint
+  val copiedBackground =
+    if (isDarkTheme) CopyFeedbackDefaults.DarkBackground else CopyFeedbackDefaults.LightBackground
   val copyCd = stringResource(R.string.scrambler_copy_cd)
   val copiedCd = stringResource(R.string.scrambler_copied_cd)
 

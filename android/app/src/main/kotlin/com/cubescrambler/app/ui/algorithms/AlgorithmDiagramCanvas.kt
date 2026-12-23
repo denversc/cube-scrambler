@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cubescrambler.app.data.AppSettings
+import com.cubescrambler.app.ui.theme.CubeFrameColors
 import com.cubescrambler.app.ui.theme.CubeStickerColors
 import kotlin.math.hypot
 
@@ -60,9 +61,6 @@ private const val SHADOW_BASE_CANVAS_PX = 60f
 private const val SHADOW_BASE_RADIUS = 1.0f
 private const val SHADOW_BASE_DY = 0.5f
 
-private val LightFrameColor = Color(0xFF1F2328)
-private val DarkFrameColor = Color(0xFF090B0F)
-private val DarkFrameBorderColor = Color.White.copy(alpha = 0.16f)
 private val LightStickerOffColor = Color(0xFF9AA4B2)
 private val DarkStickerOffColor = Color(0xFF3D4452)
 
@@ -154,7 +152,7 @@ fun AlgorithmDiagramCanvas(
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
 ) {
-  val frameColor = if (isDarkTheme) DarkFrameColor else LightFrameColor
+  val frameColor = if (isDarkTheme) CubeFrameColors.DarkFrame else CubeFrameColors.LightFrame
   val stickerOffColor = if (isDarkTheme) DarkStickerOffColor else LightStickerOffColor
   val density = LocalDensity.current
   val darkBorderStrokeWidthPx = with(density) { 1.dp.toPx() }
@@ -213,7 +211,7 @@ fun AlgorithmDiagramCanvas(
       val halfStroke = darkBorderStrokeWidthPx / 2f
       val insetSize = (frameSizePx - darkBorderStrokeWidthPx).coerceAtLeast(0f)
       drawRoundRect(
-        color = DarkFrameBorderColor,
+        color = CubeFrameColors.DarkBorder,
         topLeft = Offset(frameOriginPx + halfStroke, frameOriginPx + halfStroke),
         size = Size(insetSize, insetSize),
         cornerRadius = CornerRadius((frameRadiusPx - halfStroke).coerceAtLeast(0f)),
