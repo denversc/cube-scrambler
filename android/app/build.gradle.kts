@@ -1,7 +1,14 @@
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.options.Option
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -85,23 +92,70 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
-abstract class PrintReleaseMetadataTask : DefaultTask() {
+abstract class ExportReleaseMetadataTask : DefaultTask() {
     @get:Input
     abstract val appVersionName: Property<String>
 
     @get:Input
     abstract val appVersionCode: Property<Int>
 
+    @get:Input
+    @get:Option(
+        option = "forbid-dev",
+        description = "Require versionName to match strict X.Y.Z semver with no pre-release suffix.",
+    )
+    abstract val forbidDev: Property<Boolean>
+
+    @get:Internal
+    @get:Option(
+        option = "output-file",
+        description = "Append key=value metadata to this file instead of printing to stdout.",
+    )
+    abstract val outputFile: Property<String>
+
+    init {
+        forbidDev.convention(false)
+    }
+
     @TaskAction
-    fun printMetadata() {
-        println("versionName=${appVersionName.get()}")
-        println("versionCode=${appVersionCode.get()}")
+    fun exportMetadata() {
+        val versionName = appVersionName.get()
+        val versionCode = appVersionCode.get()
+
+        if (versionName.isBlank() || versionName.contains('\r') || versionName.contains('\n')) {
+            throw GradleException("versionName must be non-blank and single-line; got: $versionName")
+        }
+        if (forbidDev.get() && !Regex("""^\d+\.\d+\.\d+$""").matches(versionName)) {
+            throw GradleException(
+                "versionName must match X.Y.Z (no -dev or pre-release suffix); got: $versionName",
+            )
+        }
+        if (versionCode <= 0) {
+            throw GradleException("versionCode must be a positive integer; got: $versionCode")
+        }
+
+        val payload = "version=$versionName\nversion-code=$versionCode\n"
+        val rawPath = outputFile.orNull
+        if (!rawPath.isNullOrBlank()) {
+            val path = Path.of(rawPath)
+            path.parent?.let { Files.createDirectories(it) }
+            Files.writeString(
+                path,
+                payload,
+                StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND,
+            )
+        } else {
+            print(payload)
+        }
     }
 }
 
-tasks.register<PrintReleaseMetadataTask>("printReleaseMetadata") {
+tasks.register<ExportReleaseMetadataTask>("exportReleaseMetadata") {
     group = "help"
-    description = "Prints release versionName and versionCode for CI."
+    description = "Exports release versionName and versionCode for CI."
+    outputs.upToDateWhen { false }
     appVersionName.set(requireNotNull(android.defaultConfig.versionName))
     appVersionCode.set(requireNotNull(android.defaultConfig.versionCode))
 }

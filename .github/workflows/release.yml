@@ -40,9 +40,9 @@ jobs:
     outputs:
       version: ${{ steps.app_info.outputs.version }}
       version-code: ${{ steps.app_info.outputs.version-code }}
-      tag: ${{ steps.app_info.outputs.tag }}
-      release-apk-name: ${{ steps.app_info.outputs.release-apk-name }}
-      debug-apk-name: ${{ steps.app_info.outputs.debug-apk-name }}
+      tag: android-v${{ steps.app_info.outputs.version }}
+      release-apk-name: ${{ env.ASSET_PREFIX }}-v${{ steps.app_info.outputs.version }}-release.apk
+      debug-apk-name: ${{ env.ASSET_PREFIX }}-v${{ steps.app_info.outputs.version }}-debug.apk
     steps:
       - name: verify dispatch ref is main
         env:
@@ -106,26 +106,9 @@ jobs:
       - name: read app version from gradle
         id: app_info
         run: |
-          metadata="$(./android/gradlew -p android --no-daemon -q :app:printReleaseMetadata)"
-          version="$(printf '%s\n' "$metadata" | awk '/^versionName=/ { sub(/^versionName=/, ""); print; exit }')"
-          version_code="$(printf '%s\n' "$metadata" | awk '/^versionCode=/ { sub(/^versionCode=/, ""); print; exit }')"
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::versionName must match X.Y.Z (no -dev or pre-release suffix); got: ${version:-<empty>}"
-            exit 1
-          fi
-          if [[ ! "$version_code" =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::versionCode must be a positive integer; got: ${version_code:-<empty>}"
-            exit 1
-          fi
-          tag="android-v${version}"
-          {
-            echo "version=${version}"
-            echo "version-code=${version_code}"
-            echo "tag=${tag}"
-            echo "release-apk-name=${ASSET_PREFIX}-v${version}-release.apk"
-            echo "debug-apk-name=${ASSET_PREFIX}-v${version}-debug.apk"
-          } >> "$GITHUB_OUTPUT"
-          echo "Prepared release metadata for ${tag} (versionCode=${version_code})"
+          ./android/gradlew -p android --no-daemon :app:exportReleaseMetadata \
+            --forbid-dev \
+            --output-file="$GITHUB_OUTPUT"
 
       - name: check and assemble debug and release apks
         run: ./android/gradlew -p android --no-daemon check assembleDebug assembleRelease
@@ -133,11 +116,10 @@ jobs:
       - name: stage built apks
         env:
           VERSION: ${{ steps.app_info.outputs.version }}
-          DEBUG_APK_NAME: ${{ steps.app_info.outputs.debug-apk-name }}
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release-unsigned.apk "dist/${ASSET_PREFIX}-v${VERSION}-unsigned.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/${DEBUG_APK_NAME}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/${ASSET_PREFIX}-v${VERSION}-debug.apk"
 
       - name: upload unsigned release and debug apks
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # ratchet:actions/upload-artifact@v7
