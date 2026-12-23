@@ -3,6 +3,9 @@ package com.cubescrambler.app.ui.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.cubescrambler.app.data.AppSettings
 import com.cubescrambler.app.data.SettingsRepository
@@ -19,12 +22,16 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -38,21 +45,54 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
   private val mainDispatcher = StandardTestDispatcher()
+  private val viewModelStores = mutableListOf<ViewModelStore>()
 
   private class InMemoryDataStore(
     var failWrites: Boolean = false,
   ) : DataStore<Preferences> {
+    private val mutex = Mutex()
     private val state = MutableStateFlow(emptyPreferences())
+    private val writeGates = ArrayDeque<CompletableDeferred<Unit>>()
+    var updateCount: Int = 0
+      private set
+
     override val data: Flow<Preferences> = state
+
+    fun enqueueWriteGate(): CompletableDeferred<Unit> =
+      CompletableDeferred<Unit>().also(writeGates::addLast)
 
     override suspend fun updateData(
       transform: suspend (t: Preferences) -> Preferences,
-    ): Preferences {
+    ): Preferences = mutex.withLock {
+      writeGates.removeFirstOrNull()?.await()
+      updateCount++
       if (failWrites) throw IOException("simulated disk failure")
       val updated = transform(state.value)
       state.value = updated
       return updated
     }
+  }
+
+  private fun createViewModelWithStore(
+    repository: SettingsRepository,
+    initialSettings: AppSettings = AppSettings(),
+    persistScope: CoroutineScope? = null,
+    onError: (String, IOException) -> Unit = { _, e -> throw e },
+  ): Pair<SettingsViewModel, ViewModelStore> {
+    val store = ViewModelStore().also(viewModelStores::add)
+    val factory =
+      object : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+          SettingsViewModel(
+            settingsRepository = repository,
+            initialSettings = initialSettings,
+            persistScope = persistScope,
+            onError = onError,
+          )
+            as T
+      }
+    return ViewModelProvider(store, factory)[SettingsViewModel::class.java] to store
   }
 
   @Before
@@ -62,6 +102,8 @@ class SettingsViewModelTest {
 
   @After
   fun tearDown() {
+    viewModelStores.forEach { it.clear() }
+    viewModelStores.clear()
     Dispatchers.resetMain()
   }
 
@@ -270,5 +312,98 @@ class SettingsViewModelTest {
       val viewModel = factory.create(SettingsViewModel::class, CreationExtras.Empty)
 
       viewModel.settings.value shouldBe initial
+    }
+
+  @Test
+  fun doubleTappingResetToDefaultsPreservesOriginalSnapshotForUndo() =
+    runTest(mainDispatcher) {
+      val store = InMemoryDataStore()
+      val repository = SettingsRepository(store)
+      val scramble = listOf(Move.R, Move.U2, Move.F_PRIME)
+      repository.setLastScramble(scramble)
+      repository.setThemeMode(ThemeMode.DARK)
+      repository.setScramblerTextScale(150)
+      repository.setScramblerCubeScale(75)
+
+      val (viewModel, _) = createViewModelWithStore(repository)
+      val firstGate = store.enqueueWriteGate()
+
+      viewModel.resetToDefaults()
+      viewModel.resetToDefaults()
+      firstGate.complete(Unit)
+      advanceUntilIdle()
+
+      repository.settings.first() shouldBe AppSettings(lastScramble = scramble)
+
+      // Double-tapping undo must also launch only a single restore.
+      val updatesBeforeUndo = store.updateCount
+      val undoGate = store.enqueueWriteGate()
+      viewModel.undoReset()
+      viewModel.undoReset()
+      undoGate.complete(Unit)
+      advanceUntilIdle()
+
+      store.updateCount shouldBe updatesBeforeUndo + 1
+      repository.settings.first() shouldBe
+        AppSettings(
+          themeMode = ThemeMode.DARK,
+          lastScramble = scramble,
+          scramblerTextScale = 150,
+          scramblerCubeScale = 75,
+        )
+    }
+
+  @Test
+  fun setThemeModeImmediatelyFollowedByResetCapturesUpdatedModeAtomically() =
+    runTest(mainDispatcher) {
+      val store = InMemoryDataStore()
+      val repository = SettingsRepository(store)
+      repository.setThemeMode(ThemeMode.LIGHT)
+
+      val (viewModel, _) = createViewModelWithStore(repository)
+      val writeGate = store.enqueueWriteGate()
+
+      viewModel.setThemeMode(ThemeMode.DARK)
+      viewModel.resetToDefaults()
+      writeGate.complete(Unit)
+      advanceUntilIdle()
+
+      repository.settings.first().themeMode shouldBe ThemeMode.SYSTEM
+
+      viewModel.undoReset()
+      advanceUntilIdle()
+
+      repository.settings.first().themeMode shouldBe ThemeMode.DARK
+    }
+
+  @Test
+  fun clearingViewModelStoreImmediatelyAfterMutatorAndUndoStillPersistsViaPersistScope() =
+    runTest(mainDispatcher) {
+      val store = InMemoryDataStore()
+      val repository = SettingsRepository(store)
+      val (viewModel1, vmStore1) =
+        createViewModelWithStore(repository, persistScope = backgroundScope)
+
+      val mutatorGate = store.enqueueWriteGate()
+      viewModel1.setThemeMode(ThemeMode.DARK)
+      vmStore1.clear()
+      mutatorGate.complete(Unit)
+      advanceUntilIdle()
+
+      repository.settings.first().themeMode shouldBe ThemeMode.DARK
+
+      val (viewModel2, vmStore2) =
+        createViewModelWithStore(repository, persistScope = backgroundScope)
+      viewModel2.resetToDefaults()
+      advanceUntilIdle()
+      repository.settings.first().themeMode shouldBe ThemeMode.SYSTEM
+
+      val undoGate = store.enqueueWriteGate()
+      viewModel2.undoReset()
+      vmStore2.clear()
+      undoGate.complete(Unit)
+      advanceUntilIdle()
+
+      repository.settings.first().themeMode shouldBe ThemeMode.DARK
     }
 }

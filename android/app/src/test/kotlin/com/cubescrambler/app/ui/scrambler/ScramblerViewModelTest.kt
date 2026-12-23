@@ -19,13 +19,20 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -63,6 +70,7 @@ class ScramblerViewModelTest {
   private fun createViewModel(
     repository: SettingsRepository,
     scrambleGenerator: () -> ScrambledCube,
+    persistScope: CoroutineScope? = null,
     onError: (String, IOException) -> Unit = { msg, e ->
       throw AssertionError("Unexpected error: $msg", e)
     },
@@ -75,6 +83,7 @@ class ScramblerViewModelTest {
           ScramblerViewModel(
             settingsRepository = repository,
             scrambleGenerator = scrambleGenerator,
+            persistScope = persistScope,
             onError = onError,
           )
             as T
@@ -297,5 +306,181 @@ class ScramblerViewModelTest {
       val updated = viewModel.uiState.first { it.moves == externalScramble }
       updated.cubeState shouldBe CubeState.solved().apply(externalScramble)
       updated.generationId shouldBe 2L
+    }
+
+  @Test
+  fun rapidConsecutiveGenerateCallsWithSuspendedWritesConvergeToLastScramble() =
+    runTest(testDispatcher) {
+      val initialScramble = listOf(Move.R, Move.U)
+      val secondScramble = listOf(Move.F2, Move.D_PRIME)
+      val thirdScramble = listOf(Move.L, Move.B2)
+      val fourthScramble = listOf(Move.U_PRIME, Move.R2)
+      val queue = ArrayDeque(listOf(initialScramble, secondScramble, thirdScramble, fourthScramble))
+
+      val mutex = Mutex()
+      val writeGates = ArrayDeque<CompletableDeferred<Unit>>()
+      val prefsFlow = MutableStateFlow(emptyPreferences())
+      val gatedDataStore =
+        object : DataStore<Preferences> {
+          override val data: Flow<Preferences> = prefsFlow
+
+          override suspend fun updateData(
+            transform: suspend (t: Preferences) -> Preferences,
+          ): Preferences = mutex.withLock {
+            writeGates.removeFirstOrNull()?.await()
+            val next = transform(prefsFlow.value)
+            prefsFlow.value = next
+            next
+          }
+        }
+      val repository = SettingsRepository(gatedDataStore)
+
+      val viewModel =
+        createViewModel(
+          repository = repository,
+          scrambleGenerator = {
+            val moves = queue.removeFirst()
+            ScrambledCube(CubeState.solved().apply(moves), moves)
+          },
+        )
+      viewModel.uiState.first { it.isLoaded }
+      advanceUntilIdle()
+
+      val gate1 = CompletableDeferred<Unit>().also(writeGates::addLast)
+      val gate2 = CompletableDeferred<Unit>().also(writeGates::addLast)
+      val gate3 = CompletableDeferred<Unit>().also(writeGates::addLast)
+
+      viewModel.generateNewScramble()
+      viewModel.generateNewScramble()
+      viewModel.generateNewScramble()
+      viewModel.uiState.value.moves shouldBe fourthScramble
+
+      gate1.complete(Unit)
+      advanceUntilIdle()
+      viewModel.uiState.value.moves shouldBe fourthScramble
+
+      gate2.complete(Unit)
+      advanceUntilIdle()
+      viewModel.uiState.value.moves shouldBe fourthScramble
+
+      gate3.complete(Unit)
+      advanceUntilIdle()
+      viewModel.uiState.value.moves shouldBe fourthScramble
+      viewModel.uiState.value.cubeState shouldBe CubeState.solved().apply(fourthScramble)
+      repository.settings.first().lastScramble shouldBe fourthScramble
+    }
+
+  @Test
+  fun generateNewScrambleBeforeInitialLoadCompletesIsNotOverwritten() =
+    runTest(testDispatcher) {
+      val savedScramble = listOf(Move.U, Move.R, Move.F)
+      val generatedScramble = listOf(Move.D2, Move.L_PRIME, Move.B)
+      val initialGate = CompletableDeferred<Preferences>()
+      val initMutex = Mutex()
+      var initialized = false
+      val prefsFlow = MutableStateFlow(emptyPreferences())
+      suspend fun ensureInitialized() {
+        val initial = initialGate.await()
+        initMutex.withLock {
+          if (!initialized) {
+            prefsFlow.value = initial
+            initialized = true
+          }
+        }
+      }
+      val delayedDataStore =
+        object : DataStore<Preferences> {
+          override val data: Flow<Preferences> = flow {
+            ensureInitialized()
+            emitAll(prefsFlow)
+          }
+
+          override suspend fun updateData(
+            transform: suspend (t: Preferences) -> Preferences,
+          ): Preferences {
+            ensureInitialized()
+            return initMutex.withLock {
+              val next = transform(prefsFlow.value)
+              prefsFlow.value = next
+              next
+            }
+          }
+        }
+      val repository = SettingsRepository(delayedDataStore)
+      val viewModel =
+        createViewModel(
+          repository = repository,
+          scrambleGenerator = {
+            ScrambledCube(CubeState.solved().apply(generatedScramble), generatedScramble)
+          },
+        )
+
+      // Generate before initialGate completes (before first() emits).
+      viewModel.generateNewScramble()
+      viewModel.uiState.value.moves shouldBe generatedScramble
+      viewModel.uiState.value.generationId shouldBe 1L
+
+      initialGate.complete(
+        preferencesOf(
+          SettingsRepository.Keys.LAST_SCRAMBLE to Move.formatMoves(savedScramble),
+          SettingsRepository.Keys.SCRAMBLER_TEXT_SCALE to 125,
+          SettingsRepository.Keys.SCRAMBLER_CUBE_SCALE to 75,
+        ),
+      )
+      advanceUntilIdle()
+
+      val state = viewModel.uiState.value
+      state.isLoaded.shouldBeTrue()
+      state.moves shouldBe generatedScramble
+      state.cubeState shouldBe CubeState.solved().apply(generatedScramble)
+      state.generationId shouldBe 1L
+      state.textScale shouldBe 125
+      state.cubeScale shouldBe 75
+      repository.settings.first().lastScramble shouldBe generatedScramble
+    }
+
+  @Test
+  fun clearingViewModelStoreAfterGenerateStillPersistsViaPersistScope() =
+    runTest(testDispatcher) {
+      val initialScramble = listOf(Move.R, Move.U)
+      val nextScramble = listOf(Move.L2, Move.D, Move.F_PRIME)
+      val queue = ArrayDeque(listOf(initialScramble, nextScramble))
+      val writeGates = ArrayDeque<CompletableDeferred<Unit>>()
+      val prefsFlow = MutableStateFlow(emptyPreferences())
+      val gatedDataStore =
+        object : DataStore<Preferences> {
+          override val data: Flow<Preferences> = prefsFlow
+
+          override suspend fun updateData(
+            transform: suspend (t: Preferences) -> Preferences,
+          ): Preferences {
+            writeGates.removeFirstOrNull()?.await()
+            val next = transform(prefsFlow.value)
+            prefsFlow.value = next
+            return next
+          }
+        }
+      val repository = SettingsRepository(gatedDataStore)
+      val viewModel =
+        createViewModel(
+          repository = repository,
+          scrambleGenerator = {
+            val moves = queue.removeFirst()
+            ScrambledCube(CubeState.solved().apply(moves), moves)
+          },
+          persistScope = backgroundScope,
+        )
+      val vmStore = viewModelStores.last()
+
+      viewModel.uiState.first { it.isLoaded }
+      advanceUntilIdle()
+
+      val gate = CompletableDeferred<Unit>().also(writeGates::addLast)
+      viewModel.generateNewScramble()
+      vmStore.clear()
+      gate.complete(Unit)
+      advanceUntilIdle()
+
+      repository.settings.first().lastScramble shouldBe nextScramble
     }
 }

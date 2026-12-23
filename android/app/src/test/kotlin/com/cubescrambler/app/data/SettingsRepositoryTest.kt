@@ -218,10 +218,41 @@ class SettingsRepositoryTest {
   }
 
   @Test
-  fun resetToDefaultsResetsAllSettingsWhilePreservingLastScramble() = runTest {
-    val dataStore = createDataStore()
-    val repository = SettingsRepository(dataStore)
+  fun resetToDefaultsResetsAllSettingsAtomicallyAndReturnsPreResetSnapshot() = runTest {
+    val backingStore = createDataStore()
+    var updateDataCalls = 0
+    val countingStore =
+      object : DataStore<Preferences> by backingStore {
+        override suspend fun updateData(
+          transform: suspend (t: Preferences) -> Preferences,
+        ): Preferences {
+          updateDataCalls++
+          return backingStore.updateData(transform)
+        }
+      }
+    val repository = SettingsRepository(countingStore)
     val scramble = listOf(Move.F, Move.B_PRIME, Move.D2)
+    val expectedBeforeReset =
+      AppSettings(
+        themeMode = ThemeMode.LIGHT,
+        lastScramble = scramble,
+        scramblerTextScale = 60,
+        scramblerCubeScale = 180,
+        algorithmCubeScale = 70,
+        algorithmTextScale = 190,
+        algOllEdgesCollapsed = true,
+        algOllCornersCollapsed = true,
+        algPllCornersCollapsed = true,
+        algPllEdgesCollapsed = true,
+        timerStartMode = TimerStartMode.INSTANT,
+        timerHoldTimeMillis = 0,
+        timerLayout = TimerLayout.MINIMAL,
+        timerRotation = TimerRotation.DEG_180,
+        timerDecimals = 0,
+        timerHideWhileRunning = true,
+        timerKeepScreenOn = false,
+        timerHapticsEnabled = false,
+      )
 
     repository.setThemeMode(ThemeMode.LIGHT)
     repository.setLastScramble(scramble)
@@ -242,8 +273,11 @@ class SettingsRepositoryTest {
     repository.setTimerKeepScreenOn(false)
     repository.setTimerHapticsEnabled(false)
 
-    repository.resetToDefaults()
+    updateDataCalls = 0
+    val previous = repository.resetToDefaults()
 
+    updateDataCalls shouldBe 1
+    previous shouldBe expectedBeforeReset
     repository.settings.first() shouldBe AppSettings(lastScramble = scramble)
   }
 

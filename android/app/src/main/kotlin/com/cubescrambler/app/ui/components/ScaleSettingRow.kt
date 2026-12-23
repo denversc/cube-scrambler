@@ -15,6 +15,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -81,7 +82,20 @@ fun ScaleSettingRow(
       steps = SCALE_SLIDER_STEPS,
       trackRange = AppSettings.MIN_SCALE.toFloat()..AppSettings.MAX_SCALE.toFloat(),
     )
-  sliderState.value = clampedValue.toFloat()
+  LaunchedEffect(clampedValue) {
+    if (!sliderState.isDragging) {
+      sliderState.value = clampedValue.toFloat()
+    }
+  }
+  val displayValue = snapScaleToStep(sliderState.value)
+
+  val commitButtonStep: (Int) -> Unit = { next ->
+    val snapped = snapScaleToStep(next.toFloat())
+    sliderState.value = snapped.toFloat()
+    if (snapped != clampedValue || snapped != displayValue) {
+      onValueChange(snapped)
+    }
+  }
 
   Column(
     modifier = modifier.fillMaxWidth(),
@@ -98,14 +112,14 @@ fun ScaleSettingRow(
         modifier = Modifier.weight(1f),
       )
       Text(
-        text = "$clampedValue%",
+        text = stringResource(R.string.settings_scale_percent, displayValue),
         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.testTag("${testTagPrefix}_value"),
       )
       IconButton(
-        onClick = { onValueChange(AppSettings.DEFAULT_SCALE) },
-        enabled = clampedValue != AppSettings.DEFAULT_SCALE,
+        onClick = { commitButtonStep(AppSettings.DEFAULT_SCALE) },
+        enabled = displayValue != AppSettings.DEFAULT_SCALE,
         modifier = Modifier.testTag("${testTagPrefix}_reset"),
       ) {
         Icon(
@@ -121,8 +135,8 @@ fun ScaleSettingRow(
       horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
       IconButton(
-        onClick = { onValueChange(stepDownScale(clampedValue)) },
-        enabled = clampedValue > AppSettings.MIN_SCALE,
+        onClick = { commitButtonStep(stepDownScale(displayValue)) },
+        enabled = displayValue > AppSettings.MIN_SCALE,
         modifier = Modifier.testTag("${testTagPrefix}_decrease"),
       ) {
         Icon(
@@ -132,10 +146,11 @@ fun ScaleSettingRow(
       }
       Slider(
         state = sliderState,
-        onValueChange = { raw ->
-          val snapped = snapScaleToStep(raw)
-          if (snapped != clampedValue) {
-            onValueChange(snapped)
+        onValueChange = { raw -> sliderState.value = snapScaleToStep(raw).toFloat() },
+        onValueChangeFinished = {
+          val finalValue = snapScaleToStep(sliderState.value)
+          if (finalValue != clampedValue) {
+            onValueChange(finalValue)
           }
         },
         modifier =
@@ -144,8 +159,8 @@ fun ScaleSettingRow(
             .testTag("${testTagPrefix}_slider"),
       )
       IconButton(
-        onClick = { onValueChange(stepUpScale(clampedValue)) },
-        enabled = clampedValue < AppSettings.MAX_SCALE,
+        onClick = { commitButtonStep(stepUpScale(displayValue)) },
+        enabled = displayValue < AppSettings.MAX_SCALE,
         modifier = Modifier.testTag("${testTagPrefix}_increase"),
       ) {
         Icon(

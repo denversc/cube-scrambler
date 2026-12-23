@@ -34,6 +34,8 @@ class AppContainer(
 ) {
   val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+  val persistScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
   val settingsRepository: SettingsRepository =
     SettingsRepository(application.applicationContext.settingsDataStore)
 
@@ -58,10 +60,14 @@ class AppContainer(
     SettingsViewModel.factory(
       settingsRepository = settingsRepository,
       initialSettings = { settings.value },
+      persistScope = persistScope,
     )
 
   fun scramblerViewModelFactory(): ViewModelProvider.Factory =
-    ScramblerViewModel.factory(settingsRepository = settingsRepository)
+    ScramblerViewModel.factory(
+      settingsRepository = settingsRepository,
+      persistScope = persistScope,
+    )
 }
 
 class CubeScramblerApplication : Application() {

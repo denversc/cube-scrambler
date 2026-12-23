@@ -186,7 +186,7 @@ fun CubeNetCanvas(
           color = DarkFaceBorderColor,
           topLeft = Offset(faceLeft + halfStroke, faceTop + halfStroke),
           size = Size(insetSize, insetSize),
-          cornerRadius = faceCorner,
+          cornerRadius = CornerRadius((faceCornerPx - halfStroke).coerceAtLeast(0f)),
           style = borderStroke,
         )
       }

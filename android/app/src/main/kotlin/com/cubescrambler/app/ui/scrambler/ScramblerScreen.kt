@@ -35,9 +35,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -48,10 +49,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -60,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.max
@@ -84,7 +88,6 @@ object ScramblerTestTags {
 
 private const val MOVES_PER_ROW = 5
 private const val COPY_FEEDBACK_DURATION_MILLIS = 1_500L
-private const val CLIP_LABEL = "Scramble"
 
 private val WIDE_LANDSCAPE_MIN_WIDTH = 560.dp
 private val COMPACT_LANDSCAPE_MAX_HEIGHT = 260.dp
@@ -158,8 +161,8 @@ private fun PortraitScramblerLayout(
         Modifier.weight(1f)
           .fillMaxWidth()
           .verticalScroll(rememberScrollState())
-          .padding(vertical = 12.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+          .padding(vertical = 8.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       ScrambleCard(
@@ -174,7 +177,7 @@ private fun PortraitScramblerLayout(
         isDarkTheme = isDarkTheme,
       )
     }
-    Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp)) {
       GenerateScrambleButton(onClick = onGenerateNewScramble)
     }
   }
@@ -259,13 +262,15 @@ private fun ScrambleCard(
 ) {
   val clipboard = LocalClipboard.current
   val coroutineScope = rememberCoroutineScope()
+  val clipLabel = stringResource(R.string.nav_scrambler)
   val formattedMoves = remember(moves) { Move.formatMoves(moves) }
-  var copied by remember(generationId, moves) { mutableStateOf(false) }
+  var copyTrigger by remember(generationId, moves) { mutableIntStateOf(0) }
+  val copied = copyTrigger > 0
 
-  LaunchedEffect(copied, generationId, moves) {
-    if (copied) {
+  LaunchedEffect(copyTrigger, generationId, moves) {
+    if (copyTrigger > 0) {
       delay(COPY_FEEDBACK_DURATION_MILLIS)
-      copied = false
+      copyTrigger = 0
     }
   }
 
@@ -275,7 +280,7 @@ private fun ScrambleCard(
   ) {
     Column(
       modifier =
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 12.dp),
     ) {
       Row(
         modifier = Modifier.fillMaxWidth(),
@@ -298,16 +303,16 @@ private fun ScrambleCard(
             if (moves.isNotEmpty()) {
               coroutineScope.launch {
                 clipboard.setClipEntry(
-                  ClipEntry(ClipData.newPlainText(CLIP_LABEL, formattedMoves)),
+                  ClipEntry(ClipData.newPlainText(clipLabel, formattedMoves)),
                 )
+                copyTrigger++
               }
-              copied = true
             }
           },
         )
       }
 
-      BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(end = 8.dp, top = 2.dp)) {
+      BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(end = 8.dp)) {
         val innerWidth = maxWidth
         Box(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
           Box(
@@ -336,10 +341,15 @@ private fun CopyScrambleButton(
 ) {
   val copiedTint = if (isDarkTheme) DarkCopiedTint else LightCopiedTint
   val copiedBackground = if (isDarkTheme) DarkCopiedBackground else LightCopiedBackground
+  val copyCd = stringResource(R.string.scrambler_copy_cd)
+  val copiedCd = stringResource(R.string.scrambler_copied_cd)
 
   IconButton(
     onClick = onClick,
-    modifier = Modifier.size(48.dp).testTag(ScramblerTestTags.COPY_BUTTON),
+    modifier =
+      Modifier.size(48.dp)
+        .semantics { contentDescription = if (copied) copiedCd else copyCd }
+        .testTag(ScramblerTestTags.COPY_BUTTON),
   ) {
     AnimatedContent(
       targetState = copied,
@@ -353,7 +363,7 @@ private fun CopyScrambleButton(
         ) {
           Icon(
             imageVector = Icons.Rounded.Check,
-            contentDescription = stringResource(R.string.scrambler_copied_cd),
+            contentDescription = null,
             tint = copiedTint,
             modifier = Modifier.size(20.dp),
           )
@@ -361,7 +371,7 @@ private fun CopyScrambleButton(
       } else {
         Icon(
           imageVector = Icons.Rounded.ContentCopy,
-          contentDescription = stringResource(R.string.scrambler_copy_cd),
+          contentDescription = null,
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.size(20.dp),
         )
@@ -404,7 +414,7 @@ private fun ScrambleMoveGrid(
   val columnGap = 8.dp * scale
   val cellHorizontalPadding = 12.dp * scale
   val rowHorizontalPadding = 6.dp * scale
-  val rowVerticalPadding = (6.dp * scale).coerceAtLeast(3.dp)
+  val rowVerticalPadding = (4.dp * scale).coerceAtLeast(2.dp)
   val minGridWidth =
     (moveCellWidth + cellHorizontalPadding) * MOVES_PER_ROW +
       columnGap * (MOVES_PER_ROW - 1) +
@@ -419,42 +429,43 @@ private fun ScrambleMoveGrid(
     }
   val rows = remember(moves) { moves.chunked(MOVES_PER_ROW) }
 
-  Column(
-    modifier =
-      Modifier.width(gridWidth).testTag(ScramblerTestTags.SCRAMBLE_TEXT).clearAndSetSemantics {
-        contentDescription = formattedMoves
-        text = AnnotatedString(formattedMoves)
-      },
-    verticalArrangement = Arrangement.spacedBy(2.dp),
-  ) {
-    rows.forEachIndexed { rowIndex, rowMoves ->
-      val isStriped = rowIndex % 2 == 0
-      Row(
-        modifier =
-          Modifier.fillMaxWidth()
-            .then(if (isStriped) Modifier.background(stripeColor, RowStripeShape) else Modifier)
-            .padding(horizontal = rowHorizontalPadding, vertical = rowVerticalPadding),
-        horizontalArrangement = Arrangement.spacedBy(columnGap),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        for (colIndex in 0 until MOVES_PER_ROW) {
-          val move = rowMoves.getOrNull(colIndex)
-          Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.Center,
-          ) {
+  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    Column(
+      modifier =
+        Modifier.width(gridWidth).testTag(ScramblerTestTags.SCRAMBLE_TEXT).clearAndSetSemantics {
+          text = AnnotatedString(formattedMoves)
+        },
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      rows.forEachIndexed { rowIndex, rowMoves ->
+        val isStriped = rowIndex % 2 == 0
+        Row(
+          modifier =
+            Modifier.fillMaxWidth()
+              .then(if (isStriped) Modifier.background(stripeColor, RowStripeShape) else Modifier)
+              .padding(horizontal = rowHorizontalPadding, vertical = rowVerticalPadding),
+          horizontalArrangement = Arrangement.spacedBy(columnGap),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          for (colIndex in 0 until MOVES_PER_ROW) {
+            val move = rowMoves.getOrNull(colIndex)
             Box(
-              modifier = Modifier.width(moveCellWidth),
-              contentAlignment = Alignment.CenterStart,
+              modifier = Modifier.weight(1f),
+              contentAlignment = Alignment.Center,
             ) {
-              if (move != null) {
-                Text(
-                  text = move.notation,
-                  style = moveTextStyle,
-                  textAlign = TextAlign.Start,
-                  maxLines = 1,
-                  softWrap = false,
-                )
+              Box(
+                modifier = Modifier.width(moveCellWidth),
+                contentAlignment = Alignment.CenterStart,
+              ) {
+                if (move != null) {
+                  Text(
+                    text = move.notation,
+                    style = moveTextStyle,
+                    textAlign = TextAlign.Start,
+                    maxLines = 1,
+                    softWrap = false,
+                  )
+                }
               }
             }
           }
@@ -469,7 +480,7 @@ private fun CubeNetCard(
   cubeState: CubeState,
   cubeScale: Int,
   isDarkTheme: Boolean,
-  verticalPadding: Dp = 20.dp,
+  verticalPadding: Dp = 12.dp,
   availableHeight: Dp = Dp.Unspecified,
 ) {
   OutlinedCard(
@@ -503,7 +514,7 @@ private fun GenerateScrambleButton(onClick: () -> Unit) {
   Button(
     onClick = onClick,
     modifier =
-      Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(ScramblerTestTags.GENERATE_BUTTON),
+      Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(ScramblerTestTags.GENERATE_BUTTON),
   ) {
     Text(
       text = stringResource(R.string.scrambler_generate_button),

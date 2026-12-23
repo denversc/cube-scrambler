@@ -1,6 +1,7 @@
 package com.cubescrambler.app
 
 import android.content.ClipboardManager
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cubescrambler.app.data.AppSettings
 import com.cubescrambler.app.ui.scrambler.CubeStickerCodesKey
@@ -24,11 +26,13 @@ import com.cubescrambler.app.ui.settings.SettingsTestTags
 import com.cubescrambler.app.ui.theme.ThemeMode
 import com.cubescrambler.cube.CubeState
 import com.cubescrambler.cube.Move
+import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotBeBlank
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -214,49 +218,55 @@ class ScramblerAndSettingsUiTest {
           .getOrDefault(false)
       }
 
-      // Moves scale: 100% -> 125% -> 150% -> 125% -> inline reset 100% -> 125%
+      // Moves scale: 100% -> 125% -> slider 150% -> 125% -> inline reset 100% -> 125%
+      composeTestRule.onNodeWithTag("${movesPrefix}_value").performScrollTo()
       waitForText("${movesPrefix}_value", "100%")
-      composeTestRule.onNodeWithTag("${movesPrefix}_reset").assertIsNotEnabled()
-      composeTestRule.onNodeWithTag("${movesPrefix}_increase").performClick()
+      composeTestRule.onNodeWithTag("${movesPrefix}_reset").performScrollTo().assertIsNotEnabled()
+      composeTestRule.onNodeWithTag("${movesPrefix}_increase").performScrollTo().performClick()
       waitForText("${movesPrefix}_value", "125%")
       composeTestRule.onNodeWithTag("${movesPrefix}_reset").assertIsEnabled()
-      composeTestRule.onNodeWithTag("${movesPrefix}_increase").performClick()
+      composeTestRule
+        .onNodeWithTag("${movesPrefix}_slider")
+        .performScrollTo()
+        .performSemanticsAction(SemanticsActions.SetProgress) { it(150f).shouldBeTrue() }
       waitForText("${movesPrefix}_value", "150%")
-      composeTestRule.onNodeWithTag("${movesPrefix}_decrease").performClick()
+      composeTestRule.waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        runBlocking { settingsRepository.settings.first().scramblerTextScale == 150 }
+      }
+      composeTestRule.onNodeWithTag("${movesPrefix}_decrease").performScrollTo().performClick()
       waitForText("${movesPrefix}_value", "125%")
-      composeTestRule.onNodeWithTag("${movesPrefix}_reset").performClick()
+      composeTestRule.onNodeWithTag("${movesPrefix}_reset").performScrollTo().performClick()
       waitForText("${movesPrefix}_value", "100%")
       composeTestRule.onNodeWithTag("${movesPrefix}_reset").assertIsNotEnabled()
-      composeTestRule.onNodeWithTag("${movesPrefix}_increase").performClick()
+      composeTestRule.onNodeWithTag("${movesPrefix}_increase").performScrollTo().performClick()
       waitForText("${movesPrefix}_value", "125%")
 
       // Cube scale: 100% -> 75% -> inline reset 100% -> 75%
+      composeTestRule.onNodeWithTag("${cubePrefix}_value").performScrollTo()
       waitForText("${cubePrefix}_value", "100%")
-      composeTestRule.onNodeWithTag("${cubePrefix}_reset").assertIsNotEnabled()
-      composeTestRule.onNodeWithTag("${cubePrefix}_decrease").performClick()
+      composeTestRule.onNodeWithTag("${cubePrefix}_reset").performScrollTo().assertIsNotEnabled()
+      composeTestRule.onNodeWithTag("${cubePrefix}_decrease").performScrollTo().performClick()
       waitForText("${cubePrefix}_value", "75%")
       composeTestRule.onNodeWithTag("${cubePrefix}_reset").assertIsEnabled()
-      composeTestRule.onNodeWithTag("${cubePrefix}_reset").performClick()
+      composeTestRule.onNodeWithTag("${cubePrefix}_reset").performScrollTo().performClick()
       waitForText("${cubePrefix}_value", "100%")
       composeTestRule.onNodeWithTag("${cubePrefix}_reset").assertIsNotEnabled()
-      composeTestRule.onNodeWithTag("${cubePrefix}_decrease").performClick()
+      composeTestRule.onNodeWithTag("${cubePrefix}_decrease").performScrollTo().performClick()
       waitForText("${cubePrefix}_value", "75%")
 
       // Theme -> Dark
-      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).performClick()
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).performScrollTo().performClick()
       composeTestRule.waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
         runCatching {
-            composeTestRule
-              .onNodeWithTag(SettingsTestTags.THEME_DARK)
-              .performScrollTo()
-              .assertIsSelected()
+            composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).assertIsSelected()
             true
           }
           .getOrDefault(false)
       }
 
-      // Verify About section displays v2.0.0-dev and GitHub link row
-      expectedVersionLabel shouldContain "v2.0.0-dev"
+      // Verify About section displays BuildConfig.VERSION_NAME and GitHub link row
+      BuildConfig.VERSION_NAME.shouldNotBeBlank()
+      expectedVersionLabel shouldContain "v${BuildConfig.VERSION_NAME}"
       composeTestRule.onNodeWithText(expectedVersionLabel).performScrollTo().assertIsDisplayed()
       composeTestRule
         .onNodeWithTag(SettingsTestTags.GITHUB_LINK_ROW)

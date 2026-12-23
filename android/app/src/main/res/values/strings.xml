@@ -26,6 +26,7 @@
     <string name="settings_scale_decrease_description">Decrease %1$s scale</string>
     <string name="settings_scale_increase_description">Increase %1$s scale</string>
     <string name="settings_scale_reset_description">Reset %1$s scale to 100%%</string>
+    <string name="settings_scale_percent">%1$d%%</string>
     <string name="settings_reset_defaults">Reset to Defaults</string>
     <string name="settings_reset_snackbar_message">Settings reset to defaults</string>
     <string name="settings_reset_snackbar_undo">Undo</string>

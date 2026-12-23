@@ -13,6 +13,8 @@ import com.cubescrambler.cube.Move
 import com.cubescrambler.cube.ScrambledCube
 import com.cubescrambler.cube.generateScrambledCube
 import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,8 +39,12 @@ data class ScramblerUiState(
 class ScramblerViewModel(
   private val settingsRepository: SettingsRepository,
   private val scrambleGenerator: () -> ScrambledCube = ::generateScrambledCube,
+  private val persistScope: CoroutineScope? = null,
   private val onError: (String, IOException) -> Unit = { msg, e -> Log.w(TAG, msg, e) },
 ) : ViewModel() {
+  private val writeScope: CoroutineScope
+    get() = persistScope ?: viewModelScope
+
   private val _uiState = MutableStateFlow(ScramblerUiState())
   val uiState: StateFlow<ScramblerUiState> = _uiState.asStateFlow()
 
@@ -51,7 +57,7 @@ class ScramblerViewModel(
       val initial = settingsRepository.settings.first()
       lastObservedStoredScramble = initial.lastScramble
 
-      if (!_uiState.value.isLoaded) {
+      if (_uiState.value.generationId == 0L && !_uiState.value.isLoaded) {
         val savedScramble = initial.lastScramble
         if (!savedScramble.isNullOrEmpty()) {
           _uiState.update { current ->
@@ -149,12 +155,21 @@ class ScramblerViewModel(
   private fun persistScramble(moves: List<Move>) {
     inFlightPersists++
     unconfirmedLocalScrambles.add(moves)
-    viewModelScope.launch {
+    val persistDeferred = writeScope.async {
       try {
         settingsRepository.setLastScramble(moves)
+        true
       } catch (e: IOException) {
-        unconfirmedLocalScrambles.remove(moves)
         onError("Failed to persist last scramble", e)
+        false
+      }
+    }
+    viewModelScope.launch {
+      try {
+        val succeeded = persistDeferred.await()
+        if (!succeeded) {
+          unconfirmedLocalScrambles.remove(moves)
+        }
       } finally {
         inFlightPersists--
       }
@@ -165,9 +180,16 @@ class ScramblerViewModel(
     private const val TAG = "ScramblerViewModel"
 
     /** Creates a [ViewModelProvider.Factory] backed by [settingsRepository]. */
-    fun factory(settingsRepository: SettingsRepository): ViewModelProvider.Factory =
-      viewModelFactory {
-        initializer { ScramblerViewModel(settingsRepository = settingsRepository) }
+    fun factory(
+      settingsRepository: SettingsRepository,
+      persistScope: CoroutineScope? = null,
+    ): ViewModelProvider.Factory = viewModelFactory {
+      initializer {
+        ScramblerViewModel(
+          settingsRepository = settingsRepository,
+          persistScope = persistScope,
+        )
       }
+    }
   }
 }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -47,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -159,6 +162,7 @@ fun SettingsScreenContent(
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   val uriHandler = LocalUriHandler.current
+  val layoutDirection = LocalLayoutDirection.current
 
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -180,9 +184,18 @@ fun SettingsScreenContent(
     Column(
       modifier =
         Modifier.fillMaxSize()
-          .padding(innerPadding)
+          .padding(
+            top = innerPadding.calculateTopPadding(),
+            start = innerPadding.calculateStartPadding(layoutDirection),
+            end = innerPadding.calculateEndPadding(layoutDirection),
+          )
           .verticalScroll(rememberScrollState())
-          .padding(horizontal = 16.dp, vertical = 12.dp),
+          .padding(
+            start = 16.dp,
+            end = 16.dp,
+            top = 12.dp,
+            bottom = 12.dp + innerPadding.calculateBottomPadding(),
+          ),
       verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -283,6 +296,9 @@ fun SettingsScreenContent(
               .clickable(role = Role.Button) {
                 try {
                   uriHandler.openUri(GITHUB_REPO_URL)
+                } catch (_: IllegalArgumentException) {
+                  // AndroidUriHandler rethrows ActivityNotFoundException as
+                  // IllegalArgumentException.
                 } catch (_: ActivityNotFoundException) {
                   // Ignore when no browser or activity is available to handle the URL.
                 }

@@ -115,9 +115,14 @@ class SettingsRepository(
     dataStore.edit { prefs -> prefs[Keys.TIMER_HAPTICS_ENABLED] = enabled }
   }
 
-  /** Resets all 17 user settings to their defaults while keeping the last scramble untouched. */
-  suspend fun resetToDefaults() {
+  /**
+   * Resets all 17 user settings to their defaults while keeping the last scramble untouched,
+   * returning the pre-reset [AppSettings] snapshot captured atomically inside the transaction.
+   */
+  suspend fun resetToDefaults(): AppSettings {
+    var previous = AppSettings()
     dataStore.edit { prefs ->
+      previous = mapPreferences(prefs)
       prefs.remove(Keys.THEME_MODE)
       prefs.remove(Keys.SCRAMBLER_TEXT_SCALE)
       prefs.remove(Keys.SCRAMBLER_CUBE_SCALE)
@@ -136,6 +141,7 @@ class SettingsRepository(
       prefs.remove(Keys.TIMER_KEEP_SCREEN_ON)
       prefs.remove(Keys.TIMER_HAPTICS_ENABLED)
     }
+    return previous
   }
 
   /**
