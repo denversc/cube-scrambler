@@ -9,58 +9,78 @@ import { state } from "./state";
 function bindCollapsibleGroups(): () => void {
   const configs: readonly {
     getCollapsed: () => boolean | undefined;
-    selector: string;
+    group: string;
     setCollapsed: (collapsed: boolean | undefined) => void;
   }[] = [
     {
       getCollapsed: () => state.algOllEdgesCollapsed,
-      selector: 'details[data-group="oll-edges"]',
+      group: "oll-edges",
       setCollapsed: value => {
         state.algOllEdgesCollapsed = value;
       },
     },
     {
       getCollapsed: () => state.algOllCornersCollapsed,
-      selector: 'details[data-group="oll-corners"]',
+      group: "oll-corners",
       setCollapsed: value => {
         state.algOllCornersCollapsed = value;
       },
     },
     {
       getCollapsed: () => state.algPllCornersCollapsed,
-      selector: 'details[data-group="pll-corners"]',
+      group: "pll-corners",
       setCollapsed: value => {
         state.algPllCornersCollapsed = value;
       },
     },
     {
       getCollapsed: () => state.algPllEdgesCollapsed,
-      selector: 'details[data-group="pll-edges"]',
+      group: "pll-edges",
       setCollapsed: value => {
         state.algPllEdgesCollapsed = value;
       },
     },
   ];
 
-  const elements = configs.map(config => {
-    const element = document.querySelector(config.selector);
-    if (!(element instanceof HTMLDetailsElement)) {
-      throw new TypeError(`unable to find ${config.selector} [err2k8vq5m]`);
+  const applyCollapsed = (
+    container: HTMLElement,
+    button: HTMLButtonElement,
+    isCollapsed: boolean,
+  ) => {
+    container.dataset["collapsed"] = String(isCollapsed);
+    button.setAttribute("aria-expanded", String(!isCollapsed));
+  };
+
+  const entries = configs.map(config => {
+    const container = document.querySelector(
+      `.alg-group[data-group="${CSS.escape(config.group)}"]`,
+    );
+    if (!(container instanceof HTMLElement)) {
+      throw new TypeError(`unable to find .alg-group[data-group="${config.group}"] [err2k8vq5m]`);
     }
-    element.open = !(config.getCollapsed() ?? false);
-    const group = element.dataset["group"];
-    if (group) {
-      document.documentElement.removeAttribute(`data-collapse-${group}`);
+    const button = container.querySelector(".group-label");
+    if (!(button instanceof HTMLButtonElement)) {
+      throw new TypeError(
+        `unable to find .group-label inside .alg-group[data-group="${config.group}"] [err5d3hn8w]`,
+      );
     }
-    element.addEventListener("toggle", () => {
-      config.setCollapsed(element.open ? undefined : true);
+
+    const initialCollapsed = config.getCollapsed() ?? false;
+    applyCollapsed(container, button, initialCollapsed);
+    document.documentElement.removeAttribute(`data-collapse-${config.group}`);
+
+    button.addEventListener("click", () => {
+      const isNextCollapsed = container.dataset["collapsed"] !== "true";
+      config.setCollapsed(isNextCollapsed ? true : undefined);
+      applyCollapsed(container, button, isNextCollapsed);
     });
-    return element;
+
+    return { button, container };
   });
 
   return () => {
-    for (const element of elements) {
-      element.open = true;
+    for (const entry of entries) {
+      applyCollapsed(entry.container, entry.button, false);
     }
   };
 }

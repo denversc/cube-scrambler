@@ -267,8 +267,10 @@
       }
 
       .group-label {
+        width: 100%;
         margin: 0;
         padding: 8px 12px;
+        font-family: inherit;
         font-size: 0.8rem;
         font-weight: 700;
         text-transform: uppercase;
@@ -279,15 +281,11 @@
         border-bottom: 2px solid var(--border-strong);
         border-radius: 8px 8px 0 0;
         cursor: pointer;
-        list-style: none;
         display: flex;
         align-items: center;
         justify-content: space-between;
         user-select: none;
-      }
-
-      .group-label::-webkit-details-marker {
-        display: none;
+        text-align: left;
       }
 
       .group-label::after {
@@ -302,12 +300,20 @@
         transition: transform 0.15s ease;
       }
 
-      .alg-group:not([open]) > .group-label {
+      .alg-group[data-collapsed="true"] > .group-label,
+      :root[data-collapse-oll-edges] .alg-group[data-group="oll-edges"] > .group-label,
+      :root[data-collapse-oll-corners] .alg-group[data-group="oll-corners"] > .group-label,
+      :root[data-collapse-pll-corners] .alg-group[data-group="pll-corners"] > .group-label,
+      :root[data-collapse-pll-edges] .alg-group[data-group="pll-edges"] > .group-label {
         border-bottom-width: 1px;
         border-radius: 8px;
       }
 
-      .alg-group:not([open]) > .group-label::after {
+      .alg-group[data-collapsed="true"] > .group-label::after,
+      :root[data-collapse-oll-edges] .alg-group[data-group="oll-edges"] > .group-label::after,
+      :root[data-collapse-oll-corners] .alg-group[data-group="oll-corners"] > .group-label::after,
+      :root[data-collapse-pll-corners] .alg-group[data-group="pll-corners"] > .group-label::after,
+      :root[data-collapse-pll-edges] .alg-group[data-group="pll-edges"] > .group-label::after {
         transform: rotate(-45deg);
         margin-bottom: 0;
       }
@@ -321,11 +327,16 @@
         outline-offset: 2px;
       }
 
+      .alg-group[data-collapsed="true"] > table,
       :root[data-collapse-oll-edges] .alg-group[data-group="oll-edges"] > table,
       :root[data-collapse-oll-corners] .alg-group[data-group="oll-corners"] > table,
       :root[data-collapse-pll-corners] .alg-group[data-group="pll-corners"] > table,
       :root[data-collapse-pll-edges] .alg-group[data-group="pll-edges"] > table {
-        display: none;
+        display: block;
+        visibility: hidden;
+        height: 0;
+        overflow: hidden;
+        pointer-events: none;
       }
 
       table {
@@ -707,8 +718,8 @@
           aria-labelledby="tab-oll"
           aria-label="2-Look OLL"
         >
-          <details class="alg-group" data-group="oll-edges" open>
-            <summary class="group-label">Step 1: Edges</summary>
+          <div class="alg-group" data-group="oll-edges">
+            <button class="group-label" type="button" aria-expanded="true">Step 1: Edges</button>
             <table>
               <tbody>
                 <tr>
@@ -744,10 +755,10 @@
                 </tr>
               </tbody>
             </table>
-          </details>
+          </div>
 
-          <details class="alg-group" data-group="oll-corners" open>
-            <summary class="group-label">Step 2: Corners</summary>
+          <div class="alg-group" data-group="oll-corners">
+            <button class="group-label" type="button" aria-expanded="true">Step 2: Corners</button>
             <table>
               <tbody>
                 <tr>
@@ -830,7 +841,7 @@
                 </tr>
               </tbody>
             </table>
-          </details>
+          </div>
         </section>
 
         <section
@@ -840,8 +851,8 @@
           aria-labelledby="tab-pll"
           aria-label="2-Look PLL"
         >
-          <details class="alg-group" data-group="pll-corners" open>
-            <summary class="group-label">Step 1: Corners</summary>
+          <div class="alg-group" data-group="pll-corners">
+            <button class="group-label" type="button" aria-expanded="true">Step 1: Corners</button>
             <table>
               <tbody>
                 <tr>
@@ -871,10 +882,10 @@
                 </tr>
               </tbody>
             </table>
-          </details>
+          </div>
 
-          <details class="alg-group" data-group="pll-edges" open>
-            <summary class="group-label">Step 2: Edges</summary>
+          <div class="alg-group" data-group="pll-edges">
+            <button class="group-label" type="button" aria-expanded="true">Step 2: Edges</button>
             <table>
               <tbody>
                 <tr>
@@ -924,7 +935,7 @@
                 </tr>
               </tbody>
             </table>
-          </details>
+          </div>
         </section>
       </div>
     </main>
