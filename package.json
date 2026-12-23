@@ -18,6 +18,7 @@
   "private": true,
   "scripts": {
     "start": "bun src/index.ts",
+    "serve": "bun scripts/serve.ts",
     "build:browser": "bun scripts/bundle_browser.ts",
     "build:capacitor": "bun scripts/bundle_capacitor.ts",
     "lint": "bun lint --no-script --fix",
