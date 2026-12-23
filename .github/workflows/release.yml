@@ -28,7 +28,6 @@ defaults:
 
 env:
   ASSET_PREFIX: "cube-scrambler"
-  BUN_VERSION: "1.5.0"
   JDK_VERSION: "25"
 
 jobs:
@@ -41,9 +40,9 @@ jobs:
     outputs:
       version: ${{ steps.app_info.outputs.version }}
       version-code: ${{ steps.app_info.outputs.version-code }}
-      tag: ${{ steps.app_info.outputs.tag }}
-      release-apk-name: ${{ steps.app_info.outputs.release-apk-name }}
-      debug-apk-name: ${{ steps.app_info.outputs.debug-apk-name }}
+      tag: android-v${{ steps.app_info.outputs.version }}
+      release-apk-name: ${{ env.ASSET_PREFIX }}-v${{ steps.app_info.outputs.version }}-release.apk
+      debug-apk-name: ${{ env.ASSET_PREFIX }}-v${{ steps.app_info.outputs.version }}-debug.apk
     steps:
       - name: verify dispatch ref is main
         env:
@@ -86,11 +85,6 @@ jobs:
           fi
           echo "Commit $COMMIT is on main."
 
-      - name: setup bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
-
       - name: set up jdk
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # ratchet:actions/setup-java@v6.1.0
         with:
@@ -109,56 +103,23 @@ jobs:
           key: android-gradle-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: android-gradle-
 
-      - name: install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: read app version from package.json
+      - name: read app version from gradle
         id: app_info
         run: |
-          version="$(bun scripts/version.ts --forbid-dev package.json version)"
-          version_code="$(bun scripts/version.ts --forbid-dev package.json version-code)"
-          tag="$(bun scripts/version.ts --forbid-dev package.json tag)"
-          {
-            echo "version=$version"
-            echo "version-code=$version_code"
-            echo "tag=$tag"
-            echo "release-apk-name=${ASSET_PREFIX}-${tag}-release.apk"
-            echo "debug-apk-name=${ASSET_PREFIX}-${tag}-debug.apk"
-          } >> "$GITHUB_OUTPUT"
-          echo "Prepared release metadata for ${tag} (versionCode=${version_code})"
+          ./android/gradlew -p android --no-daemon :app:exportReleaseMetadata \
+            --forbid-dev \
+            --output-file="$GITHUB_OUTPUT"
 
-      - name: build capacitor web bundle
-        run: bun run build:capacitor
-
-      - name: add android platform
-        run: bun run android:setup
-
-      - name: sync android platform
-        run: bun run android:sync
-
-      - name: apply android launcher icons
-        run: cp -r assets/android/res/. android/app/src/main/res/
-
-      - name: assemble debug and release apks
-        env:
-          VERSION: ${{ steps.app_info.outputs.version }}
-          VERSION_CODE: ${{ steps.app_info.outputs.version-code }}
-        run: |
-          ./android/gradlew -p android \
-            --no-daemon \
-            --init-script "${PWD}/scripts/set_android_version.gradle" \
-            -PappVersionName="$VERSION" \
-            -PappVersionCode="$VERSION_CODE" \
-            assembleDebug assembleRelease
+      - name: check and assemble debug and release apks
+        run: ./android/gradlew -p android --no-daemon check assembleDebug assembleRelease
 
       - name: stage built apks
         env:
-          TAG: ${{ steps.app_info.outputs.tag }}
-          DEBUG_APK_NAME: ${{ steps.app_info.outputs.debug-apk-name }}
+          VERSION: ${{ steps.app_info.outputs.version }}
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk "dist/${ASSET_PREFIX}-${TAG}-unsigned.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/${DEBUG_APK_NAME}"
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk "dist/${ASSET_PREFIX}-v${VERSION}-unsigned.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/${ASSET_PREFIX}-v${VERSION}-debug.apk"
 
       - name: upload unsigned release and debug apks
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # ratchet:actions/upload-artifact@v7
@@ -175,7 +136,7 @@ jobs:
     environment: android_release
     permissions: {}
     env:
-      TAG: ${{ needs.android-build.outputs.tag }}
+      VERSION: ${{ needs.android-build.outputs.version }}
       RELEASE_APK_NAME: ${{ needs.android-build.outputs.release-apk-name }}
       DEBUG_APK_NAME: ${{ needs.android-build.outputs.debug-apk-name }}
     outputs:
@@ -200,7 +161,7 @@ jobs:
 
       - name: verify zip alignment
         run: |
-          "$ANDROID_BUILD_TOOLS_DIR/zipalign" -c -P 16 4 "dist/${ASSET_PREFIX}-${TAG}-unsigned.apk"
+          "$ANDROID_BUILD_TOOLS_DIR/zipalign" -c -P 16 4 "dist/${ASSET_PREFIX}-v${VERSION}-unsigned.apk"
 
       - name: decode keystore
         env:
@@ -225,8 +186,8 @@ jobs:
             --ks-pass env:RELEASE_KEYSTORE_PASSWORD \
             --key-pass env:RELEASE_KEY_PASSWORD \
             --out "dist/$RELEASE_APK_NAME" \
-            "dist/${ASSET_PREFIX}-${TAG}-unsigned.apk"
-          rm -f "dist/${ASSET_PREFIX}-${TAG}-unsigned.apk"
+            "dist/${ASSET_PREFIX}-v${VERSION}-unsigned.apk"
+          rm -f "dist/${ASSET_PREFIX}-v${VERSION}-unsigned.apk"
 
       - name: delete keystore
         if: always()

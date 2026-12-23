@@ -3,10 +3,6 @@ name: android
 on:
   workflow_dispatch:
     inputs:
-      bun-version:
-        description: "Bun version to use"
-        required: false
-        type: string
       jdk-version:
         description: "JDK version to use"
         required: false
@@ -22,17 +18,14 @@ on:
   pull_request:
     paths:
       - ".github/workflows/android.yml"
-      - "src/**"
-      - "scripts/**"
-      - "assets/**"
-      - "package.json"
-      - "bun.lock"
-      - "capacitor.config.json"
+      - "android/**"
+      - "assets/algorithms/**"
+      - "test-vectors/**"
+      - "scripts/sign_release_with_debug.gradle"
   schedule:
     - cron: "0 11 * * *" # Run nightly at 11am UTC (3am Pacific, 6am Eastern)
 
 env:
-  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.5.0' }}
   E5VFCV_JDK_VERSION: ${{ inputs.jdk-version || '25' }}
 
 permissions:
@@ -59,11 +52,6 @@ jobs:
           show-progress: false
           persist-credentials: false
 
-      - name: setup bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
-        with:
-          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
-
       - name: set up jdk
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # ratchet:actions/setup-java@v6.1.0
         with:
@@ -85,43 +73,29 @@ jobs:
           key: ${{ github.workflow }}-gradle-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: ${{ github.workflow }}-gradle-
 
-      - name: install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: build capacitor web bundle
-        run: bun run build:capacitor
-
-      - name: add android platform
-        run: bun run android:setup
-
-      - name: sync android platform
-        run: bun run android:sync
-
-      - name: apply android launcher icons
-        run: cp -r assets/android/res/. android/app/src/main/res/
-
-      - name: read app version from package.json
-        id: app_info
-        run: |
-          version="$(bun scripts/version.ts package.json version)"
-          version_code="$(bun scripts/version.ts package.json version-code)"
-          {
-            echo "version=$version"
-            echo "version-code=$version_code"
-          } >> "$GITHUB_OUTPUT"
-          echo "Prepared Android version metadata: ${version} (versionCode=${version_code})"
+      - name: run gradle checks
+        run: ./android/gradlew -p android --no-daemon check
 
       - name: assemble debug and release apks
-        env:
-          VERSION: ${{ steps.app_info.outputs.version }}
-          VERSION_CODE: ${{ steps.app_info.outputs.version-code }}
         run: |
           ./android/gradlew -p android \
+            --no-daemon \
             --init-script "${PWD}/scripts/sign_release_with_debug.gradle" \
-            --init-script "${PWD}/scripts/set_android_version.gradle" \
-            -PappVersionName="$VERSION" \
-            -PappVersionCode="$VERSION_CODE" \
             assembleDebug assembleRelease
+
+      - name: verify 16 kb apk alignment
+        run: |
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$sdk_root" ]]; then
+            echo "::error::Neither ANDROID_HOME nor ANDROID_SDK_ROOT is set"
+            exit 1
+          fi
+          zipalign_bin="$(find "${sdk_root}/build-tools" -mindepth 2 -maxdepth 2 -type f -name zipalign | sort -V | tail -n 1)"
+          if [[ -z "$zipalign_bin" ]]; then
+            echo "::error::No zipalign binary found under ${sdk_root}/build-tools"
+            exit 1
+          fi
+          "$zipalign_bin" -c -P 16 4 android/app/build/outputs/apk/release/app-release.apk
 
       - name: save gradle cache
         if:

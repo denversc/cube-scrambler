@@ -70,7 +70,6 @@ class DevServerState {
     try {
       await bundle({
         clean: false,
-        isCapacitor: false,
         outputDirectory: OUTPUT_DIRECTORY,
       });
     } catch (error) {

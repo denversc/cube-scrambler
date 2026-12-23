@@ -15,7 +15,6 @@ import { type ButtonFooterSwapMode, state } from "./state";
 import { loadUi, type Ui } from "./ui";
 
 declare let ce2ycyt3gs_appVersion: string | undefined;
-declare let ce2ycyt3gs_isCapacitor: boolean | undefined;
 
 interface AppRuntime {
   copyFeedbackTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -23,7 +22,7 @@ interface AppRuntime {
 }
 
 function bindButtonFooterSwapSelector(): () => void {
-  const modes: readonly ButtonFooterSwapMode[] = ["auto", "on", "off"];
+  const modes: readonly ButtonFooterSwapMode[] = ["on", "off"];
   const buttons = modes.map(mode => {
     const selector = `[data-swap-mode="${mode}"]`;
     const element = document.querySelector(selector);
@@ -34,7 +33,7 @@ function bindButtonFooterSwapSelector(): () => void {
   });
 
   const apply = (mode: ButtonFooterSwapMode) => {
-    const isSwapped = mode === "on" || (mode === "auto" && Boolean(ce2ycyt3gs_isCapacitor));
+    const isSwapped = mode === "on";
     document.documentElement.dataset["swapButtonFooter"] = String(isSwapped);
     for (const entry of buttons) {
       entry.button.setAttribute("aria-pressed", String(entry.mode === mode));
@@ -48,10 +47,10 @@ function bindButtonFooterSwapSelector(): () => void {
     });
   }
 
-  apply(state.buttonFooterSwapMode ?? "auto");
+  apply(state.buttonFooterSwapMode ?? "off");
 
   return () => {
-    apply("auto");
+    apply("off");
   };
 }
 
@@ -74,10 +73,6 @@ function generateAndRenderScramble(ui: Ui, runtime: AppRuntime) {
 }
 
 function main() {
-  if (ce2ycyt3gs_isCapacitor === true) {
-    document.body.style.paddingTop = "max(env(safe-area-inset-top, 0px), 48px)";
-  }
-
   const ui = loadUi();
   const runtime: AppRuntime = {
     copyFeedbackTimeout: undefined,

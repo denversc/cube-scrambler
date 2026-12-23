@@ -157,10 +157,7 @@
 
       :root:fullscreen .page-header .back-link,
       :root:fullscreen #settings-button,
-      :root:fullscreen .page-footer,
-      :root[data-app-fullscreen="true"] .page-header .back-link,
-      :root[data-app-fullscreen="true"] #settings-button,
-      :root[data-app-fullscreen="true"] .page-footer {
+      :root:fullscreen .page-footer {
         display: none;
       }
 
@@ -264,9 +261,7 @@
       }
 
       :root:fullscreen[data-timer-rotation="90"] .timer-deck,
-      :root:fullscreen[data-timer-rotation="270"] .timer-deck,
-      :root[data-app-fullscreen="true"][data-timer-rotation="90"] .timer-deck,
-      :root[data-app-fullscreen="true"][data-timer-rotation="270"] .timer-deck {
+      :root:fullscreen[data-timer-rotation="270"] .timer-deck {
         width: min(720px, calc(100dvh - 120px));
       }
 

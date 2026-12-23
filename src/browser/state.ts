@@ -1,6 +1,6 @@
 import { isMove, type Move } from "../cube";
 
-export type ButtonFooterSwapMode = "auto" | "off" | "on";
+export type ButtonFooterSwapMode = "off" | "on";
 export type KeyboardShortcutsMode = "auto" | "off" | "on";
 
 export interface State {
@@ -298,7 +298,7 @@ function isBoolean(value: unknown): value is boolean {
 }
 
 function isButtonFooterSwapMode(value: unknown): value is ButtonFooterSwapMode {
-  return ["auto", "off", "on"].includes(value as string);
+  return ["off", "on"].includes(value as string);
 }
 
 function isHoldTimeSeconds(value: unknown): value is number {
