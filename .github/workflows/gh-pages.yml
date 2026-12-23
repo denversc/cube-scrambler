@@ -1,0 +1,111 @@
+name: gh-pages
+
+# Builds the browser bundle from a commit on `main` and deploys it to GitHub Pages.
+#
+# The workflow must be dispatched from `main`, while the `commit` input selects which commit on
+# `main` is built and deployed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Full 40-character SHA of the commit on main to build and deploy"
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BUN_VERSION: "1.5.0"
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: verify dispatch ref is main
+        env:
+          DISPATCH_REF: ${{ github.ref }}
+        run: |
+          if [[ "$DISPATCH_REF" != "refs/heads/main" ]]; then
+            echo "::error::This workflow must be dispatched from main, not $DISPATCH_REF"
+            exit 1
+          fi
+
+      - name: validate commit input
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          if [[ ! "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::commit input must be a full 40-character lowercase hex SHA; got: $COMMIT"
+            exit 1
+          fi
+
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
+        with:
+          show-progress: false
+          persist-credentials: false
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+
+      - name: verify commit is on main
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          actual_head="$(git rev-parse HEAD)"
+          if [[ "$actual_head" != "$COMMIT" ]]; then
+            echo "::error::checked-out HEAD $actual_head does not match commit input $COMMIT"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$COMMIT" origin/main; then
+            echo "::error::commit $COMMIT is not reachable from origin/main"
+            exit 1
+          fi
+          echo "Commit $COMMIT is on main."
+
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: build browser bundle
+        run: bun run build:browser
+
+      - name: setup pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # ratchet:actions/configure-pages@v6.0.0
+
+      - name: upload pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # ratchet:actions/upload-pages-artifact@v5.0.1
+        with:
+          path: build/browser
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: deploy to github pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # ratchet:actions/deploy-pages@v5.0.1

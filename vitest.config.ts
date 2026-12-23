@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 
 const userConfig: UserConfig = defineConfig({
   test: {
+    include: ["test/**/*.test.ts"],
     browser: {
       enabled: true,
       headless: true,

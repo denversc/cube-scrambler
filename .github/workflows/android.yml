@@ -59,7 +59,8 @@ jobs:
           java-version: ${{ env.E5VFCV_JDK_VERSION }}
 
       - name: restore gradle cache
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' &&
+        if:
+          github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' &&
           inputs['gradle-cache-mode'] == 'restore')
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # ratchet:actions/cache/restore@v6.1.0
         with:
@@ -97,7 +98,8 @@ jobs:
           "$zipalign_bin" -c -P 16 4 android/app/build/outputs/apk/release/app-release.apk
 
       - name: save gradle cache
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' &&
+        if:
+          github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' &&
           inputs['gradle-cache-mode'] == 'save')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # ratchet:actions/cache/save@v6.1.0
         with:
