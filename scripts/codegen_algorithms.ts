@@ -24,6 +24,8 @@ const RESOURCE_NAME_PATTERN = /^[a-z][a-z0-9_]*$/u;
 const NUMBER_PATTERN = /^\d+(?:\.\d+)?$/u;
 const TAG_PATTERN = /<(\/?)([A-Za-z][A-Za-z0-9:_-]*)((?:\s+[^<>]*?)?)\s*(\/?)>/gu;
 const ATTR_PATTERN = /\s+([A-Za-z_][A-Za-z0-9:._-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/gu;
+const XML_COMMENT_PATTERN = /<!--[\s\S]*?-->/gu;
+const MARKER_URL_PATTERN = /^url\(#.+\)$/u;
 
 const FRAME_FILL_PATTERN = /^var\(--cube-frame(?:\s*,[^)]+)?\)$/u;
 const YELLOW_FILL_PATTERN = /^var\(--sticker-yellow(?:\s*,[^)]+)?\)$/u;
@@ -253,11 +255,12 @@ function parseSvgDiagram(
     topStickers: new Map<string, boolean>(),
   };
 
+  const sanitizedSvg = svgText.replaceAll(XML_COMMENT_PATTERN, "");
   let cursor = 0;
   TAG_PATTERN.lastIndex = 0;
-  let match = TAG_PATTERN.exec(svgText);
+  let match = TAG_PATTERN.exec(sanitizedSvg);
   while (match !== null) {
-    const between = svgText.slice(cursor, match.index);
+    const between = sanitizedSvg.slice(cursor, match.index);
     if (between.trim().length > 0) {
       throw new Error(
         `${svgRelativePath}: unexpected text content ${JSON.stringify(between.trim())}`,
@@ -298,12 +301,14 @@ function parseSvgDiagram(
             `${context}: expected viewBox="0 0 80 80", got ${JSON.stringify(viewBox)}`,
           );
         }
-      } else if (parent === "svg" && tagName === "defs") {
-        // Allowed container for PLL arrowhead markers.
-      } else if (parent === "defs" && tagName === "marker") {
-        // Allowed arrowhead marker definition.
-      } else if (parent === "marker" && tagName === "path") {
-        // Allowed arrowhead marker path.
+      } else if (
+        (parent === "svg" && tagName === "defs") ||
+        (parent === "defs" && tagName === "marker") ||
+        (parent === "marker" && tagName === "path")
+      ) {
+        if (kind !== "pll") {
+          throw new Error(`${context}: <${tagName}> is only allowed in PLL diagrams`);
+        }
       } else if (parent === "svg" && tagName === "rect") {
         processRectElement(attrs, context, state);
       } else if (parent === "svg" && tagName === "line") {
@@ -311,12 +316,20 @@ function parseSvgDiagram(
         const startY = parseNumberAttr(attrs, "y1", context);
         const endX = parseNumberAttr(attrs, "x2", context);
         const endY = parseNumberAttr(attrs, "y2", context);
-        requireAttr(attrs, "marker-end", context);
-        const hasMarkerStart = attrs.has("marker-start");
-        if (hasMarkerStart) {
-          requireAttr(attrs, "marker-start", context);
+        const markerEnd = requireAttr(attrs, "marker-end", context);
+        if (!MARKER_URL_PATTERN.test(markerEnd)) {
+          throw new Error(
+            `${context}: invalid marker-end ${JSON.stringify(markerEnd)} (expected url(#...))`,
+          );
         }
-        state.arrows.push({ bidirectional: hasMarkerStart, endX, endY, startX, startY });
+        const markerStart = attrs.get("marker-start");
+        const bidirectional = markerStart !== undefined && markerStart !== "none";
+        if (bidirectional && !MARKER_URL_PATTERN.test(markerStart)) {
+          throw new Error(
+            `${context}: invalid marker-start ${JSON.stringify(markerStart)} (expected url(#...) or "none")`,
+          );
+        }
+        state.arrows.push({ bidirectional, endX, endY, startX, startY });
       } else {
         throw new Error(`${context}: unrecognized element inside <${parent}>`);
       }
@@ -327,10 +340,10 @@ function parseSvgDiagram(
     }
 
     cursor = match.index + match[0].length;
-    match = TAG_PATTERN.exec(svgText);
+    match = TAG_PATTERN.exec(sanitizedSvg);
   }
 
-  const trailing = svgText.slice(cursor);
+  const trailing = sanitizedSvg.slice(cursor);
   if (trailing.trim().length > 0) {
     throw new Error(`${svgRelativePath}: unexpected trailing content ${JSON.stringify(trailing)}`);
   }
@@ -378,6 +391,9 @@ function parseSvgDiagram(
     throw new Error(
       `${svgRelativePath}: PLL diagram must not contain outer side bars (found ${state.sideBars.length})`,
     );
+  }
+  if (state.arrows.length === 0) {
+    throw new Error(`${svgRelativePath}: PLL diagram must contain at least one <line> element`);
   }
   return { arrows: state.arrows, kind: "pll" };
 }
@@ -444,7 +460,11 @@ async function loadSections(): Promise<readonly ParsedSection[]> {
 }
 
 function escapeKotlinString(value: string): string {
-  return JSON.stringify(value).replaceAll("$", String.raw`\$`);
+  return JSON.stringify(value)
+    .replaceAll("$", String.raw`\$`)
+    .replaceAll(/\\([\\f])/gu, (match, escaped: string) =>
+      escaped === "f" ? String.raw`\u000c` : match,
+    );
 }
 
 function formatFloatLiteral(value: number): string {
@@ -545,12 +565,12 @@ function escapeAndroidXmlString(value: string): string {
     .replaceAll('"', String.raw`\"`)
     .replaceAll("'", String.raw`\'`)
     .replaceAll("\n", String.raw`\n`)
-    .replaceAll("\r", String.raw`\r`)
+    .replaceAll("\r", String.raw`\u000d`)
     .replaceAll("\t", String.raw`\t`);
   if (escaped.startsWith("@") || escaped.startsWith("?")) {
     escaped = `\\${escaped}`;
   }
-  if (/^\s|\s$/u.test(value)) {
+  if (/^\s|\s$|\s{2,}/u.test(value)) {
     escaped = `"${escaped}"`;
   }
   return escaped;
@@ -560,7 +580,7 @@ function renderStringsFile(sections: readonly ParsedSection[]): string {
   const lines = sections.flatMap(section =>
     section.cases.map(
       entry =>
-        `    <string name="${entry.resourceName}">${escapeAndroidXmlString(entry.name)}</string>`,
+        `    <string name="${entry.resourceName}" formatted="false">${escapeAndroidXmlString(entry.name)}</string>`,
     ),
   );
   return `<?xml version="1.0" encoding="utf-8"?>

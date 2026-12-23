@@ -540,13 +540,13 @@ class TimerUiTest {
 
     runBlocking {
       settingsRepository.setTimerStartMode(TimerStartMode.HOLD)
-      settingsRepository.setTimerHoldTimeMillis(300)
+      settingsRepository.setTimerHoldTimeMillis(AppSettings.DEFAULT_TIMER_HOLD_TIME_MILLIS)
       settingsRepository.setTimerLayout(TimerLayout.MINIMAL)
     }
     waitUntilCondition {
       val current = appContainer.settings.value
       current.timerStartMode == TimerStartMode.HOLD &&
-        current.timerHoldTimeMillis == 300 &&
+        current.timerHoldTimeMillis == AppSettings.DEFAULT_TIMER_HOLD_TIME_MILLIS &&
         current.timerLayout == TimerLayout.MINIMAL
     }
 
@@ -558,7 +558,7 @@ class TimerUiTest {
     composeTestRule.mainClock.autoAdvance = false
     val stoppedTime: String
     try {
-      // Early release (< 300ms) from IDLE aborts without starting.
+      // Early release (< 800ms) from IDLE aborts without starting.
       composeTestRule.onNodeWithTag(TimerTestTags.MINIMAL_SURFACE).performTouchInput {
         down(Offset(width * 0.2f, height * 0.2f))
       }
@@ -569,12 +569,12 @@ class TimerUiTest {
       waitUntilNode {
         composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(idleCd)
       }
-      SystemClock.sleep(350L)
+      SystemClock.sleep(850L)
       composeTestRule.mainClock.advanceTimeByFrame()
       composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(idleCd)
       readDigitsText() shouldBe "0.000"
 
-      // Holding >= 300ms arms (ARMED), releasing starts (RUNNING), tapping stops (STOPPED).
+      // Holding >= 800ms arms (ARMED), releasing starts (RUNNING), tapping stops (STOPPED).
       composeTestRule.onNodeWithTag(TimerTestTags.MINIMAL_SURFACE).performTouchInput {
         down(Offset(width * 0.2f, height * 0.2f))
       }
@@ -603,7 +603,7 @@ class TimerUiTest {
       stoppedTime = readDigitsText()
       stoppedTime shouldNotBe "0.000"
 
-      // Early release (< 300ms) from STOPPED (after cooldown) preserves STOPPED state and time.
+      // Early release (< 800ms) from STOPPED (after cooldown) preserves STOPPED state and time.
       SystemClock.sleep(350L)
       composeTestRule.onNodeWithTag(TimerTestTags.MINIMAL_SURFACE).performTouchInput {
         down(Offset(width * 0.2f, height * 0.2f))

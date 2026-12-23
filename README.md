@@ -40,7 +40,7 @@ The native Android app lives in `android/` (Kotlin + Jetpack Compose, sharing pa
 
 ### Prerequisites
 
-- **JDK 25** (configured via Gradle toolchains in `android/settings.gradle.kts`)
+- **JDK 25** (configured as the Gradle daemon JVM toolchain in `android/gradle/gradle-daemon-jvm.properties` and auto-provisioned via `foojay-resolver-convention` in `android/settings.gradle.kts`)
 - **Android SDK** with **API 37** (`compileSdk = 37.1`, `minSdk = 37`, `targetSdk = 37`)
 
 ### Build

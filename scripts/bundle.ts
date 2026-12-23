@@ -2,7 +2,12 @@ import { build, type BunPlugin, type PluginMessage } from "bun";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 
-import { type AlgorithmEntry, type AlgorithmGroupKey, loadAlgorithms } from "./algorithms_loader";
+import {
+  type AlgorithmEntry,
+  type AlgorithmGroupKey,
+  type AlgorithmGroups,
+  loadAlgorithms,
+} from "./algorithms_loader";
 import { logger } from "./logger";
 
 const ALGORITHMS_DIR = path.resolve("./assets/algorithms");
@@ -25,7 +30,7 @@ export function algorithmsPlugin(): BunPlugin {
           return { contents: html, loader: "html" };
         }
 
-        let groups: Readonly<Record<AlgorithmGroupKey, AlgorithmEntry[]>>;
+        let groups: AlgorithmGroups;
         try {
           groups = await loadAlgorithms(ALGORITHMS_TOML_PATH);
         } catch (error) {
