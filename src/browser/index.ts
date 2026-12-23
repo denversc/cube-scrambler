@@ -115,6 +115,8 @@ function main() {
   } else {
     generateAndRenderScramble(ui, runtime);
   }
+
+  document.documentElement.dataset["ready"] = "true";
 }
 
 function renderScramble(ui: Ui, runtime: AppRuntime, scrambleResult: GenerateScrambledCubeResult) {
