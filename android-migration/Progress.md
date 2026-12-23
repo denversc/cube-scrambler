@@ -3,7 +3,8 @@
 ## Standing Rules (Survive `/compact`)
 
 1. **Authoritative Migration Docs (in git under `android-migration/`, delete before merging PR #32 to `main`)**:
-   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md), [Milestone3Decisions.md](Milestone3Decisions.md), [Milestone4Decisions.md](Milestone4Decisions.md) (and `Milestone<N>Decisions.md` for future milestones)
+   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md), [Milestone3Decisions.md](Milestone3Decisions.md), [Milestone4Decisions.md](Milestone4Decisions.md), [Milestone5Decisions.md](Milestone5Decisions.md) (and `Milestone<N>Decisions.md` for future milestones)
+   - Deferred Web Changes Artifact: [WebChanges.md](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/WebChanges.md) (one section + 1-word summary per change; starts with `BothSafe`)
    - Plan: [ImplementationPlan.md](ImplementationPlan.md)
    - Ledger: [Progress.md](Progress.md)
    - **Ownership**: ONLY the coordinator edits `android-migration/` directly on `android_native`; parallel worktree subagents treat `android-migration/` as read-only (prevents merge conflicts).
@@ -42,19 +43,40 @@
 
 - **Branch**: `android_native` (Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
 - **Starting HEAD**: `b95a4ab` (`.gitignore: add /.agents/rules/local-* (#31)`)
-- **Current HEAD**: `2521013` (plus following Progress ledger commit; ready to push & review)
-- **Active M4 Worktrees (prune when starting Milestone 5)**: `worktrees/m4-algorithms`, `worktrees/m4-settings`
-- **Last Completed Milestone**: Milestone 4 (awaiting user sign-off before Milestone 5)
-- **Next Milestone**: Milestone 5 — StackMat-Inspired Solve Timer Screen (decisions go in `android-migration/Milestone5Decisions.md`)
+- **Current HEAD**: `f6021df` (plus following Progress ledger commit; pushed & polling PR #32 CI)
+- **Active M5 Worktrees (prune when starting Milestone 6)**: `worktrees/m5-timer`, `worktrees/m5-settings` (never touch `worktrees/tmp`, `worktrees/dev_server`, or `gh-pages`)
+- **Last Completed Milestone**: Milestone 5 (awaiting user sign-off before Milestone 6)
+- **Next Milestone**: Milestone 6 — Final Polish, Release Hardening & Docs (decisions go in `android-migration/Milestone6Decisions.md`)
 
 ## Milestone Checklist
 
 - [x] **Milestone 1**: Capacitor Removal, Native Gradle Scaffold & CI Cutover (`b95a4ab..cd38e97`)
 - [x] **Milestone 2**: Cube Engine (`:cube`), Dual TS/Kotlin Parity Codegen, Kotest Assertions & DataStore Persistence (`cd38e97..97e104e`)
 - [x] **Milestone 3**: Scrambler Screen & Expanded Unified Settings (`97e104e..6a6cf8d`)
-- [x] **Milestone 4**: 2-Look OLL & PLL Algorithms Screen (`6a6cf8d..2521013`)
-- [ ] **Milestone 5**: StackMat-Inspired Solve Timer Screen
+- [x] **Milestone 4**: 2-Look OLL & PLL Algorithms Screen (`6a6cf8d..463ea29`)
+- [x] **Milestone 5**: StackMat-Inspired Solve Timer Screen (`463ea29..f6021df`)
 - [ ] **Milestone 6**: Final Polish, Release Hardening & Docs
+
+## Milestone 5 Summary (`463ea29..f6021df`)
+
+- **Decisions**: [Milestone5Decisions.md](Milestone5Decisions.md) (Q1–Q9: `TwoModes` `Pads`/`Minimal` removing redundant `Auto`, `FullStage` edge-to-edge touch canvas & generous pads, `TopBarToggle` fullscreen immersion with in-place chrome fade during active solves, `SettingsOnly` `0°/90°/180°/270°` non-clipping deck rotation, `IconButton` Copy below digits when `Stopped`, `BothSafe` aborted-hold time preservation + `300ms` post-stop cooldown also logged in `WebChanges.md`, `LedsOnly` neutral digits + 3 semantic LEDs & pad highlights, `Stepper` Hold Time control with preset chips disabled in `Instant` mode, `KeyStates` native haptics on Armed/Start/Stop + Keep Screen On while on Timer tab).
+- **Key Deliverables**:
+  - **Timer Engine & Formatter** (`TimerFormatter.kt`, `TimerStateMachine.kt`, `TimerViewModel.kt`): Pure Kotlin zero-Android-dep state machine (`IDLE`, `HOLDING`, `ARMED`, `RUNNING`, `STOPPED`) with injectable `MonotonicClock`, exact floor/truncated `formatTime(elapsedMillis, decimals)` + hidden running placeholders (`-`, `-.-`, `-.--`, `-.---`), `Hold` (`0ms` & `>0ms` tokenized delay) & `Instant` modes, true multi-touch pointer sets, `BothSafe` (preserves prior `STOPPED` time across `HOLDING` and restores on early release/cancel/`onPause()`, resets only on `ARMED`/`RUNNING`; `300ms` post-stop cooldown + `ignoreUntilAllPointersUp` guarded before `RUNNING` and latched in `startTimer`), and leaf-scoped `displayText: StateFlow<String>` avoiding 60/120fps outer recompositions while pausing `withFrameNanos` when time is hidden.
+  - **Timer UI & Shell Immersion** (`TimerLeds.kt`, `TimerPads.kt`, `TimerScreen.kt`, `strings_timer.xml`, `CubeScramblerApplication.kt`, `MainActivity.kt`): `FullStage` adaptive `Pads` (stacked portrait / 3-column wide) and `Minimal` layouts, non-clipping `RotatedDeckContainer` (`Modifier.layout` constraint swap + `placeWithLayer { rotationZ }`), LTR-locked physical Left/Right pads & LED order, hover-safe allocation-free multi-touch `pointerInput`, icon-only Copy button in a fixed `48.dp` slot (`ContentCopy` → green `Check` for `1.5s`, touch-isolated from `Minimal` canvas), `Keep Screen On` `DisposableEffect`, `KeyStates` `HapticFeedbackConstants`, `TopAppBar` Fullscreen action + `WindowInsetsControllerCompat` immersion (cutout-safe, config-change-safe, omits Exit button from composition during active solves), in-place `150ms` alpha fade with `PointerEventPass.Initial` blocking and `hideFromAccessibility()` during active solves, and removed `PlaceholderScreen` + `timer_placeholder_subtitle`.
+  - **Complete Timer Settings & Hold Time Stepper** (`HoldTimeSettingRow.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `AppSettings.kt`, `SettingsRepository.kt`, `strings.xml`): Simplified `TimerLayout` to `PADS`/`MINIMAL` (migrating legacy `"AUTO"` → `PADS`), added all 8 Timer settings (Start Mode, optimistic Hold Time Stepper `0.0s–10.0s` + `0.0s`/`0.3s`/`0.5s`/`0.8s`/`1.0s` preset `FilterChip`s disabled when `Instant`, Layout, Rotation, Decimal Places, Hide While Running, Keep Screen On, Haptic Feedback), and removed `settings_more_controls_soon`.
+  - **Tests & Code Review Polish**: Added Kotest unit tests (`TimerFormatterTest` 7, `TimerStateMachineTest` 17, `TimerViewModelTest` 6, expanded `SettingsViewModelTest` 19, updated `SettingsRepositoryTest`) and instrumented Compose UI tests (`TimerUiTest` 7, updated `MainActivityNavigationTest` & `ScramblerAndSettingsUiTest`). Addressed all 15 findings (4 Blocking, 7 Minor, 4 Nit) from the `Gemini Pro Next` code review (`f6021df`).
+- **Commits (5)**: `425d9c0..f6021df` (all fast-forward merged cleanly onto `android_native`).
+- **Verified Passes**:
+  - Android: `spotlessApply`, `check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources` (`:cube:test` 67/67, `:app:testDebugUnitTest` 90/90 — 157/157 total, `:app:lintDebug` 0 errors / 0 `UnusedResources`, 0 Kotlin compiler warnings, 0 `org.junit.Assert`) — **PASS**.
+  - Emulator (`Small_Phone_API_37`): `:app:connectedDebugAndroidTest` 21/21 **PASS**, and all 8 screenshots visually verified:
+    - [m5_timer_pads_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m5_timer_pads_light.png)
+    - [m5_timer_pads_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m5_timer_pads_dark.png)
+    - [m5_timer_stopped_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m5_timer_stopped_light.png)
+    - [m5_timer_minimal_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m5_timer_minimal_light.png)
+    - [m5_timer_rotated_90.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m5_timer_rotated_90.png)
+    - [m5_timer_fullscreen.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m5_timer_fullscreen.png)
+    - [m5_timer_landscape.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m5_timer_landscape.png)
+    - [m5_settings_timer.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m5_settings_timer.png)
 
 ## Milestone 4 Summary (`6a6cf8d..2521013`)
 
