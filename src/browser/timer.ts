@@ -352,6 +352,14 @@ function main() {
     handlePadUp("right", event);
   });
 
+  const preventDefault = (event: Event) => {
+    event.preventDefault();
+  };
+  for (const element of [deck, padLeft, padRight]) {
+    element.addEventListener("touchstart", preventDefault, { passive: false });
+    element.addEventListener("contextmenu", preventDefault);
+  }
+
   deck.addEventListener("pointerdown", event => {
     if (getLayout() !== "minimal") {
       return;
