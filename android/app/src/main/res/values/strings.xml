@@ -9,5 +9,9 @@
     <string name="scrambler_placeholder_subtitle">Scramble generator coming soon.</string>
     <string name="algorithms_placeholder_subtitle">Algorithm library coming soon.</string>
     <string name="timer_placeholder_subtitle">Solve timer coming soon.</string>
-    <string name="settings_placeholder_subtitle">Preferences and theme controls coming soon.</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_auto">Auto</string>
+    <string name="settings_more_controls_soon">Per-screen controls will arrive in Milestones 3–5.</string>
 </resources>

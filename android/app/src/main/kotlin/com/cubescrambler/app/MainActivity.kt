@@ -109,15 +109,15 @@ internal object SettingsTestTags {
 
 private data class ThemeOption(
   val mode: ThemeMode,
-  val label: String,
+  @param:StringRes val labelRes: Int,
   val testTag: String,
 )
 
 private val THEME_OPTIONS: List<ThemeOption> =
   listOf(
-    ThemeOption(ThemeMode.LIGHT, "Light", SettingsTestTags.THEME_LIGHT),
-    ThemeOption(ThemeMode.DARK, "Dark", SettingsTestTags.THEME_DARK),
-    ThemeOption(ThemeMode.SYSTEM, "Auto", SettingsTestTags.THEME_AUTO),
+    ThemeOption(ThemeMode.LIGHT, R.string.settings_theme_light, SettingsTestTags.THEME_LIGHT),
+    ThemeOption(ThemeMode.DARK, R.string.settings_theme_dark, SettingsTestTags.THEME_DARK),
+    ThemeOption(ThemeMode.SYSTEM, R.string.settings_theme_auto, SettingsTestTags.THEME_AUTO),
   )
 
 internal enum class AppDestination(
@@ -280,7 +280,7 @@ private fun SettingsSheetContent(
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
-        text = "Theme",
+        text = stringResource(R.string.settings_theme_label),
         style = MaterialTheme.typography.titleSmall,
       )
       SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -291,12 +291,12 @@ private fun SettingsSheetContent(
             selected = themeMode == option.mode,
             modifier = Modifier.testTag(option.testTag),
           ) {
-            Text(text = option.label)
+            Text(text = stringResource(option.labelRes))
           }
         }
       }
       Text(
-        text = "Per-screen controls will arrive in Milestones 3\u20135.",
+        text = stringResource(R.string.settings_more_controls_soon),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
