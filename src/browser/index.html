@@ -385,6 +385,24 @@
         color: var(--text-muted);
       }
 
+      :root[data-swap-button-footer="true"] .app-footer {
+        order: 1;
+        margin-top: 0;
+      }
+
+      :root[data-swap-button-footer="true"] .scramble-card {
+        order: 2;
+      }
+
+      :root[data-swap-button-footer="true"] .cube-card {
+        order: 3;
+      }
+
+      :root[data-swap-button-footer="true"] #generate-button {
+        order: 4;
+        width: 100%;
+      }
+
       .shortcut-hint {
         color: var(--text-subtle);
       }
@@ -1048,6 +1066,14 @@
             <button type="button" data-shortcuts-mode="on" aria-pressed="false">On</button>
             <button type="button" data-shortcuts-mode="off" aria-pressed="false">Off</button>
             <button type="button" data-shortcuts-mode="auto" aria-pressed="false">Auto</button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Button/Footer Swap</span>
+          <div class="shortcuts-selector" role="group" aria-label="Button/Footer Swap">
+            <button type="button" data-swap-mode="auto" aria-pressed="false">Auto</button>
+            <button type="button" data-swap-mode="on" aria-pressed="false">On</button>
+            <button type="button" data-swap-mode="off" aria-pressed="false">Off</button>
           </div>
         </div>
       </div>

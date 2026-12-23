@@ -73,6 +73,7 @@ export function bindResetAllButton(
     state.algPllEdgesCollapsed = undefined;
     state.algorithmCubeScale = undefined;
     state.algorithmTextScale = undefined;
+    state.buttonFooterSwapMode = undefined;
     state.keyboardShortcutsMode = undefined;
     state.scramblerCubeScale = undefined;
     state.scramblerTextScale = undefined;

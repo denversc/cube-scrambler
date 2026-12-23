@@ -1,5 +1,6 @@
 import { isMove, type Move } from "../cube";
 
+export type ButtonFooterSwapMode = "auto" | "off" | "on";
 export type KeyboardShortcutsMode = "auto" | "off" | "on";
 
 export interface State {
@@ -9,6 +10,7 @@ export interface State {
   algorithmTextScale: number | undefined;
   algPllCornersCollapsed: boolean | undefined;
   algPllEdgesCollapsed: boolean | undefined;
+  buttonFooterSwapMode: ButtonFooterSwapMode | undefined;
   keyboardShortcutsMode: KeyboardShortcutsMode | undefined;
   lastScramble: Move[] | undefined;
   scramblerCubeScale: number | undefined;
@@ -35,6 +37,7 @@ const Keys = Object.freeze({
   algorithmTextScale: "algorithmTextScale",
   algPllCornersCollapsed: "algPllCornersCollapsed",
   algPllEdgesCollapsed: "algPllEdgesCollapsed",
+  buttonFooterSwapMode: "buttonFooterSwapMode",
   keyboardShortcutsMode: "keyboardShortcutsMode",
   lastScramble: "lastScramble",
   scramblerCubeScale: "scramblerCubeScale",
@@ -102,6 +105,14 @@ class StateImpl implements State {
 
   set algPllEdgesCollapsed(value: boolean | undefined) {
     this.#values.algPllEdgesCollapsed.store(value);
+  }
+
+  get buttonFooterSwapMode(): ButtonFooterSwapMode | undefined {
+    return this.#values.buttonFooterSwapMode.load();
+  }
+
+  set buttonFooterSwapMode(value: ButtonFooterSwapMode | undefined) {
+    this.#values.buttonFooterSwapMode.store(value);
   }
 
   get keyboardShortcutsMode(): KeyboardShortcutsMode | undefined {
@@ -202,6 +213,11 @@ class StateImpl implements State {
       algorithmTextScale: new StateValue(storage, Keys.algorithmTextScale, isScalePercent),
       algPllCornersCollapsed: new StateValue(storage, Keys.algPllCornersCollapsed, isBoolean),
       algPllEdgesCollapsed: new StateValue(storage, Keys.algPllEdgesCollapsed, isBoolean),
+      buttonFooterSwapMode: new StateValue(
+        storage,
+        Keys.buttonFooterSwapMode,
+        isButtonFooterSwapMode,
+      ),
       keyboardShortcutsMode: new StateValue(
         storage,
         Keys.keyboardShortcutsMode,
@@ -281,6 +297,10 @@ function getStorage(): Storage | undefined {
 
 function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
+}
+
+function isButtonFooterSwapMode(value: unknown): value is ButtonFooterSwapMode {
+  return ["auto", "off", "on"].includes(value as string);
 }
 
 function isHoldTimeSeconds(value: unknown): value is number {
