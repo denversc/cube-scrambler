@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GENERATED FILE — DO NOT EDIT DIRECTLY. Run "bun run codegen:algorithms" to regenerate. -->
+<resources>
+    <string name="algorithms_case_oll_dot">Dot</string>
+    <string name="algorithms_case_oll_line">Line</string>
+    <string name="algorithms_case_oll_l_shape">L-Shape</string>
+    <string name="algorithms_case_oll_sune">Sune</string>
+    <string name="algorithms_case_oll_antisune">Antisune</string>
+    <string name="algorithms_case_oll_h">H</string>
+    <string name="algorithms_case_oll_pi">Pi</string>
+    <string name="algorithms_case_oll_l">L</string>
+    <string name="algorithms_case_oll_t">T</string>
+    <string name="algorithms_case_oll_u">U</string>
+    <string name="algorithms_case_pll_t">T Perm</string>
+    <string name="algorithms_case_pll_y">Y Perm</string>
+    <string name="algorithms_case_pll_ua">Ua Perm</string>
+    <string name="algorithms_case_pll_ub">Ub Perm</string>
+    <string name="algorithms_case_pll_h">H Perm</string>
+    <string name="algorithms_case_pll_z">Z Perm</string>
+</resources>

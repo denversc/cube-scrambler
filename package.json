@@ -4,7 +4,7 @@
   "engines": {
     "bun": ">=1.5.0"
   },
-  "description": "A JavaScript console and web application for scrambling rubik's cubes ",
+  "description": "A JavaScript console and web application for scrambling rubik's cubes",
   "homepage": "https://github.com/denversc/cube-scrambler",
   "bugs": {
     "url": "https://github.com/denversc/cube-scrambler/issues"
@@ -22,6 +22,8 @@
     "build:browser": "bun scripts/bundle_browser.ts",
     "codegen:parity": "bun scripts/codegen_parity_vectors.ts",
     "codegen:parity:check": "bun scripts/codegen_parity_vectors.ts --check",
+    "codegen:algorithms": "bun scripts/codegen_algorithms.ts",
+    "codegen:algorithms:check": "bun scripts/codegen_algorithms.ts --check",
     "lint": "bun lint --no-script --fix",
     "lint:check": "bun lint --no-script",
     "fmt": "bun fmt --no-script",
