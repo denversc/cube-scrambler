@@ -19,7 +19,12 @@ import { logger } from "./logger";
 
 const DEFAULT_HOST = "127.0.0.1";
 const OUTPUT_DIRECTORY = path.resolve("./build/serve");
-const USAGE = "Usage: bun scripts/serve.ts [--host <hostname>] [--port <0-65535>]";
+const USAGE = `Usage: bun scripts/serve.ts [--host <hostname>] [--port <0-65535>]
+
+Options:
+  --host <hostname>   Interface to bind to (default: ${DEFAULT_HOST})
+  -p, --port <port>   Port to listen on, 0-65535; 0 picks a random port (default: 0)
+  -h, --help          Show this help message and exit`;
 const WATCH_TARGETS = [
   { path: "./src", recursive: true },
   { path: "./assets/algorithms", recursive: true },
@@ -95,7 +100,7 @@ class DevServerState {
 function main(): void {
   const parsedArguments = parseCliArguments();
   if (parsedArguments.kind === "help") {
-    logger.info(USAGE);
+    console.log(USAGE);
     return;
   }
   if (parsedArguments.kind === "error") {
