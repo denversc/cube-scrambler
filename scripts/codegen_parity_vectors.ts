@@ -11,6 +11,7 @@ const TOML_PATH = path.join(REPO_ROOT, TOML_RELATIVE_PATH);
 const TS_OUTPUT_PATH = path.join(REPO_ROOT, TS_OUTPUT_RELATIVE_PATH);
 const KOTLIN_OUTPUT_PATH = path.join(REPO_ROOT, KOTLIN_OUTPUT_RELATIVE_PATH);
 const STICKERS_PATTERN = /^[GBROWY]{54}$/u;
+const VECTOR_NAME_PATTERN = /^[A-Za-z0-9_-]{1,64}$/u;
 const PRINT_WIDTH = 100;
 const MIN_VECTOR_COUNT = 50;
 const EXPECTED_MOVE_COUNT = 36;
@@ -48,8 +49,10 @@ function parseVectors(raw: unknown): readonly ParityVector[] {
     }
 
     const name = entry["name"];
-    if (typeof name !== "string" || name.trim().length === 0) {
-      throw new Error(`${label}.name must be a non-empty string`);
+    if (typeof name !== "string" || !VECTOR_NAME_PATTERN.test(name)) {
+      throw new Error(
+        `${label}.name must match ${VECTOR_NAME_PATTERN.source} (1-64 ASCII letters, digits, underscores, or hyphens); got ${JSON.stringify(name)}`,
+      );
     }
     if (seenNames.has(name)) {
       throw new Error(`${label}.name duplicates vector name ${JSON.stringify(name)}`);
