@@ -303,7 +303,7 @@ object AlgorithmsCatalog {
             AlgorithmCase(
               id = "pll-ua",
               nameRes = R.string.algorithms_case_pll_ua,
-              chunks = listOf("M2 U M", "U2 M' U M2"),
+              chunks = listOf("R2 U R U", "R' U' R' U'", "R' U R'"),
               diagram =
                 AlgorithmDiagram.Pll(
                   arrows =
@@ -317,7 +317,7 @@ object AlgorithmsCatalog {
             AlgorithmCase(
               id = "pll-ub",
               nameRes = R.string.algorithms_case_pll_ub,
-              chunks = listOf("M2 U' M", "U2 M' U' M2"),
+              chunks = listOf("R U' R U", "R U R U'", "R' U' R2"),
               diagram =
                 AlgorithmDiagram.Pll(
                   arrows =
@@ -349,8 +349,8 @@ object AlgorithmsCatalog {
                 AlgorithmDiagram.Pll(
                   arrows =
                     listOf(
-                      DiagramArrow(22f, 40f, 40f, 22f, bidirectional = true),
-                      DiagramArrow(40f, 58f, 58f, 40f, bidirectional = true),
+                      DiagramArrow(40f, 22f, 58f, 40f, bidirectional = true),
+                      DiagramArrow(22f, 40f, 40f, 58f, bidirectional = true),
                     ),
                 ),
             ),

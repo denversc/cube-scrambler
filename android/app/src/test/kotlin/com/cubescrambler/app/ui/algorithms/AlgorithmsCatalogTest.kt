@@ -187,7 +187,7 @@ class AlgorithmsCatalogTest {
     assertPll(
       id = "pll-ua",
       expectedNameRes = R.string.algorithms_case_pll_ua,
-      expectedChunks = listOf("M2 U M", "U2 M' U M2"),
+      expectedChunks = listOf("R2 U R U", "R' U' R' U'", "R' U R'"),
       expectedArrows =
         listOf(
           DiagramArrow(25f, 40f, 55f, 40f, bidirectional = false),
@@ -198,7 +198,7 @@ class AlgorithmsCatalogTest {
     assertPll(
       id = "pll-ub",
       expectedNameRes = R.string.algorithms_case_pll_ub,
-      expectedChunks = listOf("M2 U' M", "U2 M' U' M2"),
+      expectedChunks = listOf("R U' R U", "R U R U'", "R' U' R2"),
       expectedArrows =
         listOf(
           DiagramArrow(55f, 40f, 25f, 40f, bidirectional = false),
@@ -222,8 +222,8 @@ class AlgorithmsCatalogTest {
       expectedChunks = listOf("M' U M2 U", "M2 U M'", "U2 M2"),
       expectedArrows =
         listOf(
-          DiagramArrow(22f, 40f, 40f, 22f, bidirectional = true),
-          DiagramArrow(40f, 58f, 58f, 40f, bidirectional = true),
+          DiagramArrow(40f, 22f, 58f, 40f, bidirectional = true),
+          DiagramArrow(22f, 40f, 40f, 58f, bidirectional = true),
         ),
     )
   }
