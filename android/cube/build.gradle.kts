@@ -17,8 +17,7 @@ kotlin {
 }
 
 dependencies {
-  implementation(libs.kotlinx.serialization.core)
-
   testImplementation(libs.junit)
+  testImplementation(libs.kotlinx.serialization.core)
   testImplementation(libs.ktoml.core)
 }
