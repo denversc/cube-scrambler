@@ -69,3 +69,12 @@
   - **Unified** (Recommended): One scrollable full-screen Settings screen organized into sections (**Appearance**, **Scrambler**, **Algorithms**, **Timer**, **About** — with screen sections added across Milestones 3–5). Matches standard Android UX and uses a single `settings` route.
   - **PerTab**: Context-scoped full-screen Settings showing only Appearance + controls for whichever tab opened it.
 - **Decision**: **Unified** (supersedes the Settings modal bottom sheet in [OverallDecisions.md](OverallDecisions.md) Q2).
+
+## Q10: Theme Segmented Pill Icons (`Light` / `Dark` / `Auto`)
+
+- **Question**: Which icon set should be rendered inside the `Light` / `Dark` / `Auto` `SegmentedButton` pills alongside their text labels (replacing the default active checkmark so the icon stays visible when selected)?
+- **Options Considered**:
+  - **Monitor** (Recommended): Material Rounded icons (`Icons.Rounded.LightMode` sun, `Icons.Rounded.DarkMode` moon, `Icons.Rounded.Monitor` screen) — keeps the same 3 metaphors as the web UI while matching the app's Material Rounded icon style.
+  - **Phone**: Material Rounded icons (`LightMode`, `DarkMode`, `Smartphone`).
+  - **Exact**: Outlined Android Vector Drawables ported verbatim from `src/browser/shared_controls.ts`.
+- **Decision**: **Monitor**.
