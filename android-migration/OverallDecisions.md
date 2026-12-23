@@ -252,3 +252,14 @@ Durable record of planning questions and user decisions for replacing Apache Cap
   - **Query** — Single-field `--field=...` stdout task mirroring `scripts/version.ts`.
   - **Keep** — Leave `printReleaseMetadata` + bash `awk`/regex in `release.yml`.
 - **Decision**: **Minimal** (`exportReleaseMetadata` validates `versionName`/`versionCode` in Kotlin and appends only `version` and `version-code` to `--output-file` or prints to stdout; `release.yml` formats `tag` and APK filenames).
+
+---
+
+## Q22: Resolving `compileSdk` `37.0` vs. Compose BOM `2026.12.00`
+
+- **Question**: After upgrading `composeBom` to `2026.12.00` (Compose `1.13.1`, requiring `compileSdk` `37.1+`), how should we resolve `:app:checkDebugAarMetadata` failing on `compileSdk = 37` (`android-37.0`)?
+- **Options Considered**:
+  - **Sdk371** _(Recommended)_ — Bump `compileSdk` to `37.1` (keeping `minSdk = 37`, `targetSdk = 37`), install `platforms;android-37.1`, keep `composeBom = "2026.12.00"`, and clear the `rememberModalBottomSheetState` deprecation warning.
+  - **Sdk372** — Bump `compileSdk` to `37.2` and install `platforms;android-37.2`.
+  - **Downgrade** — Keep `compileSdk = 37` and downgrade `composeBom` to a `37.0`-compatible version.
+- **Decision**: **Sdk371** (`compileSdk` `37.1`, `minSdk = 37`, `targetSdk = 37`, `composeBom = "2026.12.00"`).

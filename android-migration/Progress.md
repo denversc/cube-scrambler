@@ -38,7 +38,7 @@
 
 - **Branch**: `android_native` (pushed to `origin/android_native`, Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
 - **Starting HEAD**: `b95a4ab` (`.gitignore: add /.agents/rules/local-* (#31)`)
-- **Current HEAD**: `8300324` (plus following migration-docs update commit)
+- **Current HEAD**: `3a6b327` (plus following migration-docs update commit; user upgrades `9d8b896..6397605`, revert `6bc96d2`, `compileSdk 37.1` fix `3a6b327`)
 - **Last Completed Milestone**: Milestone 1 (awaiting user validation before Milestone 2)
 - **Next Milestone**: Milestone 2 — Cube Engine (`:cube`), TOML Parity Vectors & DataStore Persistence (decisions go in `android-migration/Milestone2Decisions.md`)
 
@@ -64,14 +64,16 @@
   - `265ba96` `feat(android): migrate launcher icons into android/app resources`
   - `050d495` `feat(android): add Material 3 shell app and smoke tests`
   - `a8d0410` `ci(android): cut over Android CI and release workflows to native Gradle`
-- **Pinned Toolchain (`android/gradle/libs.versions.toml`)**:
-  - Gradle `9.8.2`, AGP `9.4.1` (built-in Kotlin), Kotlin `2.4.21`, `kotlinx-serialization` `1.13.0`, `ktoml-core` `0.8.0`
-  - Compose BOM `2026.09.00` (Compose `1.12.1`, Material 3 `1.4.0`), `activity-compose` `1.13.1`, `core-ktx` `1.20.0`, `lifecycle` `2.11.1`, `navigation-compose` `2.10.2`, `datastore-preferences` `1.3.0`
+- **Pinned Toolchain (`android/gradle/libs.versions.toml` & wrapper, after user upgrades)**:
+  - Gradle `9.9.4` (daemon `toolchainVersion=25` via `android/gradle/gradle-daemon-jvm.properties`), AGP `9.5.3` (built-in Kotlin), Kotlin `2.5.0`, `kotlinx-serialization` `1.13.0`, `ktoml-core` `0.8.0`
+  - SDK: `compileSdk` `37.1` (`compileSdk { version = release(37) { minorApiLevel = 1 } }`), `minSdk = 37`, `targetSdk = 37`
+  - Compose BOM `2026.12.00` (Compose `1.13.1`, Material 3 `1.5.0`), `activity-compose` `1.13.1`, `core-ktx` `1.20.0`, `lifecycle` `2.11.1`, `navigation-compose` `2.10.2`, `datastore-preferences` `1.3.0`
 - **Screenshot**: [m1_shell.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m1_shell.png)
 
 ## Discovered Quirks & Verified Commands
 
-- **Compose BOM vs installed SDK `37.0`**: Compose `1.13.x` (BOM `2026.11.01` / `2026.12.00`) declares `minCompileMinorSdk=1` (API `37.1`) and fails `checkDebugAarMetadata` against installed `android-37.0`. Keep `composeBom = "2026.09.00"` (Compose `1.12.1`, Material 3 `1.4.0`, `minCompileMinorSdk=0`) unless `android-37.1` is installed.
+- **Compose BOM `2026.12.00` & `android-37.1`**: Compose `1.13.1` requires `compileSdk` `37.1+` (`minCompileMinorSdk=1`). `platforms;android-37.1` is installed locally; if CI ever fails on license/missing platform, add `yes | sdkmanager "platforms;android-37.1"`. Material 3 `1.5.0` replaces `rememberModalBottomSheetState` with `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = ...)`. Note: `MainActivityNavigationTest.kt` has a deprecation warning for `createAndroidComposeRule` → `v2.createAndroidComposeRule` (defer to M6 since it switches to `StandardTestDispatcher`).
+- **Gradle daemon JVM**: `android/gradle/gradle-daemon-jvm.properties` sets `toolchainVersion=25`; Gradle 9.9.4 honors it automatically even when shell `JAVA_HOME` is JDK 21.
 - **AGP 9.4.1 built-in Kotlin**: Do NOT apply `org.jetbrains.kotlin.android` on `:app`; use `com.android.application` + `org.jetbrains.kotlin.plugin.compose`. Configuration cache is enabled and working cleanly.
 - **Emulator flags**: Launch `Small_Phone_API_37` with `-no-window -no-audio -no-boot-anim -no-snapshot-load -gpu swiftshader_indirect` (avoids incompatible snapshot warning; renders Compose cleanly).
 - **`bun test` discovery**: Running plain `bun test` from repo root scans `worktrees/` and `build/tsc/` if present; prefer `bun test test/` or verify with clean worktrees.
