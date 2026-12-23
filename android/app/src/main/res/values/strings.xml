@@ -8,6 +8,11 @@
     <string name="navigate_back">Back</string>
     <string name="version_label">Cube Scrambler v%1$s</string>
     <string name="scrambler_placeholder_subtitle">Scramble generator coming soon.</string>
+    <string name="scrambler_card_header">SCRAMBLE</string>
+    <string name="scrambler_copy_cd">Copy scramble</string>
+    <string name="scrambler_copied_cd">Scramble copied</string>
+    <string name="scrambler_generate_button">Generate New Scramble</string>
+    <string name="scrambler_cube_net_cd">Scrambled cube 2D net</string>
     <string name="algorithms_placeholder_subtitle">Algorithm library coming soon.</string>
     <string name="timer_placeholder_subtitle">Solve timer coming soon.</string>
     <string name="settings_section_appearance">Appearance</string>
