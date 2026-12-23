@@ -16,6 +16,7 @@ export interface State {
   themeMode: ThemeMode | undefined;
   timerDecimals: TimerDecimals | undefined;
   timerHideWhileRunning: boolean | undefined;
+  timerHoldTimeSeconds: number | undefined;
   timerLayout: TimerLayout | undefined;
   timerStartMode: TimerStartMode | undefined;
 }
@@ -39,6 +40,7 @@ const Keys = Object.freeze({
   themeMode: "themeMode",
   timerDecimals: "timerDecimals",
   timerHideWhileRunning: "timerHideWhileRunning",
+  timerHoldTimeSeconds: "timerHoldTimeSeconds",
   timerLayout: "timerLayout",
   timerStartMode: "timerStartMode",
 } as const);
@@ -155,6 +157,14 @@ class StateImpl implements State {
     this.#values.timerHideWhileRunning.store(value);
   }
 
+  get timerHoldTimeSeconds(): number | undefined {
+    return this.#values.timerHoldTimeSeconds.load();
+  }
+
+  set timerHoldTimeSeconds(value: number | undefined) {
+    this.#values.timerHoldTimeSeconds.store(value);
+  }
+
   get timerLayout(): TimerLayout | undefined {
     return this.#values.timerLayout.load();
   }
@@ -192,6 +202,7 @@ class StateImpl implements State {
       themeMode: new StateValue(storage, Keys.themeMode, isThemeMode),
       timerDecimals: new StateValue(storage, Keys.timerDecimals, isTimerDecimals),
       timerHideWhileRunning: new StateValue(storage, Keys.timerHideWhileRunning, isBoolean),
+      timerHoldTimeSeconds: new StateValue(storage, Keys.timerHoldTimeSeconds, isHoldTimeSeconds),
       timerLayout: new StateValue(storage, Keys.timerLayout, isTimerLayout),
       timerStartMode: new StateValue(storage, Keys.timerStartMode, isTimerStartMode),
     });
@@ -258,6 +269,10 @@ function getStorage(): Storage | undefined {
 
 function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
+}
+
+function isHoldTimeSeconds(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 10;
 }
 
 function isKeyboardShortcutsMode(value: unknown): value is KeyboardShortcutsMode {

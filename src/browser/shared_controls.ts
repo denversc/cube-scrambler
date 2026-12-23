@@ -79,6 +79,7 @@ export function bindResetAllButton(
     state.themeMode = undefined;
     state.timerDecimals = undefined;
     state.timerHideWhileRunning = undefined;
+    state.timerHoldTimeSeconds = undefined;
     state.timerLayout = undefined;
     state.timerStartMode = undefined;
     for (const reset of resetCallbacks) {

@@ -8,8 +8,89 @@ import {
 } from "./shared_controls";
 import { state, type TimerDecimals, type TimerLayout, type TimerStartMode } from "./state";
 
-const HOLD_TO_ARM_MS = 300;
+const HOLD_TIME_DEFAULT_SECONDS = 0.8;
+const HOLD_TIME_MAX_SECONDS = 10;
+const HOLD_TIME_MIN_SECONDS = 0;
+const HOLD_TIME_STEP_SECONDS = 0.1;
 const TOUCH_MEDIA_QUERY = "(hover: none) and (pointer: coarse)";
+
+function bindHoldTimeControl(): () => void {
+  const downButton = getElement("#hold-time-down", HTMLButtonElement);
+  const input = getElement("#hold-time-input", HTMLInputElement);
+  const resetButton = getElement("#hold-time-reset", HTMLButtonElement);
+  const upButton = getElement("#hold-time-up", HTMLButtonElement);
+
+  const clamp = (value: number): number => {
+    const rounded = Math.round(value * 100) / 100;
+    return Math.min(HOLD_TIME_MAX_SECONDS, Math.max(HOLD_TIME_MIN_SECONDS, rounded));
+  };
+
+  const getCurrent = (): number => clamp(state.timerHoldTimeSeconds ?? HOLD_TIME_DEFAULT_SECONDS);
+
+  const apply = (seconds: number) => {
+    input.value = `${seconds}s`;
+    downButton.disabled = seconds <= HOLD_TIME_MIN_SECONDS;
+    resetButton.disabled = seconds === HOLD_TIME_DEFAULT_SECONDS;
+    upButton.disabled = seconds >= HOLD_TIME_MAX_SECONDS;
+  };
+
+  const update = (nextSeconds: number) => {
+    const clamped = clamp(nextSeconds);
+    state.timerHoldTimeSeconds = clamped;
+    apply(clamped);
+  };
+
+  let wasCancelled = false;
+  apply(getCurrent());
+
+  downButton.addEventListener("click", () => {
+    update(getCurrent() - HOLD_TIME_STEP_SECONDS);
+  });
+  resetButton.addEventListener("click", () => {
+    update(HOLD_TIME_DEFAULT_SECONDS);
+  });
+  upButton.addEventListener("click", () => {
+    update(getCurrent() + HOLD_TIME_STEP_SECONDS);
+  });
+  input.addEventListener("focus", () => {
+    wasCancelled = false;
+    input.value = String(getCurrent());
+    input.select();
+  });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      input.blur();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      wasCancelled = true;
+      input.blur();
+    }
+  });
+  input.addEventListener("blur", () => {
+    if (wasCancelled) {
+      wasCancelled = false;
+      apply(getCurrent());
+      return;
+    }
+    const trimmed = input.value.trim().replace(/s$/i, "");
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) {
+      apply(getCurrent());
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      apply(getCurrent());
+      return;
+    }
+    update(parsed);
+  });
+
+  return () => {
+    apply(HOLD_TIME_DEFAULT_SECONDS);
+  };
+}
 
 function bindSegmentedSetting<T extends boolean | number | string>(
   attributeName: string,
@@ -188,13 +269,18 @@ function main() {
     }
     clearArmTimer();
     elapsedMs = 0;
+    const holdMs = (state.timerHoldTimeSeconds ?? HOLD_TIME_DEFAULT_SECONDS) * 1000;
+    if (holdMs <= 0) {
+      setTimerState("armed");
+      return;
+    }
     setTimerState("holding");
     armTimeoutId = setTimeout(() => {
       armTimeoutId = undefined;
       if (timerState === "holding") {
         setTimerState("armed");
       }
-    }, HOLD_TO_ARM_MS);
+    }, holdMs);
   };
 
   const releaseHold = () => {
@@ -325,6 +411,8 @@ function main() {
     "hold",
   );
 
+  const resetHoldTime = bindHoldTimeControl();
+
   const resetLayout = bindSegmentedSetting<TimerLayout>(
     "data-layout-mode",
     ["auto", "minimal", "pads"],
@@ -375,6 +463,7 @@ function main() {
     resetTheme,
     resetShortcuts,
     resetStartMode,
+    resetHoldTime,
     resetLayout,
     resetDecimals,
     resetHideRunning,

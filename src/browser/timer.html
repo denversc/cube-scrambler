@@ -508,6 +508,93 @@
         outline-offset: 2px;
       }
 
+      .stepper-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .stepper button {
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 6px 12px;
+        transition: background-color 0.15s ease;
+      }
+
+      .stepper button:hover:not(:disabled) {
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .stepper button:disabled {
+        color: var(--text-muted);
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .stepper .stepper-value {
+        width: 64px;
+        border: none;
+        border-inline: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        padding: 6px 6px;
+      }
+
+      .stepper .stepper-value:focus {
+        outline: none;
+        background-color: var(--surface);
+      }
+
+      .stepper-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .stepper-reset:hover:not(:disabled) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .stepper-reset:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .stepper-reset:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
       .segmented-control,
       .theme-selector,
       .shortcuts-selector {
@@ -742,6 +829,47 @@
           <div class="segmented-control" role="group" aria-label="Start mode">
             <button type="button" data-start-mode="hold" aria-pressed="false">Hold</button>
             <button type="button" data-start-mode="instant" aria-pressed="false">Instant</button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Hold Time</span>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="hold-time-down" type="button" aria-label="Decrease hold time">
+                &minus;
+              </button>
+              <input
+                id="hold-time-input"
+                class="stepper-value"
+                type="text"
+                inputmode="decimal"
+                aria-label="Hold time in seconds"
+                value="0.8s"
+              />
+              <button id="hold-time-up" type="button" aria-label="Increase hold time">+</button>
+            </div>
+            <button
+              id="hold-time-reset"
+              class="stepper-reset"
+              type="button"
+              aria-label="Reset hold time to 0.8s"
+              title="Reset to 0.8s"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
           </div>
         </div>
         <div class="stepper-group">
