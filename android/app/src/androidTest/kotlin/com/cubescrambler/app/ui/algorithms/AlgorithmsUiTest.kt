@@ -26,7 +26,6 @@ import com.cubescrambler.app.R
 import com.cubescrambler.app.data.AppSettings
 import com.cubescrambler.app.ui.scrambler.ScramblerTestTags
 import com.cubescrambler.app.ui.settings.SettingsTestTags
-import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.shouldBe
@@ -93,6 +92,11 @@ class AlgorithmsUiTest {
       openAlgorithmsTab(expectOllSelected = false)
       waitUntilTabSelected(AlgorithmsTestTags.TAB_PLL)
       composeTestRule.onNodeWithTag(AlgorithmsTestTags.TAB_OLL).assertIsNotSelected()
+
+      composeTestRule.activityRule.scenario.recreate()
+      composeTestRule.waitForIdle()
+      waitUntilTabSelected(AlgorithmsTestTags.TAB_PLL)
+      composeTestRule.onNodeWithTag(AlgorithmsTestTags.TAB_OLL).assertIsNotSelected()
     }
   }
 
@@ -122,7 +126,9 @@ class AlgorithmsUiTest {
           }
           .getOrDefault(false)
       }
-      runBlocking { settingsRepository.settings.first().algOllEdgesCollapsed }.shouldBeTrue()
+      composeTestRule.waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        runBlocking { settingsRepository.settings.first().algOllEdgesCollapsed }
+      }
 
       openSettings()
       navigateBackFromSettings()
@@ -149,7 +155,9 @@ class AlgorithmsUiTest {
           }
           .getOrDefault(false)
       }
-      runBlocking { settingsRepository.settings.first().algOllEdgesCollapsed }.shouldBeFalse()
+      composeTestRule.waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        runBlocking { !settingsRepository.settings.first().algOllEdgesCollapsed }
+      }
     }
   }
 
@@ -215,7 +223,13 @@ class AlgorithmsUiTest {
           .onNodeWithText(tPermCase.notation)
           .assertIsDisplayed()
           .getUnclippedBoundsInRoot()
-      tPermDiagramBounds.bottom shouldBeLessThanOrEqualTo tPermNotationBounds.top
+      if (activity.resources.configuration.screenWidthDp <= NARROW_STACKING_WIDTH_DP) {
+        tPermDiagramBounds.bottom shouldBeLessThanOrEqualTo tPermNotationBounds.top
+      } else {
+        val stacked = tPermDiagramBounds.bottom <= tPermNotationBounds.top
+        val sideBySide = tPermDiagramBounds.right <= tPermNotationBounds.left
+        (stacked || sideBySide).shouldBeTrue()
+      }
 
       openSettings()
       composeTestRule
@@ -424,5 +438,6 @@ class AlgorithmsUiTest {
 
   private companion object {
     const val TIMEOUT_MILLIS = 5_000L
+    const val NARROW_STACKING_WIDTH_DP = 420
   }
 }

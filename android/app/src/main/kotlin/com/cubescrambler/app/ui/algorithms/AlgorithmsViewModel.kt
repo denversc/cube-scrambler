@@ -10,10 +10,10 @@ import com.cubescrambler.app.data.AppSettings
 import com.cubescrambler.app.data.SettingsRepository
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -47,10 +47,12 @@ class AlgorithmsViewModel(
 
   private val pendingWrites: MutableMap<AlgorithmSectionId, Int> = mutableMapOf()
   private val lastRequestedCollapsed: MutableMap<AlgorithmSectionId, Boolean> = mutableMapOf()
+  private var observedStoreEmissions: Long = 0L
 
   init {
     viewModelScope.launch {
       settingsRepository.settings.collect { settings ->
+        observedStoreEmissions++
         val storedCollapsed = settings.toCollapsedSections()
         _uiState.update { current ->
           val mergedCollapsed = buildSet {
@@ -97,7 +99,7 @@ class AlgorithmsViewModel(
       current.copy(collapsedSections = nextCollapsed)
     }
 
-    val writeDeferred = writeScope.async {
+    val persistJob = writeScope.launch {
       try {
         persistSectionCollapsed(sectionId, collapsed)
       } catch (e: IOException) {
@@ -106,7 +108,7 @@ class AlgorithmsViewModel(
     }
     viewModelScope.launch {
       try {
-        writeDeferred.await()
+        persistJob.join()
       } finally {
         val remaining = (pendingWrites[sectionId] ?: 1) - 1
         if (remaining <= 0) {
@@ -114,6 +116,21 @@ class AlgorithmsViewModel(
           lastRequestedCollapsed.remove(sectionId)
         } else {
           pendingWrites[sectionId] = remaining
+        }
+      }
+      if ((pendingWrites[sectionId] ?: 0) == 0) {
+        val emissionsBeforeRead = observedStoreEmissions
+        val actualCollapsed = sectionId in settingsRepository.settings.first().toCollapsedSections()
+        if ((pendingWrites[sectionId] ?: 0) == 0 && observedStoreEmissions == emissionsBeforeRead) {
+          _uiState.update { current ->
+            val updated =
+              if (actualCollapsed) {
+                current.collapsedSections + sectionId
+              } else {
+                current.collapsedSections - sectionId
+              }
+            current.copy(collapsedSections = updated)
+          }
         }
       }
     }

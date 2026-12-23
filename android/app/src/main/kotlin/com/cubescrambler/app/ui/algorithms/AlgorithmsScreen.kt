@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -91,11 +92,14 @@ object AlgorithmsTestTags {
 }
 
 private val MAX_PAGE_WIDTH = 640.dp
+private val PAGE_HORIZONTAL_PADDING = 16.dp
+private val PAGE_VERTICAL_PADDING = 12.dp
 private val CARD_SHAPE = RoundedCornerShape(16.dp)
 private val ROW_HORIZONTAL_PADDING = 16.dp
 private val ROW_VERTICAL_PADDING = 12.dp
 private val ROW_DIAGRAM_GAP = 16.dp
 private val STACKED_DIAGRAM_GAP = 10.dp
+private const val TEXT_MEASURER_CACHE_SIZE = 32
 private const val BASE_NOTATION_FONT_SIZE_SP = 15f
 
 /** Stateful Algorithms destination wired to [AlgorithmsViewModel]. */
@@ -122,16 +126,17 @@ fun AlgorithmsScreenContent(
   onToggleSection: (AlgorithmSectionId) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  if (!uiState.isLoaded) {
-    Box(modifier = modifier.fillMaxSize())
-    return
-  }
-
   val pagerState =
     rememberPagerState(
       initialPage = 0,
       pageCount = { AlgorithmTab.entries.size },
     )
+
+  if (!uiState.isLoaded) {
+    Box(modifier = modifier.fillMaxSize())
+    return
+  }
+
   val coroutineScope = rememberCoroutineScope()
 
   Column(modifier = modifier.fillMaxSize()) {
@@ -223,26 +228,42 @@ private fun AlgorithmsTabPage(
   isDarkTheme: Boolean,
   onToggleSection: (AlgorithmSectionId) -> Unit,
 ) {
-  Box(
-    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-    contentAlignment = Alignment.TopCenter,
-  ) {
-    Column(
-      modifier =
-        Modifier.widthIn(max = MAX_PAGE_WIDTH)
-          .fillMaxWidth()
-          .padding(horizontal = 16.dp, vertical = 12.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+  val density = LocalDensity.current
+  val textMeasurer = rememberTextMeasurer(cacheSize = TEXT_MEASURER_CACHE_SIZE)
+
+  BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val rowInnerWidthPx =
+      with(density) {
+        val pageWidthPx = constraints.maxWidth.coerceAtMost(MAX_PAGE_WIDTH.roundToPx())
+        // OutlinedCard's border paints over the card bounds without shrinking child constraints.
+        val horizontalInsetPx =
+          (PAGE_HORIZONTAL_PADDING.roundToPx() + ROW_HORIZONTAL_PADDING.roundToPx()) * 2
+        (pageWidthPx - horizontalInsetPx).coerceAtLeast(0)
+      }
+
+    Box(
+      modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+      contentAlignment = Alignment.TopCenter,
     ) {
-      for (section in sections) {
-        AlgorithmSectionCard(
-          section = section,
-          isCollapsed = uiState.isCollapsed(section.id),
-          cubeScale = uiState.cubeScale,
-          textScale = uiState.textScale,
-          isDarkTheme = isDarkTheme,
-          onToggle = { onToggleSection(section.id) },
-        )
+      Column(
+        modifier =
+          Modifier.widthIn(max = MAX_PAGE_WIDTH)
+            .fillMaxWidth()
+            .padding(horizontal = PAGE_HORIZONTAL_PADDING, vertical = PAGE_VERTICAL_PADDING),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        for (section in sections) {
+          AlgorithmSectionCard(
+            section = section,
+            isCollapsed = uiState.isCollapsed(section.id),
+            cubeScale = uiState.cubeScale,
+            textScale = uiState.textScale,
+            isDarkTheme = isDarkTheme,
+            rowInnerWidthPx = rowInnerWidthPx,
+            textMeasurer = textMeasurer,
+            onToggle = { onToggleSection(section.id) },
+          )
+        }
       }
     }
   }
@@ -255,6 +276,8 @@ private fun AlgorithmSectionCard(
   cubeScale: Int,
   textScale: Int,
   isDarkTheme: Boolean,
+  rowInnerWidthPx: Int,
+  textMeasurer: TextMeasurer,
   onToggle: () -> Unit,
 ) {
   val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -319,6 +342,8 @@ private fun AlgorithmSectionCard(
               textScale = textScale,
               isDarkTheme = isDarkTheme,
               backgroundColor = stripeBackground,
+              rowInnerWidthPx = rowInnerWidthPx,
+              textMeasurer = textMeasurer,
             )
           }
         }
@@ -334,6 +359,8 @@ private fun AlgorithmCaseRow(
   textScale: Int,
   isDarkTheme: Boolean,
   backgroundColor: Color,
+  rowInnerWidthPx: Int,
+  textMeasurer: TextMeasurer,
 ) {
   val textScaleFactor = textScale.coerceIn(AppSettings.MIN_SCALE, AppSettings.MAX_SCALE) / 100f
   val fontSize = (BASE_NOTATION_FONT_SIZE_SP * textScaleFactor).sp
@@ -349,77 +376,71 @@ private fun AlgorithmCaseRow(
   val cubeSize = algorithmDiagramSize(cubeScale)
   val diagramDescription = stringResource(algorithmCase.nameRes)
 
-  val textMeasurer = rememberTextMeasurer()
   val density = LocalDensity.current
-  val widestChunkWidth =
-    remember(algorithmCase.chunks, chunkTextStyle, density) {
-      with(density) {
-        (algorithmCase.chunks.maxOfOrNull { chunk ->
-            textMeasurer
-              .measure(
-                text = chunk,
-                style = chunkTextStyle,
-                maxLines = 1,
-                softWrap = false,
-              )
-              .size
-              .width
-          } ?: 0)
-          .toDp()
-      }
+  val widestChunkWidthPx =
+    remember(algorithmCase.chunks, chunkTextStyle, textMeasurer, density) {
+      algorithmCase.chunks.maxOfOrNull { chunk ->
+        textMeasurer
+          .measure(
+            text = chunk,
+            style = chunkTextStyle,
+            maxLines = 1,
+            softWrap = false,
+            layoutDirection = LayoutDirection.Ltr,
+          )
+          .size
+          .width
+      } ?: 0
     }
+  val sideBySideWidthPx =
+    rowInnerWidthPx - with(density) { cubeSize.roundToPx() + ROW_DIAGRAM_GAP.roundToPx() }
+  val shouldStack = widestChunkWidthPx > sideBySideWidthPx
+  val rowModifier =
+    Modifier.fillMaxWidth()
+      .background(backgroundColor)
+      .padding(horizontal = ROW_HORIZONTAL_PADDING, vertical = ROW_VERTICAL_PADDING)
+      .testTag(AlgorithmsTestTags.caseRowTag(algorithmCase.id))
 
-  BoxWithConstraints(
-    modifier =
-      Modifier.fillMaxWidth()
-        .background(backgroundColor)
-        .padding(horizontal = ROW_HORIZONTAL_PADDING, vertical = ROW_VERTICAL_PADDING)
-        .testTag(AlgorithmsTestTags.caseRowTag(algorithmCase.id)),
-  ) {
-    val rowWidth = maxWidth
-    val sideBySideWidth = rowWidth - cubeSize - ROW_DIAGRAM_GAP
-    val shouldStack = widestChunkWidth > sideBySideWidth
-
-    if (shouldStack) {
-      Column(
+  if (shouldStack) {
+    val maxDiagramSize = with(density) { rowInnerWidthPx.toDp() }
+    Column(
+      modifier = rowModifier,
+      verticalArrangement = Arrangement.spacedBy(STACKED_DIAGRAM_GAP),
+      horizontalAlignment = Alignment.Start,
+    ) {
+      AlgorithmDiagramCanvas(
+        diagram = algorithmCase.diagram,
+        contentDescription = diagramDescription,
+        cubeSize = cubeSize.coerceAtMost(maxDiagramSize),
+        isDarkTheme = isDarkTheme,
+        modifier = Modifier.testTag(AlgorithmsTestTags.caseDiagramTag(algorithmCase.id)),
+      )
+      TriggerChunksFlow(
+        algorithmCase = algorithmCase,
+        textStyle = chunkTextStyle,
+        chunkGap = chunkGap,
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(STACKED_DIAGRAM_GAP),
-        horizontalAlignment = Alignment.Start,
-      ) {
-        AlgorithmDiagramCanvas(
-          diagram = algorithmCase.diagram,
-          contentDescription = diagramDescription,
-          cubeSize = cubeSize.coerceAtMost(rowWidth),
-          isDarkTheme = isDarkTheme,
-          modifier = Modifier.testTag(AlgorithmsTestTags.caseDiagramTag(algorithmCase.id)),
-        )
-        TriggerChunksFlow(
-          algorithmCase = algorithmCase,
-          textStyle = chunkTextStyle,
-          chunkGap = chunkGap,
-          modifier = Modifier.fillMaxWidth(),
-        )
-      }
-    } else {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ROW_DIAGRAM_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        AlgorithmDiagramCanvas(
-          diagram = algorithmCase.diagram,
-          contentDescription = diagramDescription,
-          cubeSize = cubeSize,
-          isDarkTheme = isDarkTheme,
-          modifier = Modifier.testTag(AlgorithmsTestTags.caseDiagramTag(algorithmCase.id)),
-        )
-        TriggerChunksFlow(
-          algorithmCase = algorithmCase,
-          textStyle = chunkTextStyle,
-          chunkGap = chunkGap,
-          modifier = Modifier.weight(1f),
-        )
-      }
+      )
+    }
+  } else {
+    Row(
+      modifier = rowModifier,
+      horizontalArrangement = Arrangement.spacedBy(ROW_DIAGRAM_GAP),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      AlgorithmDiagramCanvas(
+        diagram = algorithmCase.diagram,
+        contentDescription = diagramDescription,
+        cubeSize = cubeSize,
+        isDarkTheme = isDarkTheme,
+        modifier = Modifier.testTag(AlgorithmsTestTags.caseDiagramTag(algorithmCase.id)),
+      )
+      TriggerChunksFlow(
+        algorithmCase = algorithmCase,
+        textStyle = chunkTextStyle,
+        chunkGap = chunkGap,
+        modifier = Modifier.weight(1f),
+      )
     }
   }
 }

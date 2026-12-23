@@ -45,19 +45,27 @@ class AlgorithmsViewModelTest {
     private val mutex = Mutex()
     private val state = MutableStateFlow(emptyPreferences())
     private val writeGates = ArrayDeque<CompletableDeferred<Unit>>()
+    private val postCommitGates = ArrayDeque<CompletableDeferred<Unit>>()
 
     override val data: Flow<Preferences> = state
 
     fun enqueueWriteGate(): CompletableDeferred<Unit> =
       CompletableDeferred<Unit>().also(writeGates::addLast)
 
+    fun enqueuePostCommitGate(): CompletableDeferred<Unit> =
+      CompletableDeferred<Unit>().also(postCommitGates::addLast)
+
     override suspend fun updateData(
       transform: suspend (t: Preferences) -> Preferences,
-    ): Preferences = mutex.withLock {
-      writeGates.removeFirstOrNull()?.await()
-      if (failWrites) throw IOException("simulated disk failure")
-      val updated = transform(state.value)
-      state.value = updated
+    ): Preferences {
+      val updated = mutex.withLock {
+        writeGates.removeFirstOrNull()?.await()
+        if (failWrites) throw IOException("simulated disk failure")
+        val next = transform(state.value)
+        state.value = next
+        next
+      }
+      postCommitGates.removeFirstOrNull()?.await()
       return updated
     }
   }
@@ -225,10 +233,70 @@ class AlgorithmsViewModelTest {
       advanceUntilIdle()
 
       viewModel.toggleSection(AlgorithmSectionId.OLL_EDGES)
+      viewModel.uiState.value.isCollapsed(AlgorithmSectionId.OLL_EDGES).shouldBeTrue()
       advanceUntilIdle()
 
       errors shouldHaveSize 1
       repository.settings.first().algOllEdgesCollapsed.shouldBeFalse()
+      viewModel.uiState.value.isCollapsed(AlgorithmSectionId.OLL_EDGES).shouldBeFalse()
+    }
+
+  @Test
+  fun externalResetWhileLocalWriteIsPendingConvergesToExpanded() =
+    runTest(mainDispatcher) {
+      val store = InMemoryDataStore()
+      val repository = SettingsRepository(store)
+      val (viewModel, _) = createViewModelWithStore(repository)
+      advanceUntilIdle()
+
+      val postCommitGate = store.enqueuePostCommitGate()
+      viewModel.toggleSection(AlgorithmSectionId.OLL_EDGES)
+      advanceUntilIdle()
+      // Local write committed true and released the mutex, but its coroutine is still suspended.
+      repository.settings.first().algOllEdgesCollapsed.shouldBeTrue()
+
+      // External reset commits false while pendingWrites is still non-zero.
+      repository.resetToDefaults()
+      advanceUntilIdle()
+      repository.settings.first().algOllEdgesCollapsed.shouldBeFalse()
+
+      // Once the pending local write finishes, UI state reconciles back to expanded (false).
+      postCommitGate.complete(Unit)
+      advanceUntilIdle()
+      viewModel.uiState.value.isCollapsed(AlgorithmSectionId.OLL_EDGES).shouldBeFalse()
+      viewModel.uiState.value.collapsedSections.shouldBeEmpty()
+    }
+
+  @Test
+  fun rapidDoubleToggleWhereSecondWriteFailsConvergesToPersistedValue() =
+    runTest(mainDispatcher) {
+      val store = InMemoryDataStore()
+      val repository = SettingsRepository(store)
+      val errors = mutableListOf<Pair<String, IOException>>()
+      val (viewModel, _) =
+        createViewModelWithStore(repository, onError = { msg, e -> errors += msg to e })
+      advanceUntilIdle()
+
+      val gate1 = store.enqueueWriteGate()
+      val gate2 = store.enqueueWriteGate()
+
+      viewModel.toggleSection(AlgorithmSectionId.OLL_EDGES)
+      viewModel.uiState.value.isCollapsed(AlgorithmSectionId.OLL_EDGES).shouldBeTrue()
+
+      viewModel.toggleSection(AlgorithmSectionId.OLL_EDGES)
+      viewModel.uiState.value.isCollapsed(AlgorithmSectionId.OLL_EDGES).shouldBeFalse()
+
+      gate1.complete(Unit)
+      advanceUntilIdle()
+      viewModel.uiState.value.isCollapsed(AlgorithmSectionId.OLL_EDGES).shouldBeFalse()
+
+      store.failWrites = true
+      gate2.complete(Unit)
+      advanceUntilIdle()
+
+      errors shouldHaveSize 1
+      repository.settings.first().algOllEdgesCollapsed.shouldBeTrue()
+      viewModel.uiState.value.isCollapsed(AlgorithmSectionId.OLL_EDGES).shouldBeTrue()
     }
 
   @Test

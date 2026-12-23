@@ -1,13 +1,16 @@
 package com.cubescrambler.app.ui.algorithms
 
+import androidx.compose.ui.unit.dp
 import com.cubescrambler.app.R
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeUnique
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeWithinPercentageOf
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlin.math.hypot
 import org.junit.Test
 
 class AlgorithmsCatalogTest {
@@ -250,9 +253,87 @@ class AlgorithmsCatalogTest {
   }
 
   @Test
-  fun modelPreconditionsRejectOutOfRangeCoordinates() {
+  fun diagonalArrowPolygonMatchesTipNotchAndSymmetricWings() {
+    fun assertLocal(
+      px: Float,
+      py: Float,
+      originX: Float,
+      originY: Float,
+      ux: Float,
+      uy: Float,
+      expectedU: Float,
+      expectedN: Float,
+    ) {
+      val rx = px - originX
+      val ry = py - originY
+      val nx = -uy
+      val ny = ux
+      (rx * ux + ry * uy) shouldBe (expectedU plusOrMinus 1e-3f)
+      (rx * nx + ry * ny) shouldBe (expectedN plusOrMinus 1e-3f)
+    }
+
+    // Bidirectional diagonal (Y-Perm: (22, 22) -> (58, 58)).
+    val diagBi = DiagramArrow(22f, 22f, 58f, 58f, bidirectional = true)
+    val biLen = hypot(diagBi.endX - diagBi.startX, diagBi.endY - diagBi.startY)
+    val biUx = (diagBi.endX - diagBi.startX) / biLen
+    val biUy = (diagBi.endY - diagBi.startY) / biLen
+    val biPoly = computeArrowPolygon(diagBi)
+    biPoly.size shouldBe 20
+    assertLocal(biPoly[6], biPoly[7], diagBi.endX, diagBi.endY, biUx, biUy, 3.375f, 0f)
+    assertLocal(biPoly[4], biPoly[5], diagBi.endX, diagBi.endY, biUx, biUy, -7.875f, -6.0f)
+    assertLocal(biPoly[8], biPoly[9], diagBi.endX, diagBi.endY, biUx, biUy, -7.875f, 6.0f)
+    assertLocal(biPoly[2], biPoly[3], diagBi.endX, diagBi.endY, biUx, biUy, -6.1875f, -1.5f)
+    assertLocal(biPoly[10], biPoly[11], diagBi.endX, diagBi.endY, biUx, biUy, -6.1875f, 1.5f)
+    assertLocal(biPoly[16], biPoly[17], diagBi.startX, diagBi.startY, biUx, biUy, -3.375f, 0f)
+    assertLocal(biPoly[14], biPoly[15], diagBi.startX, diagBi.startY, biUx, biUy, 7.875f, 6.0f)
+    assertLocal(biPoly[18], biPoly[19], diagBi.startX, diagBi.startY, biUx, biUy, 7.875f, -6.0f)
+    assertLocal(biPoly[12], biPoly[13], diagBi.startX, diagBi.startY, biUx, biUy, 6.1875f, 1.5f)
+    assertLocal(biPoly[0], biPoly[1], diagBi.startX, diagBi.startY, biUx, biUy, 6.1875f, -1.5f)
+
+    // Unidirectional diagonal (Ua-Perm: (58, 43) -> (43, 58)).
+    val diagUni = DiagramArrow(58f, 43f, 43f, 58f, bidirectional = false)
+    val uniLen = hypot(diagUni.endX - diagUni.startX, diagUni.endY - diagUni.startY)
+    val uniUx = (diagUni.endX - diagUni.startX) / uniLen
+    val uniUy = (diagUni.endY - diagUni.startY) / uniLen
+    val uniPoly = computeArrowPolygon(diagUni)
+    uniPoly.size shouldBe 14
+    assertLocal(uniPoly[6], uniPoly[7], diagUni.endX, diagUni.endY, uniUx, uniUy, 3.375f, 0f)
+    assertLocal(uniPoly[4], uniPoly[5], diagUni.endX, diagUni.endY, uniUx, uniUy, -7.875f, -6.0f)
+    assertLocal(uniPoly[8], uniPoly[9], diagUni.endX, diagUni.endY, uniUx, uniUy, -7.875f, 6.0f)
+    assertLocal(uniPoly[2], uniPoly[3], diagUni.endX, diagUni.endY, uniUx, uniUy, -6.1875f, -1.5f)
+    assertLocal(uniPoly[10], uniPoly[11], diagUni.endX, diagUni.endY, uniUx, uniUy, -6.1875f, 1.5f)
+    assertLocal(uniPoly[0], uniPoly[1], diagUni.startX, diagUni.startY, uniUx, uniUy, 0f, -1.5f)
+    assertLocal(uniPoly[12], uniPoly[13], diagUni.startX, diagUni.startY, uniUx, uniUy, 0f, 1.5f)
+  }
+
+  @Test
+  fun algorithmDiagramSizeClampsToSupportedScaleRange() {
+    algorithmDiagramSize(0) shouldBe 30.dp
+    algorithmDiagramSize(49) shouldBe 30.dp
+    algorithmDiagramSize(50) shouldBe 30.dp
+    algorithmDiagramSize(100) shouldBe 60.dp
+    algorithmDiagramSize(200) shouldBe 120.dp
+    algorithmDiagramSize(201) shouldBe 120.dp
+    algorithmDiagramSize(500) shouldBe 120.dp
+  }
+
+  @Test
+  fun modelPreconditionsRejectInvalidInputs() {
     shouldThrow<IllegalArgumentException> { StickerCell(-1, 0) }
     shouldThrow<IllegalArgumentException> { StickerCell(0, 3) }
     shouldThrow<IllegalArgumentException> { SideBar(SideBarSide.TOP, 3) }
+    val validDiagram = AlgorithmDiagram.Pll(arrows = emptyList())
+    shouldThrow<IllegalArgumentException> {
+      AlgorithmCase("", R.string.algorithms_case_pll_t, listOf("R U"), validDiagram)
+    }
+    shouldThrow<IllegalArgumentException> {
+      AlgorithmCase("   ", R.string.algorithms_case_pll_t, listOf("R U"), validDiagram)
+    }
+    shouldThrow<IllegalArgumentException> {
+      AlgorithmCase("pll-test", R.string.algorithms_case_pll_t, emptyList(), validDiagram)
+    }
+    shouldThrow<IllegalArgumentException> {
+      AlgorithmCase("pll-test", R.string.algorithms_case_pll_t, listOf("R U", "   "), validDiagram)
+    }
   }
 }

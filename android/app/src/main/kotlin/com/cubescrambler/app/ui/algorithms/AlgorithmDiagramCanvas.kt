@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -155,6 +156,21 @@ fun AlgorithmDiagramCanvas(
 ) {
   val frameColor = if (isDarkTheme) DarkFrameColor else LightFrameColor
   val stickerOffColor = if (isDarkTheme) DarkStickerOffColor else LightStickerOffColor
+  val density = LocalDensity.current
+  val darkBorderStrokeWidthPx = with(density) { 1.dp.toPx() }
+  val darkBorderStroke =
+    remember(isDarkTheme, darkBorderStrokeWidthPx) {
+      if (isDarkTheme) Stroke(width = darkBorderStrokeWidthPx) else null
+    }
+  val ollTopYellow =
+    remember(diagram) {
+      if (diagram is AlgorithmDiagram.Oll) {
+        BooleanArray(9) { index -> StickerCell(index / 3, index % 3) in diagram.topYellow }
+      } else {
+        null
+      }
+    }
+  val isPll = diagram is AlgorithmDiagram.Pll
   val arrowPolygons =
     remember(diagram) {
       when (diagram) {
@@ -162,14 +178,19 @@ fun AlgorithmDiagramCanvas(
         is AlgorithmDiagram.Pll -> diagram.arrows.map(::computeArrowPolygon)
       }
     }
-  val arrowPaint = remember {
-    Paint().apply {
-      isAntiAlias = true
-      style = Paint.Style.FILL
-      color = CubeStickerColors.White.toArgb()
+  val arrowPaint =
+    remember(isPll) {
+      if (isPll) {
+        Paint().apply {
+          isAntiAlias = true
+          style = Paint.Style.FILL
+          color = CubeStickerColors.White.toArgb()
+        }
+      } else {
+        null
+      }
     }
-  }
-  val arrowPath = remember { Path() }
+  val arrowPath = remember(isPll) { if (isPll) Path() else null }
 
   Canvas(
     modifier = modifier.size(cubeSize).semantics { this.contentDescription = contentDescription },
@@ -188,16 +209,15 @@ fun AlgorithmDiagramCanvas(
       cornerRadius = CornerRadius(frameRadiusPx, frameRadiusPx),
     )
 
-    if (isDarkTheme) {
-      val strokeWidthPx = 1.dp.toPx()
-      val halfStroke = strokeWidthPx / 2f
-      val insetSize = (frameSizePx - strokeWidthPx).coerceAtLeast(0f)
+    if (darkBorderStroke != null) {
+      val halfStroke = darkBorderStrokeWidthPx / 2f
+      val insetSize = (frameSizePx - darkBorderStrokeWidthPx).coerceAtLeast(0f)
       drawRoundRect(
         color = DarkFrameBorderColor,
         topLeft = Offset(frameOriginPx + halfStroke, frameOriginPx + halfStroke),
         size = Size(insetSize, insetSize),
         cornerRadius = CornerRadius((frameRadiusPx - halfStroke).coerceAtLeast(0f)),
-        style = Stroke(width = strokeWidthPx),
+        style = darkBorderStroke,
       )
     }
 
@@ -209,11 +229,7 @@ fun AlgorithmDiagramCanvas(
       val topPx = STICKER_POSITIONS[row] * scale
       for (col in 0..2) {
         val leftPx = STICKER_POSITIONS[col] * scale
-        val isYellow =
-          when (diagram) {
-            is AlgorithmDiagram.Oll -> StickerCell(row, col) in diagram.topYellow
-            is AlgorithmDiagram.Pll -> true
-          }
+        val isYellow = ollTopYellow?.get(row * 3 + col) ?: true
         drawRoundRect(
           color = if (isYellow) CubeStickerColors.Yellow else stickerOffColor,
           topLeft = Offset(leftPx, topPx),
@@ -226,24 +242,26 @@ fun AlgorithmDiagramCanvas(
     when (diagram) {
       is AlgorithmDiagram.Oll -> drawOllSideBars(diagram.sideBars, scale)
       is AlgorithmDiagram.Pll -> {
+        val paint = arrowPaint ?: return@Canvas
+        val path = arrowPath ?: return@Canvas
         val shadowScale = minDim / SHADOW_BASE_CANVAS_PX
         val shadowRadius = (SHADOW_BASE_RADIUS * shadowScale).coerceAtLeast(0.5f)
         val shadowDy = SHADOW_BASE_DY * shadowScale
-        arrowPaint.setShadowLayer(shadowRadius, 0f, shadowDy, android.graphics.Color.BLACK)
+        paint.setShadowLayer(shadowRadius, 0f, shadowDy, android.graphics.Color.BLACK)
 
         drawIntoCanvas { canvas ->
           val nativeCanvas = canvas.nativeCanvas
           for (polygon in arrowPolygons) {
             if (polygon.size < 6) continue
-            arrowPath.reset()
-            arrowPath.moveTo(polygon[0] * scale, polygon[1] * scale)
+            path.reset()
+            path.moveTo(polygon[0] * scale, polygon[1] * scale)
             var index = 2
             while (index < polygon.size) {
-              arrowPath.lineTo(polygon[index] * scale, polygon[index + 1] * scale)
+              path.lineTo(polygon[index] * scale, polygon[index + 1] * scale)
               index += 2
             }
-            arrowPath.close()
-            nativeCanvas.drawPath(arrowPath, arrowPaint)
+            path.close()
+            nativeCanvas.drawPath(path, paint)
           }
         }
       }
@@ -260,19 +278,39 @@ private fun DrawScope.drawOllSideBars(
   val nearPx = BAR_NEAR_OFFSET * scale
   val farPx = BAR_FAR_OFFSET * scale
   val corner = CornerRadius(BAR_RADIUS * scale)
+  val horizontalSize = Size(lengthPx, thicknessPx)
+  val verticalSize = Size(thicknessPx, lengthPx)
 
   for (bar in sideBars) {
     val slotPx = STICKER_POSITIONS[bar.index] * scale
-    val (topLeft, barSize) =
-      when (bar.side) {
-        SideBarSide.TOP -> Offset(slotPx, nearPx) to Size(lengthPx, thicknessPx)
-        SideBarSide.BOTTOM -> Offset(slotPx, farPx) to Size(lengthPx, thicknessPx)
-        SideBarSide.LEFT -> Offset(nearPx, slotPx) to Size(thicknessPx, lengthPx)
-        SideBarSide.RIGHT -> Offset(farPx, slotPx) to Size(thicknessPx, lengthPx)
+    val leftPx: Float
+    val topPx: Float
+    val barSize: Size
+    when (bar.side) {
+      SideBarSide.TOP -> {
+        leftPx = slotPx
+        topPx = nearPx
+        barSize = horizontalSize
       }
+      SideBarSide.BOTTOM -> {
+        leftPx = slotPx
+        topPx = farPx
+        barSize = horizontalSize
+      }
+      SideBarSide.LEFT -> {
+        leftPx = nearPx
+        topPx = slotPx
+        barSize = verticalSize
+      }
+      SideBarSide.RIGHT -> {
+        leftPx = farPx
+        topPx = slotPx
+        barSize = verticalSize
+      }
+    }
     drawRoundRect(
       color = CubeStickerColors.Yellow,
-      topLeft = topLeft,
+      topLeft = Offset(leftPx, topPx),
       size = barSize,
       cornerRadius = corner,
     )
