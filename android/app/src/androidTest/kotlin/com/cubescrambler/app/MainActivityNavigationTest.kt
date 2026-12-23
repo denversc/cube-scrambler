@@ -1,9 +1,13 @@
 package com.cubescrambler.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -40,5 +44,45 @@ class MainActivityNavigationTest {
     composeTestRule
       .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
       .assertIsDisplayed()
+  }
+
+  @Test
+  fun settingsSheetSwitchesThemeModeAndReturnsToAuto() {
+    val settingsDescription = composeTestRule.activity.getString(R.string.settings)
+    composeTestRule.onNodeWithContentDescription(settingsDescription).performClick()
+
+    composeTestRule.waitUntil(timeoutMillis = 5_000) {
+      runCatching {
+          composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsDisplayed()
+          true
+        }
+        .getOrDefault(false)
+    }
+
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).performClick()
+    waitUntilSelected(SettingsTestTags.THEME_DARK)
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).assertIsSelected()
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsNotSelected()
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsNotSelected()
+
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).performClick()
+    waitUntilSelected(SettingsTestTags.THEME_LIGHT)
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsSelected()
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).assertIsNotSelected()
+
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).performClick()
+    waitUntilSelected(SettingsTestTags.THEME_AUTO)
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsSelected()
+    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsNotSelected()
+  }
+
+  private fun waitUntilSelected(testTag: String) {
+    composeTestRule.waitUntil(timeoutMillis = 5_000) {
+      runCatching {
+          composeTestRule.onNodeWithTag(testTag).assertIsSelected()
+          true
+        }
+        .getOrDefault(false)
+    }
   }
 }
