@@ -1,5 +1,7 @@
 import { isMove, type Move } from "../cube";
 
+export type KeyboardShortcutsMode = "auto" | "off" | "on";
+
 export interface State {
   algOllCornersCollapsed: boolean | undefined;
   algOllEdgesCollapsed: boolean | undefined;
@@ -7,6 +9,7 @@ export interface State {
   algorithmTextScale: number | undefined;
   algPllCornersCollapsed: boolean | undefined;
   algPllEdgesCollapsed: boolean | undefined;
+  keyboardShortcutsMode: KeyboardShortcutsMode | undefined;
   lastScramble: Move[] | undefined;
   scramblerCubeScale: number | undefined;
   scramblerTextScale: number | undefined;
@@ -22,6 +25,7 @@ const Keys = Object.freeze({
   algorithmTextScale: "algorithmTextScale",
   algPllCornersCollapsed: "algPllCornersCollapsed",
   algPllEdgesCollapsed: "algPllEdgesCollapsed",
+  keyboardShortcutsMode: "keyboardShortcutsMode",
   lastScramble: "lastScramble",
   scramblerCubeScale: "scramblerCubeScale",
   scramblerTextScale: "scramblerTextScale",
@@ -84,6 +88,14 @@ class StateImpl implements State {
     this.#values.algPllEdgesCollapsed.store(value);
   }
 
+  get keyboardShortcutsMode(): KeyboardShortcutsMode | undefined {
+    return this.#values.keyboardShortcutsMode.load();
+  }
+
+  set keyboardShortcutsMode(value: KeyboardShortcutsMode | undefined) {
+    this.#values.keyboardShortcutsMode.store(value);
+  }
+
   get lastScramble(): Move[] | undefined {
     return this.#values.lastScramble.load();
   }
@@ -126,6 +138,11 @@ class StateImpl implements State {
       algorithmTextScale: new StateValue(storage, Keys.algorithmTextScale, isScalePercent),
       algPllCornersCollapsed: new StateValue(storage, Keys.algPllCornersCollapsed, isBoolean),
       algPllEdgesCollapsed: new StateValue(storage, Keys.algPllEdgesCollapsed, isBoolean),
+      keyboardShortcutsMode: new StateValue(
+        storage,
+        Keys.keyboardShortcutsMode,
+        isKeyboardShortcutsMode,
+      ),
       lastScramble: new StateValue(storage, Keys.lastScramble, isMoveArray),
       scramblerCubeScale: new StateValue(storage, Keys.scramblerCubeScale, isScalePercent),
       scramblerTextScale: new StateValue(storage, Keys.scramblerTextScale, isScalePercent),
@@ -194,6 +211,10 @@ function getStorage(): Storage | undefined {
 
 function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
+}
+
+function isKeyboardShortcutsMode(value: unknown): value is KeyboardShortcutsMode {
+  return ["auto", "off", "on"].includes(value as string);
 }
 
 function isMoveArray(value: unknown): value is Move[] {

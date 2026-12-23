@@ -3,10 +3,12 @@ import { generateScrambledCube, type GenerateScrambledCubeResult } from "../scra
 import { transform } from "../transform";
 import { renderCube, renderScrambleText } from "./scramble_renderer";
 import {
+  bindKeyboardShortcutsSelector,
   bindResetAllButton,
   bindScaleControl,
   bindSettingsDialog,
   bindThemeSelector,
+  isKeyboardShortcutsEnabled,
 } from "./shared_controls";
 import { state } from "./state";
 import { loadUi, type Ui } from "./ui";
@@ -61,7 +63,42 @@ function main() {
   }
 
   const resetTheme = bindThemeSelector();
+  const resetShortcuts = bindKeyboardShortcutsSelector();
   bindSettingsDialog();
+
+  const settingsDialog = document.querySelector("#settings-dialog");
+  if (!(settingsDialog instanceof HTMLDialogElement)) {
+    throw new TypeError("unable to find #settings-dialog [err6q3np7v]");
+  }
+
+  const shortcutsDialog = document.querySelector("#shortcuts-dialog");
+  if (!(shortcutsDialog instanceof HTMLDialogElement)) {
+    throw new TypeError("unable to find #shortcuts-dialog [err8h4kp2v]");
+  }
+
+  const shortcutsButton = document.querySelector("#shortcuts-button");
+  if (!(shortcutsButton instanceof HTMLButtonElement)) {
+    throw new TypeError("unable to find #shortcuts-button [err5t2mw9c]");
+  }
+
+  const shortcutsCloseButton = document.querySelector("#shortcuts-close");
+  if (!(shortcutsCloseButton instanceof HTMLButtonElement)) {
+    throw new TypeError("unable to find #shortcuts-close [err3n7qx4r]");
+  }
+
+  shortcutsButton.addEventListener("click", () => {
+    shortcutsDialog.showModal();
+  });
+
+  shortcutsCloseButton.addEventListener("click", () => {
+    shortcutsDialog.close();
+  });
+
+  shortcutsDialog.addEventListener("click", event => {
+    if (event.target === shortcutsDialog) {
+      shortcutsDialog.close();
+    }
+  });
 
   const resetCubeScale = bindScaleControl({
     cssVariable: "--cube-scale",
@@ -87,7 +124,12 @@ function main() {
     upButtonSelector: "#text-scale-up",
   });
 
-  bindResetAllButton("#settings-reset-all", [resetTheme, resetTextScale, resetCubeScale]);
+  bindResetAllButton("#settings-reset-all", [
+    resetTheme,
+    resetTextScale,
+    resetCubeScale,
+    resetShortcuts,
+  ]);
 
   ui.generateButton.addEventListener("click", event => {
     event.preventDefault();
@@ -100,11 +142,51 @@ function main() {
   });
 
   document.addEventListener("keydown", event => {
-    if (event.code !== "Space" || event.repeat || isInteractiveTarget(event.target)) {
+    if (
+      !isKeyboardShortcutsEnabled(state.keyboardShortcutsMode ?? "auto") ||
+      event.repeat ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      document.querySelector("dialog[open]") !== null ||
+      isInteractiveTarget(event.target)
+    ) {
       return;
     }
-    event.preventDefault();
-    generateAndRenderScramble(ui, runtime);
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      generateAndRenderScramble(ui, runtime);
+      return;
+    }
+
+    switch (event.key) {
+      case "/": {
+        event.preventDefault();
+        settingsDialog.showModal();
+        break;
+      }
+      case "?": {
+        event.preventDefault();
+        shortcutsDialog.showModal();
+        break;
+      }
+      case "a":
+      case "A": {
+        event.preventDefault();
+        globalThis.location.assign("./algorithms.html");
+        break;
+      }
+      case "c":
+      case "C": {
+        event.preventDefault();
+        void copyScramble(ui, runtime);
+        break;
+      }
+      default: {
+        break;
+      }
+    }
   });
 
   const initialScramble = state.lastScramble;

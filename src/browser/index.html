@@ -26,6 +26,16 @@
           if (typeof textScale === "number" && textScale >= 1 && textScale <= 999999) {
             document.documentElement.style.setProperty("--text-scale", String(textScale / 100));
           }
+          const savedShortcuts = JSON.parse(
+            globalThis.localStorage.getItem("keyboardShortcutsMode") ?? "null",
+          );
+          const shortcutsMode =
+            savedShortcuts === "on" || savedShortcuts === "off" ? savedShortcuts : "auto";
+          const shortcutsEnabled =
+            shortcutsMode === "on" ||
+            (shortcutsMode === "auto" &&
+              !globalThis.matchMedia("(hover: none) and (pointer: coarse)").matches);
+          document.documentElement.dataset.shortcutsEnabled = String(shortcutsEnabled);
         } catch {
           // Ignore storage errors and fall back to default theme styles.
         }
@@ -630,6 +640,113 @@
         outline-offset: -2px;
       }
 
+      .footer-link-button {
+        padding: 0;
+        border: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: inherit;
+        cursor: pointer;
+      }
+
+      :root[data-shortcuts-enabled="false"] #shortcuts-button,
+      :root[data-shortcuts-enabled="false"] .shortcut-separator {
+        display: none;
+      }
+
+      dialog#shortcuts-dialog {
+        width: min(320px, calc(100vw - 32px));
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background-color: var(--surface);
+        color: var(--text);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+
+      dialog#shortcuts-dialog::backdrop {
+        background-color: rgba(0, 0, 0, 0.35);
+      }
+
+      .shortcuts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 16px;
+      }
+
+      .shortcut-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.88rem;
+      }
+
+      .shortcut-item kbd {
+        display: inline-block;
+        min-width: 24px;
+        padding: 2px 7px;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.45;
+        text-align: center;
+        color: var(--text-muted);
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+      }
+
+      .shortcuts-selector {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .shortcuts-selector button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 11px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .shortcuts-selector button + button {
+        border-left: 1px solid var(--border);
+      }
+
+      .shortcuts-selector button:hover:not([aria-pressed="true"]) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .shortcuts-selector button[aria-pressed="true"] {
+        color: #ffffff;
+        background-color: #2563eb;
+      }
+
+      .shortcuts-selector button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+      }
+
       .dialog-footer {
         padding: 12px 16px;
         border-top: 1px solid var(--border);
@@ -661,13 +778,6 @@
       .dialog-reset-all:focus-visible {
         outline: 2px solid #2563eb;
         outline-offset: 2px;
-      }
-
-      @media (hover: none) and (pointer: coarse) {
-        .shortcut-hint,
-        .shortcut-separator {
-          display: none;
-        }
       }
     </style>
   </head>
@@ -736,7 +846,9 @@
       </section>
 
       <footer class="app-footer">
-        <span class="shortcut-hint">Press <kbd>Space</kbd> for a new scramble</span>
+        <button id="shortcuts-button" class="footer-link footer-link-button" type="button">
+          keyboard shortcuts
+        </button>
         <span class="footer-separator shortcut-separator" aria-hidden="true">·</span>
         <a class="footer-link" href="./algorithms.html">algorithms</a>
         <span class="footer-separator" aria-hidden="true">·</span>
@@ -878,11 +990,50 @@
             </button>
           </div>
         </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Shortcuts</span>
+          <div class="shortcuts-selector" role="group" aria-label="Keyboard shortcuts">
+            <button type="button" data-shortcuts-mode="on" aria-pressed="false">On</button>
+            <button type="button" data-shortcuts-mode="off" aria-pressed="false">Off</button>
+            <button type="button" data-shortcuts-mode="auto" aria-pressed="false">Auto</button>
+          </div>
+        </div>
       </div>
       <div class="dialog-footer">
         <button id="settings-reset-all" class="dialog-reset-all" type="button">
           Reset to Defaults
         </button>
+      </div>
+    </dialog>
+
+    <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-dialog-title">
+      <div class="dialog-header">
+        <h2 id="shortcuts-dialog-title" class="dialog-title">Keyboard Shortcuts</h2>
+        <button id="shortcuts-close" class="dialog-close" type="button" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-item">
+          <span>Generate new scramble</span>
+          <kbd>Space</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Copy scramble</span>
+          <kbd>C</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Go to algorithms page</span>
+          <kbd>A</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Open display settings</span>
+          <kbd>/</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Show keyboard shortcuts</span>
+          <kbd>?</kbd>
+        </div>
       </div>
     </dialog>
     <script type="module" src="./index.ts"></script>
