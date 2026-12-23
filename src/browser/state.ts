@@ -1,14 +1,22 @@
 import { isMove, type Move } from "../cube";
 
 export interface State {
+  algorithmCubeScale: number | undefined;
+  algorithmTextScale: number | undefined;
   lastScramble: Move[] | undefined;
+  scramblerCubeScale: number | undefined;
+  scramblerTextScale: number | undefined;
   themeMode: ThemeMode | undefined;
 }
 
 export type ThemeMode = "auto" | "dark" | "light";
 
 const Keys = Object.freeze({
+  algorithmCubeScale: "algorithmCubeScale",
+  algorithmTextScale: "algorithmTextScale",
   lastScramble: "lastScramble",
+  scramblerCubeScale: "scramblerCubeScale",
+  scramblerTextScale: "scramblerTextScale",
   themeMode: "themeMode",
 } as const);
 
@@ -20,12 +28,44 @@ interface ValueAsserter<T> {
 }
 
 class StateImpl implements State {
+  get algorithmCubeScale(): number | undefined {
+    return this.#values.algorithmCubeScale.load();
+  }
+
+  set algorithmCubeScale(value: number | undefined) {
+    this.#values.algorithmCubeScale.store(value);
+  }
+
+  get algorithmTextScale(): number | undefined {
+    return this.#values.algorithmTextScale.load();
+  }
+
+  set algorithmTextScale(value: number | undefined) {
+    this.#values.algorithmTextScale.store(value);
+  }
+
   get lastScramble(): Move[] | undefined {
     return this.#values.lastScramble.load();
   }
 
   set lastScramble(value: Move[] | undefined) {
     this.#values.lastScramble.store(value);
+  }
+
+  get scramblerCubeScale(): number | undefined {
+    return this.#values.scramblerCubeScale.load();
+  }
+
+  set scramblerCubeScale(value: number | undefined) {
+    this.#values.scramblerCubeScale.store(value);
+  }
+
+  get scramblerTextScale(): number | undefined {
+    return this.#values.scramblerTextScale.load();
+  }
+
+  set scramblerTextScale(value: number | undefined) {
+    this.#values.scramblerTextScale.store(value);
   }
 
   get themeMode(): ThemeMode | undefined {
@@ -40,7 +80,11 @@ class StateImpl implements State {
 
   constructor(storage: Storage | undefined) {
     this.#values = Object.freeze({
+      algorithmCubeScale: new StateValue(storage, Keys.algorithmCubeScale, isScalePercent),
+      algorithmTextScale: new StateValue(storage, Keys.algorithmTextScale, isScalePercent),
       lastScramble: new StateValue(storage, Keys.lastScramble, isMoveArray),
+      scramblerCubeScale: new StateValue(storage, Keys.scramblerCubeScale, isScalePercent),
+      scramblerTextScale: new StateValue(storage, Keys.scramblerTextScale, isScalePercent),
       themeMode: new StateValue(storage, Keys.themeMode, isThemeMode),
     });
   }
@@ -106,6 +150,10 @@ function getStorage(): Storage | undefined {
 
 function isMoveArray(value: unknown): value is Move[] {
   return Array.isArray(value) && value.every(item => isMove(item));
+}
+
+function isScalePercent(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 1 && value <= 999_999;
 }
 
 function isThemeMode(value: unknown): value is ThemeMode {

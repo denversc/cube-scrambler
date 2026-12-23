@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>2-Look OLL &amp; PLL — Cube Scrambler</title>
+    <script>
+      (() => {
+        document.documentElement.dataset.algTab =
+          globalThis.location.hash === "#pll" ? "pll" : "oll";
+        try {
+          const saved = JSON.parse(globalThis.localStorage.getItem("themeMode") ?? "null");
+          const mode = saved === "dark" || saved === "light" ? saved : "auto";
+          const isDark =
+            mode === "dark" ||
+            (mode === "auto" && globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = isDark ? "dark" : "light";
+          const cubeScale = JSON.parse(
+            globalThis.localStorage.getItem("algorithmCubeScale") ?? "null",
+          );
+          if (typeof cubeScale === "number" && cubeScale >= 1 && cubeScale <= 999999) {
+            document.documentElement.style.setProperty("--cube-scale", String(cubeScale / 100));
+          }
+          const textScale = JSON.parse(
+            globalThis.localStorage.getItem("algorithmTextScale") ?? "null",
+          );
+          if (typeof textScale === "number" && textScale >= 1 && textScale <= 999999) {
+            document.documentElement.style.setProperty("--text-scale", String(textScale / 100));
+          }
+        } catch {
+          // Ignore storage errors and fall back to default theme styles.
+        }
+      })();
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --border: #e2e5ea;
+        --border-strong: #c8cdd5;
+        --text: #1f2328;
+        --text-muted: #656d76;
+        --row-stripe: #f4f5f7;
+        --cube-frame: #1f2328;
+        --sticker-off: #9aa4b2;
+        --sticker-yellow: #facc15;
+        --arrow-color: #f8fafc;
+        --arrow-shadow: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 1));
+        --section-accent: #2563eb;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
+        --cube-scale: 1;
+        --text-scale: 1;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1115;
+        --surface: #181b21;
+        --border: #2a2f3a;
+        --border-strong: #3d4452;
+        --text: #e6edf3;
+        --text-muted: #9aa4b2;
+        --row-stripe: #21262f;
+        --cube-frame: #090b0f;
+        --sticker-off: #3d4452;
+        --sticker-yellow: #facc15;
+        --section-accent: #60a5fa;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px
+          calc(env(safe-area-inset-bottom, 0px) + 32px);
+        background-color: var(--bg);
+        color: var(--text);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .page {
+        width: fit-content;
+        min-width: min(720px, 100%);
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .page-header {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+      }
+
+      .header-icon-button {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .header-icon-button:hover {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .header-icon-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      #settings-button {
+        right: 0;
+      }
+
+      .back-link {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        padding: 6px 10px;
+        border-radius: 8px;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .back-link:hover {
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .tab-bar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px;
+        padding: 4px;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+
+      .tab-button {
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        padding: 9px 16px;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .tab-button:hover:not([aria-selected="true"]) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.1);
+      }
+
+      :root[data-alg-tab="oll"] #tab-oll,
+      :root[data-alg-tab="pll"] #tab-pll {
+        color: #ffffff;
+        background-color: var(--section-accent);
+      }
+
+      .tab-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .card {
+        width: 100%;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--section-accent);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 18px;
+        overflow-x: auto;
+      }
+
+      .tab-panels {
+        display: grid;
+      }
+
+      .tab-panels > .card {
+        grid-area: 1 / 1;
+      }
+
+      :root[data-alg-tab="oll"] #panel-pll,
+      :root[data-alg-tab="pll"] #panel-oll {
+        display: block;
+        visibility: hidden;
+        height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        border-top-width: 0;
+        border-bottom-width: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .section-subtitle {
+        margin: 0 0 14px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .group-label {
+        margin: 24px 0 0;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text);
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        border-bottom: 2px solid var(--border-strong);
+        border-radius: 8px 8px 0 0;
+      }
+
+      .group-label:first-of-type {
+        margin-top: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        text-align: left;
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        padding: 6px 10px 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      tbody tr:nth-child(even) {
+        background-color: var(--row-stripe);
+      }
+
+      td {
+        padding: 10px;
+        vertical-align: middle;
+      }
+
+      .case-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        white-space: nowrap;
+      }
+
+      td:first-child {
+        width: 1%;
+      }
+
+      .alg-cell {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: calc(0.95rem * var(--text-scale));
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+
+      .case-diagram {
+        width: calc(60px * var(--cube-scale));
+        height: calc(60px * var(--cube-scale));
+        flex-shrink: 0;
+      }
+
+      dialog#settings-dialog {
+        width: min(320px, calc(100vw - 32px));
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background-color: var(--surface);
+        color: var(--text);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+
+      dialog#settings-dialog::backdrop {
+        background-color: rgba(0, 0, 0, 0.35);
+      }
+
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .dialog-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .dialog-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .dialog-close:hover {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .scale-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+      }
+
+      .stepper-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .stepper-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      .stepper-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .stepper button {
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 6px 12px;
+        transition: background-color 0.15s ease;
+      }
+
+      .stepper button:hover:not(:disabled) {
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .stepper button:disabled {
+        color: var(--text-muted);
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .stepper .stepper-value {
+        width: 74px;
+        border: none;
+        border-inline: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        padding: 6px 6px;
+      }
+
+      .stepper .stepper-value:focus {
+        outline: none;
+        background-color: var(--surface);
+      }
+
+      .stepper-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .stepper-reset:hover:not(:disabled) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .stepper-reset:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .stepper-reset:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .theme-selector {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .theme-selector button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-width: 40px;
+        height: 32px;
+        padding: 0 10px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .theme-selector button + button {
+        border-left: 1px solid var(--border);
+      }
+
+      .theme-selector button:hover:not([aria-pressed="true"]) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .theme-selector button[aria-pressed="true"] {
+        color: #ffffff;
+        background-color: var(--section-accent);
+      }
+
+      .theme-selector button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+      }
+
+      .dialog-footer {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+      }
+
+      .dialog-reset-all {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .dialog-reset-all:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .dialog-reset-all:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      section[aria-label="2-Look PLL"] .case-diagram line {
+        filter: var(--arrow-shadow);
+      }
+
+      .page-footer {
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .page-footer a {
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+
+      .page-footer a:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <a class="back-link" href="./index.html">&larr; Scrambler</a>
+        <button
+          id="settings-button"
+          class="header-icon-button"
+          type="button"
+          aria-label="Display settings"
+          title="Display settings"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            />
+          </svg>
+        </button>
+      </header>
+
+      <div class="tab-bar" role="tablist" aria-label="Algorithm sets">
+        <button
+          id="tab-oll"
+          class="tab-button"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-oll"
+        >
+          2-Look OLL
+        </button>
+        <button
+          id="tab-pll"
+          class="tab-button"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-pll"
+          tabindex="-1"
+        >
+          2-Look PLL
+        </button>
+      </div>
+
+      <div class="tab-panels">
+        <section
+          id="panel-oll"
+          class="card"
+          role="tabpanel"
+          aria-labelledby="tab-oll"
+          aria-label="2-Look OLL"
+        >
+          <div class="group-label">Step 1: Edges</div>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-dot.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">F R U R' U' F' f R U R' U' f'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-line.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">F R U R' U' F'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-l-shape.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">f R U R' U' f'</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="group-label">Step 2: Corners</div>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-sune.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">R U R' U R U2 R'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-antisune.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">R U2 R' U' R U' R'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-h.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">R U R' U R U' R' U R U2 R'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-pi.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">R U2 R2 U' R2 U' R2 U2 R</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-l.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">F R' F' r U R U' r'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-t.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">r U R' U' r' F R F'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/oll-u.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">R2 D R' U2 R D' R' U2 R'</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section
+          id="panel-pll"
+          class="card"
+          role="tabpanel"
+          aria-labelledby="tab-pll"
+          aria-label="2-Look PLL"
+        >
+          <div class="group-label">Step 1: Corners</div>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/pll-t.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">R U R' U' R' F R2 U' R' U' R U R' F'</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/pll-y.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">F R U' R' U' R U R' F' R U R' U' R' F R F'</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="group-label">Step 2: Edges</div>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/pll-ua.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">M2 U M U2 M' U M2</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/pll-ub.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">M2 U' M U2 M' U' M2</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/pll-h.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">M2 U M2 U2 M2 U M2</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="case-cell">
+                    <!-- inline-svg: ../../assets/algorithms/pll-z.svg -->
+                  </div>
+                </td>
+                <td class="alg-cell">M' U M2 U M2 U M' U2 M2</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
+      <div class="dialog-header">
+        <h2 id="settings-dialog-title" class="dialog-title">Display Settings</h2>
+        <button id="settings-close" class="dialog-close" type="button" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="scale-controls">
+        <div class="stepper-group">
+          <span class="stepper-label">Theme</span>
+          <div class="theme-selector" role="group" aria-label="Theme">
+            <button
+              type="button"
+              data-theme-mode="light"
+              aria-label="Light theme"
+              aria-pressed="false"
+              title="Light"
+            ></button>
+            <button
+              type="button"
+              data-theme-mode="dark"
+              aria-label="Dark theme"
+              aria-pressed="false"
+              title="Dark"
+            ></button>
+            <button
+              type="button"
+              data-theme-mode="auto"
+              aria-label="Auto theme"
+              aria-pressed="false"
+              title="Auto"
+            ></button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Cubes</span>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="cube-scale-down" type="button" aria-label="Decrease cube size">
+                &minus;
+              </button>
+              <input
+                id="cube-scale-input"
+                class="stepper-value"
+                type="text"
+                inputmode="numeric"
+                aria-label="Cube size percentage"
+                value="100%"
+              />
+              <button id="cube-scale-up" type="button" aria-label="Increase cube size">+</button>
+            </div>
+            <button
+              id="cube-scale-reset"
+              class="stepper-reset"
+              type="button"
+              aria-label="Reset cube size to 100%"
+              title="Reset to 100%"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Text</span>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="text-scale-down" type="button" aria-label="Decrease text size">
+                &minus;
+              </button>
+              <input
+                id="text-scale-input"
+                class="stepper-value"
+                type="text"
+                inputmode="numeric"
+                aria-label="Text size percentage"
+                value="100%"
+              />
+              <button id="text-scale-up" type="button" aria-label="Increase text size">+</button>
+            </div>
+            <button
+              id="text-scale-reset"
+              class="stepper-reset"
+              type="button"
+              aria-label="Reset text size to 100%"
+              title="Reset to 100%"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="settings-reset-all" class="dialog-reset-all" type="button">
+          Reset to Defaults
+        </button>
+      </div>
+    </dialog>
+    <script type="module" src="./algorithms.ts"></script>
+  </body>
+</html>

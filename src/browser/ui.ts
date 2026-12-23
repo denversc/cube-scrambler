@@ -7,7 +7,6 @@ export interface Ui {
   cubeContainer: HTMLElement;
   generateButton: HTMLButtonElement;
   scrambleText: HTMLElement;
-  themeButton: HTMLButtonElement;
 }
 
 export function loadUi(): Ui {
@@ -18,7 +17,6 @@ export function loadUi(): Ui {
     cubeContainer: getElementById("cube-container"),
     generateButton: getElementById("generate-button"),
     scrambleText: getElementById("scramble-sequence"),
-    themeButton: getElementById("theme-button"),
   };
 }
 
