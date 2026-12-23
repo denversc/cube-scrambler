@@ -28,6 +28,16 @@
           if (typeof textScale === "number" && textScale >= 1 && textScale <= 999999) {
             document.documentElement.style.setProperty("--text-scale", String(textScale / 100));
           }
+          const savedShortcuts = JSON.parse(
+            globalThis.localStorage.getItem("keyboardShortcutsMode") ?? "null",
+          );
+          const shortcutsMode =
+            savedShortcuts === "on" || savedShortcuts === "off" ? savedShortcuts : "auto";
+          const shortcutsEnabled =
+            shortcutsMode === "on" ||
+            (shortcutsMode === "auto" &&
+              !globalThis.matchMedia("(hover: none) and (pointer: coarse)").matches);
+          document.documentElement.dataset.shortcutsEnabled = String(shortcutsEnabled);
           const collapsedGroups = [
             ["algOllEdgesCollapsed", "oll-edges"],
             ["algOllCornersCollapsed", "oll-corners"],
@@ -397,7 +407,7 @@
       }
 
       dialog#settings-dialog {
-        width: min(320px, calc(100vw - 32px));
+        width: min(360px, calc(100vw - 32px));
         padding: 0;
         border: 1px solid var(--border);
         border-radius: 14px;
@@ -465,6 +475,45 @@
         text-transform: uppercase;
         letter-spacing: 0.05em;
         color: var(--text-muted);
+      }
+
+      .stepper-label-with-help {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .inline-help-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .inline-help-button:hover {
+        color: var(--text);
+        border-color: var(--text-muted);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .inline-help-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
       }
 
       .stepper-row {
@@ -600,6 +649,126 @@
       .theme-selector button:focus-visible {
         outline: 2px solid #2563eb;
         outline-offset: -2px;
+      }
+
+      .shortcuts-selector {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .shortcuts-selector button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 11px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .shortcuts-selector button + button {
+        border-left: 1px solid var(--border);
+      }
+
+      .shortcuts-selector button:hover:not([aria-pressed="true"]) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .shortcuts-selector button[aria-pressed="true"] {
+        color: #ffffff;
+        background-color: var(--section-accent);
+      }
+
+      .shortcuts-selector button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+      }
+
+      .footer-link-button {
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: inherit;
+        cursor: pointer;
+        transition: color 0.15s ease;
+      }
+
+      .footer-link-button:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+
+      :root[data-shortcuts-enabled="false"] .page-footer {
+        display: none;
+      }
+
+      dialog#shortcuts-dialog {
+        width: min(320px, calc(100vw - 32px));
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background-color: var(--surface);
+        color: var(--text);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+
+      dialog#shortcuts-dialog::backdrop {
+        background-color: rgba(0, 0, 0, 0.35);
+      }
+
+      .shortcuts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 16px;
+      }
+
+      .shortcut-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.88rem;
+      }
+
+      .shortcut-item kbd {
+        display: inline-block;
+        min-width: 24px;
+        padding: 2px 7px;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.45;
+        text-align: center;
+        color: var(--text-muted);
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+      }
+
+      .shortcut-keys {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
       }
 
       .dialog-footer {
@@ -938,6 +1107,12 @@
           </div>
         </section>
       </div>
+
+      <footer class="page-footer">
+        <button id="shortcuts-button" class="footer-link-button" type="button">
+          keyboard shortcuts
+        </button>
+      </footer>
     </main>
 
     <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
@@ -1056,11 +1231,65 @@
             </button>
           </div>
         </div>
+        <div class="stepper-group">
+          <span class="stepper-label-with-help">
+            <span class="stepper-label">Keyboard Shortcuts</span>
+            <button
+              id="settings-shortcuts-help"
+              class="inline-help-button"
+              type="button"
+              aria-label="Show keyboard shortcuts"
+              title="Show keyboard shortcuts"
+            >
+              ?
+            </button>
+          </span>
+          <div class="shortcuts-selector" role="group" aria-label="Keyboard shortcuts">
+            <button type="button" data-shortcuts-mode="on" aria-pressed="false">On</button>
+            <button type="button" data-shortcuts-mode="off" aria-pressed="false">Off</button>
+            <button type="button" data-shortcuts-mode="auto" aria-pressed="false">Auto</button>
+          </div>
+        </div>
       </div>
       <div class="dialog-footer">
         <button id="settings-reset-all" class="dialog-reset-all" type="button">
           Reset to Defaults
         </button>
+      </div>
+    </dialog>
+
+    <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-dialog-title">
+      <div class="dialog-header">
+        <h2 id="shortcuts-dialog-title" class="dialog-title">Keyboard Shortcuts</h2>
+        <button id="shortcuts-close" class="dialog-close" type="button" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-item">
+          <span>Switch OLL / PLL tab</span>
+          <span class="shortcut-keys"><kbd>[</kbd><kbd>]</kbd></span>
+        </div>
+        <div class="shortcut-item">
+          <span>Toggle Step 1</span>
+          <kbd>1</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Toggle Step 2</span>
+          <kbd>2</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Go to scrambler page</span>
+          <kbd>S</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Open settings</span>
+          <kbd>/</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Show keyboard shortcuts</span>
+          <kbd>?</kbd>
+        </div>
       </div>
     </dialog>
     <script type="module" src="./algorithms.ts"></script>

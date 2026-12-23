@@ -1,12 +1,27 @@
 import {
+  bindKeyboardShortcutsSelector,
   bindResetAllButton,
   bindScaleControl,
   bindSettingsDialog,
+  bindShortcutsDialog,
   bindThemeSelector,
+  shouldHandleGlobalShortcut,
 } from "./shared_controls";
 import { state } from "./state";
 
-function bindCollapsibleGroups(): () => void {
+type AlgorithmTab = "oll" | "pll";
+
+interface GroupControls {
+  reset: () => void;
+  toggle: (group: string) => void;
+}
+
+interface TabControls {
+  getActiveTab: () => AlgorithmTab;
+  switchTab: () => void;
+}
+
+function bindCollapsibleGroups(): GroupControls {
   const configs: readonly {
     getCollapsed: () => boolean | undefined;
     group: string;
@@ -75,19 +90,28 @@ function bindCollapsibleGroups(): () => void {
       applyCollapsed(container, button, isNextCollapsed);
     });
 
-    return { button, container };
+    return { button, config, container };
   });
 
-  return () => {
-    for (const entry of entries) {
-      applyCollapsed(entry.container, entry.button, false);
-    }
+  return {
+    reset: () => {
+      for (const entry of entries) {
+        applyCollapsed(entry.container, entry.button, false);
+      }
+    },
+    toggle: group => {
+      const entry = entries.find(item => item.config.group === group);
+      if (!entry) {
+        return;
+      }
+      const isNextCollapsed = entry.container.dataset["collapsed"] !== "true";
+      entry.config.setCollapsed(isNextCollapsed ? true : undefined);
+      applyCollapsed(entry.container, entry.button, isNextCollapsed);
+    },
   };
 }
 
-function bindTabs(): void {
-  type AlgorithmTab = "oll" | "pll";
-
+function bindTabs(): TabControls {
   const ollTab = getTabButton("#tab-oll");
   const pllTab = getTabButton("#tab-pll");
   const ollPanel = getPanel("#panel-oll");
@@ -98,10 +122,13 @@ function bindTabs(): void {
     { button: pllTab, id: "pll", panel: pllPanel },
   ];
 
+  let activeTab: AlgorithmTab = globalThis.location.hash === "#pll" ? "pll" : "oll";
+
   const selectTab = (
     activeId: AlgorithmTab,
     options?: { focus?: boolean; updateHash?: boolean },
   ) => {
+    activeTab = activeId;
     document.documentElement.dataset["algTab"] = activeId;
     for (const tab of tabs) {
       const isSelected = tab.id === activeId;
@@ -132,8 +159,14 @@ function bindTabs(): void {
     });
   }
 
-  const initialTab: AlgorithmTab = globalThis.location.hash === "#pll" ? "pll" : "oll";
-  selectTab(initialTab);
+  selectTab(activeTab);
+
+  return {
+    getActiveTab: () => activeTab,
+    switchTab: () => {
+      selectTab(activeTab === "oll" ? "pll" : "oll", { updateHash: true });
+    },
+  };
 }
 
 function getPanel(selector: string): HTMLElement {
@@ -154,9 +187,17 @@ function getTabButton(selector: string): HTMLButtonElement {
 
 function main() {
   const resetTheme = bindThemeSelector();
-  const resetGroups = bindCollapsibleGroups();
-  bindTabs();
+  const resetShortcuts = bindKeyboardShortcutsSelector();
+  const groupControls = bindCollapsibleGroups();
+  const tabControls = bindTabs();
   bindSettingsDialog();
+
+  const settingsDialog = document.querySelector("#settings-dialog");
+  if (!(settingsDialog instanceof HTMLDialogElement)) {
+    throw new TypeError("unable to find #settings-dialog [err6q3np7v]");
+  }
+
+  const shortcutsDialog = bindShortcutsDialog();
 
   const resetCubeScale = bindScaleControl({
     cssVariable: "--cube-scale",
@@ -186,8 +227,53 @@ function main() {
     resetTheme,
     resetCubeScale,
     resetTextScale,
-    resetGroups,
+    resetShortcuts,
+    groupControls.reset,
   ]);
+
+  document.addEventListener("keydown", event => {
+    if (!shouldHandleGlobalShortcut(event)) {
+      return;
+    }
+
+    switch (event.key) {
+      case "1": {
+        event.preventDefault();
+        groupControls.toggle(tabControls.getActiveTab() === "oll" ? "oll-edges" : "pll-corners");
+        break;
+      }
+      case "2": {
+        event.preventDefault();
+        groupControls.toggle(tabControls.getActiveTab() === "oll" ? "oll-corners" : "pll-edges");
+        break;
+      }
+      case "/": {
+        event.preventDefault();
+        settingsDialog.showModal();
+        break;
+      }
+      case "?": {
+        event.preventDefault();
+        shortcutsDialog.showModal();
+        break;
+      }
+      case "[":
+      case "]": {
+        event.preventDefault();
+        tabControls.switchTab();
+        break;
+      }
+      case "s":
+      case "S": {
+        event.preventDefault();
+        globalThis.location.assign("./index.html");
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+  });
 }
 
 main();

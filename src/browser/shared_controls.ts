@@ -170,6 +170,37 @@ export function bindSettingsDialog(): void {
   });
 }
 
+export function bindShortcutsDialog(): HTMLDialogElement {
+  const shortcutsDialog = document.querySelector("#shortcuts-dialog");
+  if (!(shortcutsDialog instanceof HTMLDialogElement)) {
+    throw new TypeError("unable to find #shortcuts-dialog [err8h4kp2v]");
+  }
+
+  const shortcutsButton = getButton("#shortcuts-button");
+  const shortcutsCloseButton = getButton("#shortcuts-close");
+  const settingsShortcutsHelpButton = getButton("#settings-shortcuts-help");
+
+  shortcutsButton.addEventListener("click", () => {
+    shortcutsDialog.showModal();
+  });
+
+  settingsShortcutsHelpButton.addEventListener("click", () => {
+    shortcutsDialog.showModal();
+  });
+
+  shortcutsCloseButton.addEventListener("click", () => {
+    shortcutsDialog.close();
+  });
+
+  shortcutsDialog.addEventListener("click", event => {
+    if (event.target === shortcutsDialog) {
+      shortcutsDialog.close();
+    }
+  });
+
+  return shortcutsDialog;
+}
+
 export function bindThemeSelector(): () => void {
   const buttons = THEME_MODES.map(mode => {
     return {
@@ -215,6 +246,18 @@ export function isKeyboardShortcutsEnabled(mode: KeyboardShortcutsMode): boolean
     return false;
   }
   return !globalThis.matchMedia("(hover: none) and (pointer: coarse)").matches;
+}
+
+export function shouldHandleGlobalShortcut(event: KeyboardEvent): boolean {
+  return (
+    isKeyboardShortcutsEnabled(state.keyboardShortcutsMode ?? "auto") &&
+    !event.repeat &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    document.querySelector("dialog[open]") === null &&
+    !isInteractiveTarget(event.target)
+  );
 }
 
 function applyKeyboardShortcutsMode(
@@ -324,6 +367,14 @@ function getInput(selector: string): HTMLInputElement {
     throw new TypeError(`unable to find ${selector} [err9c4kt1b]`);
   }
   return element;
+}
+
+function isInteractiveTarget(target: unknown): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      ["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(target.tagName))
+  );
 }
 
 function parsePositiveInteger(raw: string): number | undefined {

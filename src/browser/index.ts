@@ -7,8 +7,9 @@ import {
   bindResetAllButton,
   bindScaleControl,
   bindSettingsDialog,
+  bindShortcutsDialog,
   bindThemeSelector,
-  isKeyboardShortcutsEnabled,
+  shouldHandleGlobalShortcut,
 } from "./shared_controls";
 import { state } from "./state";
 import { loadUi, type Ui } from "./ui";
@@ -39,14 +40,6 @@ function generateAndRenderScramble(ui: Ui, runtime: AppRuntime) {
   renderScramble(ui, runtime, scrambleResult);
 }
 
-function isInteractiveTarget(target: unknown): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      ["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(target.tagName))
-  );
-}
-
 function main() {
   if (ce2ycyt3gs_isCapacitor) {
     document.body.style.paddingTop = "max(env(safe-area-inset-top, 0px), 48px)";
@@ -71,43 +64,7 @@ function main() {
     throw new TypeError("unable to find #settings-dialog [err6q3np7v]");
   }
 
-  const shortcutsDialog = document.querySelector("#shortcuts-dialog");
-  if (!(shortcutsDialog instanceof HTMLDialogElement)) {
-    throw new TypeError("unable to find #shortcuts-dialog [err8h4kp2v]");
-  }
-
-  const shortcutsButton = document.querySelector("#shortcuts-button");
-  if (!(shortcutsButton instanceof HTMLButtonElement)) {
-    throw new TypeError("unable to find #shortcuts-button [err5t2mw9c]");
-  }
-
-  const shortcutsCloseButton = document.querySelector("#shortcuts-close");
-  if (!(shortcutsCloseButton instanceof HTMLButtonElement)) {
-    throw new TypeError("unable to find #shortcuts-close [err3n7qx4r]");
-  }
-
-  const settingsShortcutsHelpButton = document.querySelector("#settings-shortcuts-help");
-  if (!(settingsShortcutsHelpButton instanceof HTMLButtonElement)) {
-    throw new TypeError("unable to find #settings-shortcuts-help [err6v2km8z]");
-  }
-
-  shortcutsButton.addEventListener("click", () => {
-    shortcutsDialog.showModal();
-  });
-
-  settingsShortcutsHelpButton.addEventListener("click", () => {
-    shortcutsDialog.showModal();
-  });
-
-  shortcutsCloseButton.addEventListener("click", () => {
-    shortcutsDialog.close();
-  });
-
-  shortcutsDialog.addEventListener("click", event => {
-    if (event.target === shortcutsDialog) {
-      shortcutsDialog.close();
-    }
-  });
+  const shortcutsDialog = bindShortcutsDialog();
 
   const resetCubeScale = bindScaleControl({
     cssVariable: "--cube-scale",
@@ -151,15 +108,7 @@ function main() {
   });
 
   document.addEventListener("keydown", event => {
-    if (
-      !isKeyboardShortcutsEnabled(state.keyboardShortcutsMode ?? "auto") ||
-      event.repeat ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey ||
-      document.querySelector("dialog[open]") !== null ||
-      isInteractiveTarget(event.target)
-    ) {
+    if (!shouldHandleGlobalShortcut(event)) {
       return;
     }
 
