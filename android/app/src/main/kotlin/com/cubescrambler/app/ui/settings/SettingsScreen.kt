@@ -6,10 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Monitor
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -23,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -39,14 +44,30 @@ internal object SettingsTestTags {
 private data class ThemeOption(
   val mode: ThemeMode,
   @param:StringRes val labelRes: Int,
+  val icon: ImageVector,
   val testTag: String,
 )
 
 private val THEME_OPTIONS: List<ThemeOption> =
   listOf(
-    ThemeOption(ThemeMode.LIGHT, R.string.settings_theme_light, SettingsTestTags.THEME_LIGHT),
-    ThemeOption(ThemeMode.DARK, R.string.settings_theme_dark, SettingsTestTags.THEME_DARK),
-    ThemeOption(ThemeMode.SYSTEM, R.string.settings_theme_auto, SettingsTestTags.THEME_AUTO),
+    ThemeOption(
+      mode = ThemeMode.LIGHT,
+      labelRes = R.string.settings_theme_light,
+      icon = Icons.Rounded.LightMode,
+      testTag = SettingsTestTags.THEME_LIGHT,
+    ),
+    ThemeOption(
+      mode = ThemeMode.DARK,
+      labelRes = R.string.settings_theme_dark,
+      icon = Icons.Rounded.DarkMode,
+      testTag = SettingsTestTags.THEME_DARK,
+    ),
+    ThemeOption(
+      mode = ThemeMode.SYSTEM,
+      labelRes = R.string.settings_theme_auto,
+      icon = Icons.Rounded.Monitor,
+      testTag = SettingsTestTags.THEME_AUTO,
+    ),
   )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,9 +120,16 @@ fun SettingsScreen(
                   SegmentedButtonDefaults.itemShape(index = index, count = THEME_OPTIONS.size),
                 onClick = { onThemeModeSelected(option.mode) },
                 selected = themeMode == option.mode,
+                icon = {
+                  Icon(
+                    imageVector = option.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                  )
+                },
                 modifier = Modifier.testTag(option.testTag),
               ) {
-                Text(text = stringResource(option.labelRes))
+                Text(text = stringResource(option.labelRes), maxLines = 1)
               }
             }
           }
