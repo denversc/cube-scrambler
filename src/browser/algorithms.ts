@@ -23,6 +23,7 @@ function bindTabs(): void {
     activeId: AlgorithmTab,
     options?: { focus?: boolean; updateHash?: boolean },
   ) => {
+    document.documentElement.dataset["algTab"] = activeId;
     for (const tab of tabs) {
       const isSelected = tab.id === activeId;
       tab.button.setAttribute("aria-selected", String(isSelected));
