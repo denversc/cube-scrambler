@@ -49,6 +49,7 @@
         --pad-bg: #eef0f4;
         --pad-border: #c8cdd5;
         --timer-red: #dc2626;
+        --timer-yellow: #ca8a04;
         --timer-green: #16a34a;
         --led-off: #d1d5db;
         --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
@@ -65,6 +66,7 @@
         --pad-bg: #1f242d;
         --pad-border: #3d4452;
         --timer-red: #ef4444;
+        --timer-yellow: #facc15;
         --timer-green: #22c55e;
         --led-off: #2f3542;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
@@ -272,9 +274,9 @@
 
       .page[data-timer-state="armed"] .hand-pad {
         border-style: solid;
-        border-color: var(--timer-green);
-        color: var(--timer-green);
-        box-shadow: inset 0 0 18px rgba(34, 197, 94, 0.22);
+        border-color: var(--timer-yellow);
+        color: var(--timer-yellow);
+        box-shadow: inset 0 0 18px rgba(250, 204, 21, 0.22);
       }
 
       .timer-center {
@@ -305,26 +307,14 @@
         box-shadow: 0 0 10px var(--timer-red);
       }
 
-      .page[data-timer-state="armed"] .led-green {
-        background-color: var(--timer-green);
-        box-shadow: 0 0 10px var(--timer-green);
-      }
-
-      @keyframes led-pulse {
-        0%,
-        100% {
-          opacity: 1;
-          box-shadow: 0 0 10px var(--timer-green);
-        }
-        50% {
-          opacity: 0.35;
-          box-shadow: 0 0 2px var(--timer-green);
-        }
+      .page[data-timer-state="armed"] .led-yellow {
+        background-color: var(--timer-yellow);
+        box-shadow: 0 0 10px var(--timer-yellow);
       }
 
       .page[data-timer-state="running"] .led-green {
         background-color: var(--timer-green);
-        animation: led-pulse 1s ease-in-out infinite;
+        box-shadow: 0 0 10px var(--timer-green);
       }
 
       .timer-digits {
@@ -343,7 +333,7 @@
       }
 
       .page[data-timer-state="armed"] .timer-digits {
-        color: var(--timer-green);
+        color: var(--timer-yellow);
       }
 
       .timer-digits.hidden-run {
@@ -783,6 +773,7 @@
           <div class="timer-center">
             <div class="leds" aria-hidden="true">
               <span class="led led-red"></span>
+              <span class="led led-yellow"></span>
               <span class="led led-green"></span>
             </div>
             <div id="timer-digits" class="timer-digits" aria-live="off">0.000</div>
