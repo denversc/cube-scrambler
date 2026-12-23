@@ -3,7 +3,7 @@
 ## Standing Rules (Survive `/compact`)
 
 1. **Authoritative Migration Docs (in git under `android-migration/`, delete before merging PR #32 to `main`)**:
-   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md), [Milestone3Decisions.md](Milestone3Decisions.md), [Milestone4Decisions.md](Milestone4Decisions.md), [Milestone5Decisions.md](Milestone5Decisions.md) (and `Milestone<N>Decisions.md` for future milestones)
+   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md), [Milestone3Decisions.md](Milestone3Decisions.md), [Milestone4Decisions.md](Milestone4Decisions.md), [Milestone5Decisions.md](Milestone5Decisions.md), [Milestone6Decisions.md](Milestone6Decisions.md)
    - Deferred Web Changes Artifact: [WebChanges.md](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/WebChanges.md) (one section + 1-word summary per change; starts with `BothSafe`)
    - Plan: [ImplementationPlan.md](ImplementationPlan.md)
    - Ledger: [Progress.md](Progress.md)
@@ -23,7 +23,9 @@
 4. **Build & Testing Discipline**:
    - **Fast routine Android verification**: Run `./android/gradlew -p android check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources` — omit `assembleDebug` unless installing an APK to the emulator, and omit `assembleRelease` unless release builds are specifically targeted (e.g., Milestone 6 release hardening).
    - **Assertions**: Use **Kotest assertions** (`io.kotest:kotest-assertions-core`) instead of JUnit `org.junit.Assert.*` in all Android unit and instrumentation tests (keeping JUnit 4 / `AndroidJUnit4` as the runner and Compose semantics assertions for Compose nodes).
-   - **Cross-platform parity codegen**: `test-vectors/cube_parity.toml` is the single source of truth; `bun run codegen:parity` generates both `test/parity_vectors.generated.test.ts` and `android/cube/src/test/kotlin/com/cubescrambler/cube/ParityVectorsGeneratedTest.kt`, and `bun run codegen:parity:check` enforces byte-for-byte freshness in CI (matching both Prettier and Spotless `ktfmt`).
+   - **Cross-platform parity & algorithms codegen**:
+     - `test-vectors/cube_parity.toml` is the single source of truth; `bun run codegen:parity` generates both `test/parity_vectors.generated.test.ts` and `android/cube/src/test/kotlin/com/cubescrambler/cube/ParityVectorsGeneratedTest.kt`, and `bun run codegen:parity:check` enforces byte-for-byte freshness in CI (matching both Prettier and Spotless `ktfmt`).
+     - `assets/algorithms/algorithms.toml` + `assets/algorithms/*.svg` are the single source of truth for the 16 2-Look OLL/PLL cases; `bun run codegen:algorithms` generates both `android/app/src/main/kotlin/com/cubescrambler/app/ui/algorithms/AlgorithmsCatalogGenerated.kt` (Spotless `ktfmt`-exact) and `android/app/src/main/res/values/strings_algorithms_cases.xml`, and `bun run codegen:algorithms:check` enforces freshness in CI.
 5. **Git & Questioning Discipline**:
    - Target branch: `android_native` (rebased + fast-forward-merged from worktrees in `/Volumes/dev/me/cube-scrambler/worktrees/`). Never touch user's pre-existing `worktrees/tmp`.
    - Commit frequently.
@@ -43,10 +45,10 @@
 
 - **Branch**: `android_native` (Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
 - **Starting HEAD**: `b95a4ab` (`.gitignore: add /.agents/rules/local-* (#31)`)
-- **Current HEAD**: `f6021df` (plus following Progress ledger commit; pushed & polling PR #32 CI)
-- **Active M5 Worktrees (prune when starting Milestone 6)**: `worktrees/m5-timer`, `worktrees/m5-settings` (never touch `worktrees/tmp`, `worktrees/dev_server`, or `gh-pages`)
-- **Last Completed Milestone**: Milestone 5 (awaiting user sign-off before Milestone 6)
-- **Next Milestone**: Milestone 6 — Final Polish, Release Hardening & Docs (decisions go in `android-migration/Milestone6Decisions.md`)
+- **Current HEAD**: `230f2d7` (plus following Progress ledger commit; ready for final user sign-off & push)
+- **Active Migration Worktrees**: None (all M6 worktrees pruned; user's `worktrees/tmp`, `worktrees/release_skill`, and `gh-pages` untouched)
+- **Last Completed Milestone**: Milestone 6 — Final Polish, Release Hardening & Docs (ALL 6 milestones complete; awaiting final user sign-off and go-ahead to push, delete `android-migration/`, and update PR #32 for merge)
+- **Next Step**: User sign-off on Milestone 6 → push `android_native` → delete `android-migration/` when ready to merge PR #32 to `main` (preserving out-of-repo [WebChanges.md](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/WebChanges.md))
 
 ## Milestone Checklist
 
@@ -54,8 +56,36 @@
 - [x] **Milestone 2**: Cube Engine (`:cube`), Dual TS/Kotlin Parity Codegen, Kotest Assertions & DataStore Persistence (`cd38e97..97e104e`)
 - [x] **Milestone 3**: Scrambler Screen & Expanded Unified Settings (`97e104e..6a6cf8d`)
 - [x] **Milestone 4**: 2-Look OLL & PLL Algorithms Screen (`6a6cf8d..463ea29`)
-- [x] **Milestone 5**: StackMat-Inspired Solve Timer Screen (`463ea29..f6021df`)
-- [ ] **Milestone 6**: Final Polish, Release Hardening & Docs
+- [x] **Milestone 5**: StackMat-Inspired Solve Timer Screen (`463ea29..d38e7f3`, including `origin/main` sync `#33–#36`)
+- [x] **Milestone 6**: Final Polish, Release Hardening & Docs (`d38e7f3..230f2d7`)
+
+## Milestone 6 Summary (`d38e7f3..230f2d7`)
+
+- **Decisions**: [Milestone6Decisions.md](Milestone6Decisions.md) (Q1–Q4: `CleanAndEnforce` resolving all 9 Android Lint warnings + `lint { warningsAsErrors = true }`, `Codegen` generating `AlgorithmsCatalogGenerated.kt` from `assets/algorithms/algorithms.toml` + SVGs, `GenerateStrings` generating `strings_algorithms_cases.xml` alongside Kotlin codegen, `KeepForReview` keeping `android-migration/` through M6 sign-off before final PR merge cleanup).
+- **Key Deliverables**:
+  - **Algorithms Codegen (`scripts/algorithms_loader.ts`, `scripts/codegen_algorithms.ts`, `scripts/bundle.ts`, `package.json`)**: Extracted shared `algorithms.toml` validation into `scripts/algorithms_loader.ts`; built zero-dep strict SVG/TOML codegen (`bun run codegen:algorithms` / `bun run codegen:algorithms:check`, wired into `.github/workflows/ci.yml`) generating Spotless-`ktfmt`-exact `AlgorithmsCatalogGenerated.kt` and `formatted="false"` Android-escaped `strings_algorithms_cases.xml`, removing the 16 hand-maintained cases from `AlgorithmsCatalog.kt` and `strings_algorithms.xml`.
+  - **Android Lint Hardening & UI Polish (`android/app/build.gradle.kts`, `AndroidManifest.xml`, `mipmap-anydpi/`, `drawable/ic_launcher_monochrome.xml`, `values-night/themes.xml`, `Theme.kt`)**: Removed deprecated `android:allowBackup="true"`, moved adaptive icons to `mipmap-anydpi/`, deleted all 10 dead pre-API-26 legacy `ic_launcher{,_round}.png` PNGs, added a `-14°` tilted 3×3 cube silhouette vector drawable (`ic_launcher_monochrome.xml`, safe within the `66dp` adaptive-icon circle) for themed icons, enabled `lint { warningsAsErrors = true }` (`No issues found.` — 0 errors, 0 warnings), added `values-night/themes.xml` (`android:Theme.Material.NoActionBar`) preventing dark cold-start flash, and consolidated `TimerTestTags.FULLSCREEN_BUTTON`, `CubeFrameColors`, and `CopyFeedbackDefaults`.
+  - **Expanded Instrumented E2E Tests (`EndToEndPersistenceUiTest.kt`, `ScramblerLayoutUiTest.kt`, `TimerUiTest.kt`)**: Added full cross-screen persistence across `scenario.recreate()` (scramble + cube net, Dark theme, scales, collapsed OLL section, Timer layout/decimals/rotation, Reset-to-Defaults preserving `lastScramble`), wide & compact landscape Scrambler layout tests, and 6 new Timer UI tests (800ms hold abort & arm/run/stop, `Hide While Running` + 2 decimals, `Espresso.pressBack()` exiting fullscreen & Settings, `180°`/`270°` rotation bounds, `keepScreenOn` flag tracking).
+  - **CI Alignment & Documentation (`.github/workflows/ci.yml`, `.github/workflows/android.yml`, `README.md`)**: Wired `codegen:algorithms:check` into `ci.yml`, added `assets/algorithms/**` path filter and 16 KB `zipalign -c -P 16 4` verification on `app-release.apk` into `android.yml`, removed all Capacitor references from `README.md`, and documented Web/CLI, Codegen, and Native Android workflows.
+  - **Code Review Polish (`230f2d7`)**: `Gemini Pro Next` review found **0 Blocking**, 3 Minor, and 4 Nit findings — all 7 addressed and re-verified.
+- **Commits (8)**: `a97b54b..230f2d7` (all fast-forward merged cleanly onto `android_native`; temporary M6 worktrees pruned).
+- **Verified Passes**:
+  - **Android**: `check assembleDebug assembleRelease` (debug-signed via `scripts/sign_release_with_debug.gradle`) — **PASS**:
+    - `:spotlessCheck` — **PASS** (simultaneously with `codegen:algorithms:check`)
+    - `:app:lintDebug` (`warningsAsErrors = true`) — **PASS** (`No issues found.`, 0 errors, 0 warnings)
+    - Unit tests: **157/157 PASS** (`:cube:test` 67/67, `:app:testDebugUnitTest` 90/90; 0 `org.junit.Assert`, 0 Kotlin compiler warnings)
+    - 16 KB alignment (`zipalign -c -P 16 4`) on `android/app/build/outputs/apk/release/app-release.apk` (**2.38 MiB**) — **PASS**
+    - `:app:exportReleaseMetadata` (`version=2.0.0-dev`, `version-code=2000000`) & `--forbid-dev` rejection — **PASS**
+    - Final APKs: `android/app/build/outputs/apk/debug/app-debug.apk` (65.69 MiB), `android/app/build/outputs/apk/release/app-release.apk` (2.38 MiB)
+  - **Emulator (`Small_Phone_API_37`)**:
+    - `:app:connectedDebugAndroidTest` — **30/30 PASS** across 7 classes (`EndToEndPersistenceUiTest` 1, `MainActivityNavigationTest` 2, `ScramblerAndSettingsUiTest` 5, `TimerUiTest` 13, `AlgorithmsLayoutUiTest` 2, `AlgorithmsUiTest` 5, `ScramblerLayoutUiTest` 2)
+    - Live R8-minified `app-release.apk` smoke test: Scrambler, Generate, Algorithms (OLL & PLL), Timer, Settings Dark mode, and `am force-stop` DataStore persistence all passed with **0 crashes** in `logcat`; verified 5 release screenshots:
+      - [m6_release_scrambler_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m6_release_scrambler_light.png)
+      - [m6_release_algorithms_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m6_release_algorithms_light.png)
+      - [m6_release_timer_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m6_release_timer_light.png)
+      - [m6_release_settings_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m6_release_settings_dark.png)
+      - [m6_release_scrambler_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m6_release_scrambler_dark.png)
+  - **Web & CI**: `codegen:parity:check`, `codegen:algorithms:check`, `check`, `bun test test/`, `vitest run test/ --exclude 'worktrees/**'` (108/108 Chrome), `lint:check`, `fmt:check`, `build:browser`, `actionlint`, `zizmor .github/workflows`, `ratchet check .github/workflows/*.yml`, and `git grep -i capacitor -- ':!android-migration'` (0 matches) — **PASS**.
 
 ## Milestone 5 Summary (`463ea29..f6021df`)
 
@@ -155,10 +185,10 @@
 - **AGP 9.x built-in Kotlin**: Do NOT apply `org.jetbrains.kotlin.android` on `:app`; use `com.android.application` + `org.jetbrains.kotlin.plugin.compose`.
 - **Emulator flags**: Launch `Small_Phone_API_37` with `-no-window -no-audio -no-boot-anim -no-snapshot-load -gpu swiftshader_indirect`.
 - **`bun test` & `vitest` with active worktrees**: When worktrees exist under `worktrees/`, both `bun test` and `vitest` can pick up test files inside `worktrees/*/test/` and `build/tsc/test/`; keep worktrees clean or pass explicit root test paths as needed.
-- **Lint note for M6 cleanup**: `mipmap-anydpi-v26` triggers `ObsoleteSdkInt` under `minSdk = 37` (move to `mipmap-anydpi/` during M6 polish).
+- **Lint enforcement**: `lint { warningsAsErrors = true }` is enabled in `android/app/build.gradle.kts` (`:app:lintDebug` reports `No issues found.`).
 - **GitHub push & PR CLI**: Always `source /Users/dconeybe/.local/state/ssh-agent/ssh-agent-personal.sh` in the same command before `git push` (`.agents/rules/local-ssh.md`). Use `gh` CLI (`denversc`) for PR operations on `denversc/cube-scrambler`.
 - **Verified Commands**:
-  - Web: `/Users/dconeybe/.local/share/mise/installs/node/24/bin/bun run codegen:parity:check && bun run check && bun test test/ && bun run test:browser && bun run lint:check && bun run fmt:check && bun run build:browser`
+  - Web: `/Users/dconeybe/.local/share/mise/installs/node/24/bin/bun run codegen:parity:check && bun run codegen:algorithms:check && bun run check && bun test test/ && bun x vitest run test/ --exclude 'worktrees/**' && bun run lint:check && bun run fmt:check && bun run build:browser`
   - Android format: `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk ./android/gradlew -p android spotlessApply`
   - Android fast verify (default): `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk JAVA_HOME=/Users/dconeybe/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS ./android/gradlew -p android check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources`
   - Android emulator tests: `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk JAVA_HOME=/Users/dconeybe/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS ./android/gradlew -p android :app:connectedDebugAndroidTest`
