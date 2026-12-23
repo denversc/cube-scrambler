@@ -1,10 +1,13 @@
 package com.cubescrambler.app
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -25,40 +28,97 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.cubescrambler.app.data.AppSettings
 import com.cubescrambler.app.ui.theme.CubeScramblerTheme
+import com.cubescrambler.app.ui.theme.ThemeMode
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    val settingsRepository =
+      (application as CubeScramblerApplication).appContainer.settingsRepository
     setContent {
-      CubeScramblerTheme {
-        CubeScramblerApp()
+      val settings by
+        settingsRepository.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+      val coroutineScope = rememberCoroutineScope()
+      val useDarkTheme =
+        when (settings.themeMode) {
+          ThemeMode.SYSTEM -> isSystemInDarkTheme()
+          ThemeMode.LIGHT -> false
+          ThemeMode.DARK -> true
+        }
+
+      DisposableEffect(useDarkTheme) {
+        val barStyle =
+          if (useDarkTheme) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+          } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+          }
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        onDispose {}
+      }
+
+      CubeScramblerTheme(themeMode = settings.themeMode) {
+        CubeScramblerApp(
+          themeMode = settings.themeMode,
+          onThemeModeSelected = { mode ->
+            coroutineScope.launch { settingsRepository.setThemeMode(mode) }
+          },
+        )
       }
     }
   }
 }
+
+internal object SettingsTestTags {
+  const val THEME_LIGHT: String = "settings_theme_light"
+  const val THEME_DARK: String = "settings_theme_dark"
+  const val THEME_AUTO: String = "settings_theme_auto"
+}
+
+private data class ThemeOption(
+  val mode: ThemeMode,
+  val label: String,
+  val testTag: String,
+)
+
+private val THEME_OPTIONS: List<ThemeOption> =
+  listOf(
+    ThemeOption(ThemeMode.LIGHT, "Light", SettingsTestTags.THEME_LIGHT),
+    ThemeOption(ThemeMode.DARK, "Dark", SettingsTestTags.THEME_DARK),
+    ThemeOption(ThemeMode.SYSTEM, "Auto", SettingsTestTags.THEME_AUTO),
+  )
 
 internal enum class AppDestination(
   val route: String,
@@ -88,7 +148,10 @@ internal enum class AppDestination(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CubeScramblerApp() {
+fun CubeScramblerApp(
+  themeMode: ThemeMode = ThemeMode.SYSTEM,
+  onThemeModeSelected: (ThemeMode) -> Unit = {},
+) {
   val navController = rememberNavController()
   val navBackStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = navBackStackEntry?.destination
@@ -160,6 +223,8 @@ fun CubeScramblerApp() {
       sheetState = sheetState,
     ) {
       SettingsSheetContent(
+        themeMode = themeMode,
+        onThemeModeSelected = onThemeModeSelected,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
       )
     }
@@ -193,25 +258,49 @@ private fun PlaceholderScreen(
 }
 
 @Composable
-private fun SettingsSheetContent(modifier: Modifier = Modifier) {
+private fun SettingsSheetContent(
+  themeMode: ThemeMode,
+  onThemeModeSelected: (ThemeMode) -> Unit,
+  modifier: Modifier = Modifier,
+) {
   Column(
     modifier = modifier,
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Text(
-      text = stringResource(R.string.settings),
-      style = MaterialTheme.typography.headlineSmall,
-    )
-    Text(
-      text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
-      style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Text(
-      text = stringResource(R.string.settings_placeholder_subtitle),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(
+        text = stringResource(R.string.settings),
+        style = MaterialTheme.typography.headlineSmall,
+      )
+      Text(
+        text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(
+        text = "Theme",
+        style = MaterialTheme.typography.titleSmall,
+      )
+      SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        THEME_OPTIONS.forEachIndexed { index, option ->
+          SegmentedButton(
+            shape = SegmentedButtonDefaults.itemShape(index = index, count = THEME_OPTIONS.size),
+            onClick = { onThemeModeSelected(option.mode) },
+            selected = themeMode == option.mode,
+            modifier = Modifier.testTag(option.testTag),
+          ) {
+            Text(text = option.label)
+          }
+        }
+      }
+      Text(
+        text = "Per-screen controls will arrive in Milestones 3\u20135.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
     Spacer(modifier = Modifier.height(16.dp))
   }
 }
