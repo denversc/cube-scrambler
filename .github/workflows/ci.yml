@@ -70,8 +70,8 @@ jobs:
       - name: bun test
         run: bun run test
 
-  prettier:
-    name: prettier
+  fmt:
+    name: fmt
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -89,8 +89,8 @@ jobs:
       - name: install dependencies
         run: bun install --frozen-lockfile
 
-      - name: prettier
-        run: bun run prettier:check
+      - name: fmt
+        run: bun run fmt:check
 
   eslint:
     name: eslint
