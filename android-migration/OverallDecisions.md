@@ -240,3 +240,15 @@ Durable record of planning questions and user decisions for replacing Apache Cap
   - **All** — Move both Markdown docs and binary screenshots into git.
   - **Keep** — Keep all artifacts in the Antigravity artifact directory.
 - **Decision**: **Hybrid** (Markdown docs in `android-migration/` in git, coordinator-edited only, deleted right before merging PR #32 into `main`; binary screenshots and `scratch/` logs remain in `/Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/`).
+
+---
+
+## Q21: Release Version Extraction & Validation (`release.yml` vs Gradle Task)
+
+- **Question**: Should we move the bash `awk`/regex version parsing and validation from `.github/workflows/release.yml` into a Gradle task in `android/app/build.gradle.kts`?
+- **Options Considered**:
+  - **Export** _(Recommended)_ — Gradle task (`exportReleaseMetadata`) validates and emits all 5 CI fields (`version`, `version-code`, `tag`, `release-apk-name`, `debug-apk-name`) to `--output-file="$GITHUB_OUTPUT"`.
+  - **Minimal** — Gradle task (`exportReleaseMetadata`) validates and writes only `version` and `version-code` to `--output-file="$GITHUB_OUTPUT"` (keeping `build.gradle.kts` CI-agnostic; `tag` and APK filename templates stay in `release.yml`, with zero `awk` or bash regexes).
+  - **Query** — Single-field `--field=...` stdout task mirroring `scripts/version.ts`.
+  - **Keep** — Leave `printReleaseMetadata` + bash `awk`/regex in `release.yml`.
+- **Decision**: **Minimal** (`exportReleaseMetadata` validates `versionName`/`versionCode` in Kotlin and appends only `version` and `version-code` to `--output-file` or prints to stdout; `release.yml` formats `tag` and APK filenames).

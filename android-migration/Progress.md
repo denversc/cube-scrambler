@@ -38,7 +38,7 @@
 
 - **Branch**: `android_native` (pushed to `origin/android_native`, Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
 - **Starting HEAD**: `b95a4ab` (`.gitignore: add /.agents/rules/local-* (#31)`)
-- **Current HEAD**: `a8d0410` (`ci(android): cut over Android CI and release workflows to native Gradle`)
+- **Current HEAD**: `8300324` (plus following migration-docs update commit)
 - **Last Completed Milestone**: Milestone 1 (awaiting user validation before Milestone 2)
 - **Next Milestone**: Milestone 2 — Cube Engine (`:cube`), TOML Parity Vectors & DataStore Persistence (decisions go in `android-migration/Milestone2Decisions.md`)
 
@@ -76,10 +76,11 @@
 - **Emulator flags**: Launch `Small_Phone_API_37` with `-no-window -no-audio -no-boot-anim -no-snapshot-load -gpu swiftshader_indirect` (avoids incompatible snapshot warning; renders Compose cleanly).
 - **`bun test` discovery**: Running plain `bun test` from repo root scans `worktrees/` and `build/tsc/` if present; prefer `bun test test/` or verify with clean worktrees.
 - **Lint note for M6 cleanup**: `mipmap-anydpi-v26` triggers `ObsoleteSdkInt` under `minSdk = 37` (can be moved to `mipmap-anydpi/` during M6 polish).
+- **Gradle 9.8.2 task annotations**: Do not combine `@get:Internal` and `@get:Optional` on the same property (Gradle 9.8.2 rejects it with `ignored_property_must_not_be_annotated`); omit `@Optional` when using `@Internal` + `@Option` on nullable `Property.orNull`.
 - **GitHub push & PR CLI**: Before `git push`, always source `/Users/dconeybe/.local/state/ssh-agent/ssh-agent-personal.sh` (per `.agents/rules/local-ssh.md`). For PR operations on `denversc/cube-scrambler`, use `gh` CLI (`denversc` is active in `gh`); the GitHub MCP server is signed into a different account without collaborator write access.
 - **Verified Commands**:
   - Web: `/Users/dconeybe/.local/share/mise/installs/node/24/bin/bun check --no-script && bun test test/ && bun lint --no-script && bun fmt --no-script --check && bun run build:browser`
   - Android: `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk JAVA_HOME=/Users/dconeybe/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS ./android/gradlew -p android --no-daemon check assembleDebug assembleRelease`
-  - Release metadata: `./android/gradlew -p android --no-daemon -q :app:printReleaseMetadata`
+  - Release metadata: `./android/gradlew -p android --no-daemon -q :app:exportReleaseMetadata` (add `--forbid-dev` and `--output-file=<path>` for CI)
   - Zipalign: `/Users/dconeybe/Library/Android/sdk/build-tools/37.0.0/zipalign -c -P 16 4 android/app/build/outputs/apk/release/app-release-unsigned.apk`
   - CI lint: `actionlint`, `zizmor .github/workflows`, `ratchet check .github/workflows/*.yml`
