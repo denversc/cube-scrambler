@@ -61,3 +61,11 @@
 
 - **Question**: Use Kotest assertions (`io.kotest:kotest-assertions-core`) instead of JUnit assertions (`org.junit.Assert.*`) across Android unit and instrumentation tests?
 - **Decision**: **Yes (User Requested)** — Add `io.kotest:kotest-assertions-core` to `:cube` `testImplementation` and `:app` `testImplementation` + `androidTestImplementation`, and migrate all unit and instrumentation test assertions from JUnit assertions to idiomatic Kotest matchers (keeping JUnit 4 / `AndroidJUnit4` as the test runner and Compose semantics assertions for Compose UI nodes).
+
+## Q9: Full-Screen Unified Settings Screen
+
+- **Question**: Replacing the slide-up `ModalBottomSheet` with a full-screen Settings destination (`NavHost` route with `TopAppBar` + Back navigation, hiding bottom `NavigationBar`), should it be a unified Settings screen containing all app settings grouped by section or scoped per tab?
+- **Options Considered**:
+  - **Unified** (Recommended): One scrollable full-screen Settings screen organized into sections (**Appearance**, **Scrambler**, **Algorithms**, **Timer**, **About** — with screen sections added across Milestones 3–5). Matches standard Android UX and uses a single `settings` route.
+  - **PerTab**: Context-scoped full-screen Settings showing only Appearance + controls for whichever tab opened it.
+- **Decision**: **Unified** (supersedes the Settings modal bottom sheet in [OverallDecisions.md](OverallDecisions.md) Q2).
