@@ -121,7 +121,14 @@ export function bindThemeSelector(): void {
   });
 
   for (const { button, mode } of buttons) {
-    button.replaceChildren(createThemeIcon(mode));
+    const icon = createThemeIcon(mode);
+    if (mode === "auto") {
+      const label = document.createElement("span");
+      label.textContent = "Auto";
+      button.replaceChildren(icon, label);
+    } else {
+      button.replaceChildren(icon);
+    }
     button.addEventListener("click", () => {
       state.themeMode = mode;
       applyTheme(buttons, mode);
