@@ -7,12 +7,11 @@ import { logger } from "./logger";
 const INLINE_SVG_PATTERN = /<!--\s*inline-svg:\s*([^\s]+)\s*-->/gu;
 
 export interface BundleConfig {
-  isCapacitor: boolean;
   outputDirectory: string;
 }
 
 export async function bundle(config: BundleConfig): Promise<void> {
-  const { isCapacitor, outputDirectory } = config;
+  const { outputDirectory } = config;
   const appVersion = await readAppVersion();
   const entryPoints = [
     "./src/browser/index.html",
@@ -21,7 +20,6 @@ export async function bundle(config: BundleConfig): Promise<void> {
   ];
   const defines = {
     ce2ycyt3gs_appVersion: JSON.stringify(appVersion),
-    ce2ycyt3gs_isCapacitor: JSON.stringify(isCapacitor),
   };
 
   logger.info(`Cleaning ${outputDirectory}`);
