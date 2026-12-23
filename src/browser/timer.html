@@ -244,12 +244,14 @@
 
       .hand-pad {
         height: 150px;
+        padding: 18px 12px;
         border-radius: 14px;
         border: 2px dashed var(--pad-border);
         background-color: var(--pad-bg);
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
         color: var(--text-muted);
         font-size: 0.72rem;
         font-weight: 700;
@@ -259,28 +261,71 @@
         touch-action: none;
         transition:
           border-color 0.1s ease,
+          background-color 0.1s ease,
           color 0.1s ease,
-          box-shadow 0.1s ease;
+          box-shadow 0.1s ease,
+          transform 0.08s ease;
+      }
+
+      .hand-pad .pad-label-hold {
+        opacity: 0;
+        transition: opacity 0.08s ease;
+      }
+
+      .hand-pad .pad-label-hand {
+        transition: opacity 0.08s ease;
       }
 
       .hand-pad[data-active="true"] {
         border-style: solid;
-        border-color: var(--border-strong);
-        color: var(--text);
+        border-color: #2563eb;
+        background-color: rgba(37, 99, 235, 0.18);
+        color: #2563eb;
+        box-shadow:
+          0 0 0 3px rgba(37, 99, 235, 0.25),
+          0 0 22px rgba(37, 99, 235, 0.45),
+          inset 0 0 18px rgba(37, 99, 235, 0.18);
+        transform: scale(0.97);
+      }
+
+      :root[data-theme="dark"] .hand-pad[data-active="true"] {
+        border-color: #60a5fa;
+        color: #60a5fa;
+        background-color: rgba(96, 165, 250, 0.2);
+        box-shadow:
+          0 0 0 3px rgba(96, 165, 250, 0.28),
+          0 0 22px rgba(96, 165, 250, 0.5),
+          inset 0 0 18px rgba(96, 165, 250, 0.2);
+      }
+
+      .hand-pad[data-active="true"] .pad-label-hand {
+        opacity: 0;
+      }
+
+      .hand-pad[data-active="true"] .pad-label-hold {
+        opacity: 1;
       }
 
       .page[data-timer-state="holding"] .hand-pad[data-active="true"] {
         border-style: solid;
         border-color: var(--timer-red);
+        background-color: rgba(239, 68, 68, 0.2);
         color: var(--timer-red);
-        box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.18);
+        box-shadow:
+          0 0 0 3px rgba(239, 68, 68, 0.28),
+          0 0 22px rgba(239, 68, 68, 0.5),
+          inset 0 0 18px rgba(239, 68, 68, 0.22);
       }
 
       .page[data-timer-state="armed"] .hand-pad {
         border-style: solid;
         border-color: var(--timer-yellow);
+        background-color: rgba(250, 204, 21, 0.2);
         color: var(--timer-yellow);
-        box-shadow: inset 0 0 18px rgba(250, 204, 21, 0.22);
+        box-shadow:
+          0 0 0 3px rgba(250, 204, 21, 0.28),
+          0 0 22px rgba(250, 204, 21, 0.5),
+          inset 0 0 18px rgba(250, 204, 21, 0.22);
       }
 
       .timer-center {
@@ -761,7 +806,8 @@
             tabindex="-1"
             aria-label="Left hand pad"
           >
-            Hand
+            <span class="pad-label-hand">Hand</span>
+            <span class="pad-label-hold">Hold</span>
           </div>
           <div class="timer-center">
             <div class="leds" aria-hidden="true">
@@ -779,7 +825,8 @@
             tabindex="-1"
             aria-label="Right hand pad"
           >
-            Hand
+            <span class="pad-label-hand">Hand</span>
+            <span class="pad-label-hold">Hold</span>
           </div>
         </div>
       </section>
