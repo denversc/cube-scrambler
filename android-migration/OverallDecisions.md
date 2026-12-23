@@ -263,3 +263,56 @@ Durable record of planning questions and user decisions for replacing Apache Cap
   - **Sdk372** — Bump `compileSdk` to `37.2` and install `platforms;android-37.2`.
   - **Downgrade** — Keep `compileSdk = 37` and downgrade `composeBom` to a `37.0`-compatible version.
 - **Decision**: **Sdk371** (`compileSdk` `37.1`, `minSdk = 37`, `targetSdk = 37`, `composeBom = "2026.12.00"`).
+
+---
+
+## Q23: Spotless Kotlin Formatter Engine
+
+- **Question**: Which Kotlin formatting engine should Spotless use for `*.kt` and `*.kts` files?
+- **Options Considered**:
+  - **Ktfmt** _(Recommended)_ — Deterministic AST-based formatter (Prettier-like, zero rule bikeshedding, `@Composable`-friendly).
+  - **Ktlint** — Rule-based formatter and style linter integrated with `.editorconfig`.
+- **Decision**: **Ktfmt**
+
+---
+
+## Q24: `ktfmt` Style Preset
+
+- **Question**: Which `ktfmt` style preset should Spotless use?
+- **Options Considered**:
+  - **Google** _(Recommended)_ — `googleStyle()` (2-space indent, 100-col, matches root `.editorconfig`).
+  - **Kotlinlang** — `kotlinlangStyle()` (4-space indent, 100-col, official Kotlin style).
+  - **Meta** — `metaStyle()` (2-space indent, 100-col, Meta wrapping style).
+- **Decision**: **Google** (`ktfmt().googleStyle()`, 2-space indent, 100-column max width).
+
+---
+
+## Q25: Automatic Trailing Commas in `ktfmt`
+
+- **Question**: Should `ktfmt` automatically manage trailing commas (`manageTrailingCommas`)?
+- **Options Considered**:
+  - **Manage** _(Recommended)_ — `setManageTrailingCommas(true)` (auto-add on multi-line lists, remove on single-line lists, matching Prettier).
+  - **Preserve** — Keep `googleStyle()` default (`manageTrailingCommas = false`).
+- **Decision**: **Manage** (`setManageTrailingCommas(true)`).
+
+---
+
+## Q26: Where Should `spotlessCheck` Run?
+
+- **Question**: How should `spotlessCheck` be wired into Gradle and CI?
+- **Options Considered**:
+  - **Check** _(Recommended)_ — Keep Spotless's default attachment to `./android/gradlew -p android check` (automatically enforced in `android.yml` and `release.yml`).
+  - **Separate** — `isEnforceCheck = false` with a separate `spotlessCheck` CI job/step.
+  - **Manual** — `isEnforceCheck = false`, manual invocation only.
+- **Decision**: **Check** (runs automatically as part of `./android/gradlew -p android check`).
+
+---
+
+## Q27: Target Java / JVM Version for `:app` and `:cube`
+
+- **Question**: What Java/JVM target version should `:app` and `:cube` use?
+- **Options Considered**:
+  - **Java25** _(Recommended)_ — `JavaVersion.VERSION_25` + `JvmTarget.JVM_25` on both `:app` and `:cube` (highest LTS matching `gradle-daemon-jvm.properties` and CI JDK `25`; no `jvmToolchain`/CI changes needed).
+  - **Java26** — Hard AGP `9.5.3` / ASM `9.9` / Lint cap, requiring non-LTS JDK (`26` EOL / `27` STS) for daemon and CI.
+  - **Keep17** — Stay on `JavaVersion.VERSION_17` / `JvmTarget.JVM_17`.
+- **Decision**: **Java25** (`JavaVersion.VERSION_25` + `JvmTarget.JVM_25` on both `:app` and `:cube`).
