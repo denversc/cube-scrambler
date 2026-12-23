@@ -40,7 +40,7 @@ jobs:
     outputs:
       version: ${{ steps.app_info.outputs.version }}
       version-code: ${{ steps.app_info.outputs.version-code }}
-      tag: android-v${{ steps.app_info.outputs.version }}
+      tag: v${{ steps.app_info.outputs.version }}
       release-apk-name: ${{ env.ASSET_PREFIX }}-v${{ steps.app_info.outputs.version }}-release.apk
       debug-apk-name: ${{ env.ASSET_PREFIX }}-v${{ steps.app_info.outputs.version }}-debug.apk
     steps:
