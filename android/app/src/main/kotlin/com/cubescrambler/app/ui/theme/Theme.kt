@@ -10,42 +10,42 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 enum class ThemeMode {
-    SYSTEM,
-    LIGHT,
-    DARK,
+  SYSTEM,
+  LIGHT,
+  DARK,
 }
 
 object CubeStickerColors {
-    val White: Color = Color(0xFFF8FAFC)
-    val Yellow: Color = Color(0xFFFACC15)
-    val Green: Color = Color(0xFF16A34A)
-    val Blue: Color = Color(0xFF2563EB)
-    val Red: Color = Color(0xFFDC2626)
-    val Orange: Color = Color(0xFFF97316)
+  val White: Color = Color(0xFFF8FAFC)
+  val Yellow: Color = Color(0xFFFACC15)
+  val Green: Color = Color(0xFF16A34A)
+  val Blue: Color = Color(0xFF2563EB)
+  val Red: Color = Color(0xFFDC2626)
+  val Orange: Color = Color(0xFFF97316)
 }
 
 @Composable
 fun CubeScramblerTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
-    content: @Composable () -> Unit,
+  themeMode: ThemeMode = ThemeMode.SYSTEM,
+  content: @Composable () -> Unit,
 ) {
-    val darkTheme =
-        when (themeMode) {
-            ThemeMode.SYSTEM -> isSystemInDarkTheme()
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK -> true
-        }
-    val context = LocalContext.current
-    val colorScheme =
-        if (darkTheme) {
-            dynamicDarkColorScheme(context)
-        } else {
-            dynamicLightColorScheme(context)
-        }
+  val darkTheme =
+    when (themeMode) {
+      ThemeMode.SYSTEM -> isSystemInDarkTheme()
+      ThemeMode.LIGHT -> false
+      ThemeMode.DARK -> true
+    }
+  val context = LocalContext.current
+  val colorScheme =
+    if (darkTheme) {
+      dynamicDarkColorScheme(context)
+    } else {
+      dynamicLightColorScheme(context)
+    }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography(),
-        content = content,
-    )
+  MaterialTheme(
+    colorScheme = colorScheme,
+    typography = Typography(),
+    content = content,
+  )
 }

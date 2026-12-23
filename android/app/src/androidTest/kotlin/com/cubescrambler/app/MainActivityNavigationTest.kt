@@ -13,39 +13,32 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class MainActivityNavigationTest {
-    @get:Rule
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+  @get:Rule val composeTestRule = createAndroidComposeRule<MainActivity>()
 
-    @Test
-    fun launchesOnScramblerAndSwitchesTabs() {
-        val activity = composeTestRule.activity
-        val scramblerTab = activity.getString(R.string.nav_scrambler)
-        val algorithmsTab = activity.getString(R.string.nav_algorithms)
-        val timerTab = activity.getString(R.string.nav_timer)
+  @Test
+  fun launchesOnScramblerAndSwitchesTabs() {
+    val activity = composeTestRule.activity
+    val scramblerTab = activity.getString(R.string.nav_scrambler)
+    val algorithmsTab = activity.getString(R.string.nav_algorithms)
+    val timerTab = activity.getString(R.string.nav_timer)
 
-        composeTestRule
-            .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
-            .assertIsDisplayed()
+    composeTestRule
+      .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
+      .assertIsDisplayed()
 
-        composeTestRule
-            .onNode(hasText(algorithmsTab) and hasClickAction())
-            .performClick()
-        composeTestRule
-            .onNodeWithText(activity.getString(R.string.algorithms_placeholder_subtitle))
-            .assertIsDisplayed()
+    composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).performClick()
+    composeTestRule
+      .onNodeWithText(activity.getString(R.string.algorithms_placeholder_subtitle))
+      .assertIsDisplayed()
 
-        composeTestRule
-            .onNode(hasText(timerTab) and hasClickAction())
-            .performClick()
-        composeTestRule
-            .onNodeWithText(activity.getString(R.string.timer_placeholder_subtitle))
-            .assertIsDisplayed()
+    composeTestRule.onNode(hasText(timerTab) and hasClickAction()).performClick()
+    composeTestRule
+      .onNodeWithText(activity.getString(R.string.timer_placeholder_subtitle))
+      .assertIsDisplayed()
 
-        composeTestRule
-            .onNode(hasText(scramblerTab) and hasClickAction())
-            .performClick()
-        composeTestRule
-            .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
-            .assertIsDisplayed()
-    }
+    composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).performClick()
+    composeTestRule
+      .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
+      .assertIsDisplayed()
+  }
 }
