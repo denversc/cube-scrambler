@@ -1,9 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-plugins {
-  alias(libs.plugins.kotlin.jvm)
-  alias(libs.plugins.kotlin.serialization)
-}
+plugins { alias(libs.plugins.kotlin.jvm) }
 
 java {
   sourceCompatibility = JavaVersion.VERSION_25
@@ -19,6 +16,4 @@ kotlin {
 dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.kotest.assertions.core)
-  testImplementation(libs.kotlinx.serialization.core)
-  testImplementation(libs.ktoml.core)
 }
