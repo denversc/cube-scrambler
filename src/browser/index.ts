@@ -2,7 +2,7 @@ import { solvedCube } from "../cube";
 import { generateScrambledCube, type GenerateScrambledCubeResult } from "../scramble";
 import { transform } from "../transform";
 import { renderCube, renderScrambleText } from "./scramble_renderer";
-import { bindScaleControl, bindSettingsDialog, bindThemeToggle } from "./shared_controls";
+import { bindScaleControl, bindSettingsDialog, bindThemeSelector } from "./shared_controls";
 import { state } from "./state";
 import { loadUi, type Ui } from "./ui";
 
@@ -55,7 +55,7 @@ function main() {
     ui.appVersion.textContent = `v${ce2ycyt3gs_appVersion}`;
   }
 
-  bindThemeToggle(ui.themeButton);
+  bindThemeSelector();
   bindSettingsDialog();
 
   bindScaleControl({

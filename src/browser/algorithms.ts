@@ -1,4 +1,4 @@
-import { bindScaleControl, bindSettingsDialog, bindThemeToggle } from "./shared_controls";
+import { bindScaleControl, bindSettingsDialog, bindThemeSelector } from "./shared_controls";
 import { state } from "./state";
 
 function bindTabs(): void {
@@ -68,12 +68,7 @@ function getTabButton(selector: string): HTMLButtonElement {
 }
 
 function main() {
-  const themeButton = document.querySelector("#theme-button");
-  if (!(themeButton instanceof HTMLButtonElement)) {
-    throw new TypeError("unable to find #theme-button [err8k2qm4w]");
-  }
-
-  bindThemeToggle(themeButton);
+  bindThemeSelector();
   bindTabs();
   bindSettingsDialog();
 

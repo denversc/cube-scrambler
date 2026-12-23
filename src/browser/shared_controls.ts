@@ -7,13 +7,7 @@ const SCALE_STEP = 25;
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
-const THEME_LABELS: Readonly<Record<ThemeMode, string>> = {
-  auto: "Auto",
-  dark: "Dark",
-  light: "Light",
-};
-
-const THEME_MODE_ORDER: readonly ThemeMode[] = ["auto", "light", "dark"];
+const THEME_MODES: readonly ThemeMode[] = ["light", "dark", "auto"];
 
 export interface ScaleControlConfig {
   cssVariable: string;
@@ -118,19 +112,27 @@ export function bindSettingsDialog(): void {
   });
 }
 
-export function bindThemeToggle(themeButton: HTMLButtonElement): void {
-  applyTheme(themeButton, state.themeMode ?? "auto");
-
-  themeButton.addEventListener("click", event => {
-    event.preventDefault();
-    const nextMode = getNextThemeMode(state.themeMode ?? "auto");
-    state.themeMode = nextMode;
-    applyTheme(themeButton, nextMode);
+export function bindThemeSelector(): void {
+  const buttons = THEME_MODES.map(mode => {
+    return {
+      button: getButton(`.theme-selector [data-theme-mode="${mode}"]`),
+      mode,
+    };
   });
+
+  for (const { button, mode } of buttons) {
+    button.replaceChildren(createThemeIcon(mode));
+    button.addEventListener("click", () => {
+      state.themeMode = mode;
+      applyTheme(buttons, mode);
+    });
+  }
+
+  applyTheme(buttons, state.themeMode ?? "auto");
 
   globalThis.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if ((state.themeMode ?? "auto") === "auto") {
-      applyTheme(themeButton, "auto");
+      applyTheme(buttons, "auto");
     }
   });
 }
@@ -143,17 +145,18 @@ function applyScale(control: ScaleControl, percent: number): void {
   control.upButton.disabled = percent >= SCALE_MAX;
 }
 
-function applyTheme(themeButton: HTMLButtonElement, mode: ThemeMode): void {
+function applyTheme(
+  buttons: readonly { button: HTMLButtonElement; mode: ThemeMode }[],
+  mode: ThemeMode,
+): void {
   const isDark =
     mode === "dark" ||
     (mode === "auto" && globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset["theme"] = isDark ? "dark" : "light";
 
-  const nextMode = getNextThemeMode(mode);
-  const label = `Theme: ${THEME_LABELS[mode]} (click for ${THEME_LABELS[nextMode]})`;
-  themeButton.setAttribute("aria-label", label);
-  themeButton.title = label;
-  themeButton.replaceChildren(createThemeIcon(mode));
+  for (const entry of buttons) {
+    entry.button.setAttribute("aria-pressed", String(entry.mode === mode));
+  }
 }
 
 function clampScale(value: number): number {
@@ -231,11 +234,6 @@ function getInput(selector: string): HTMLInputElement {
     throw new TypeError(`unable to find ${selector} [err9c4kt1b]`);
   }
   return element;
-}
-
-function getNextThemeMode(current: ThemeMode): ThemeMode {
-  const index = THEME_MODE_ORDER.indexOf(current);
-  return THEME_MODE_ORDER[(index + 1) % THEME_MODE_ORDER.length]!;
 }
 
 function parsePositiveInteger(raw: string): number | undefined {

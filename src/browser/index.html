@@ -165,10 +165,6 @@
         background-color: var(--icon-hover-bg);
       }
 
-      #theme-button {
-        left: 0;
-      }
-
       #settings-button {
         right: 0;
       }
@@ -582,6 +578,50 @@
         outline-offset: 2px;
       }
 
+      .theme-selector {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .theme-selector button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .theme-selector button + button {
+        border-left: 1px solid var(--border);
+      }
+
+      .theme-selector button:hover:not([aria-pressed="true"]) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .theme-selector button[aria-pressed="true"] {
+        color: #ffffff;
+        background-color: #2563eb;
+      }
+
+      .theme-selector button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+      }
+
       @media (hover: none) and (pointer: coarse) {
         .shortcut-hint,
         .shortcut-separator {
@@ -593,13 +633,6 @@
   <body>
     <main class="app">
       <header class="app-header">
-        <button
-          id="theme-button"
-          class="header-icon-button"
-          type="button"
-          aria-label="Theme: Auto"
-          title="Theme: Auto"
-        ></button>
         <h1 class="app-title">Cube Scrambler</h1>
         <button
           id="settings-button"
@@ -694,6 +727,32 @@
         </button>
       </div>
       <div class="scale-controls">
+        <div class="stepper-group">
+          <span class="stepper-label">Theme</span>
+          <div class="theme-selector" role="group" aria-label="Theme">
+            <button
+              type="button"
+              data-theme-mode="light"
+              aria-label="Light theme"
+              aria-pressed="false"
+              title="Light"
+            ></button>
+            <button
+              type="button"
+              data-theme-mode="dark"
+              aria-label="Dark theme"
+              aria-pressed="false"
+              title="Dark"
+            ></button>
+            <button
+              type="button"
+              data-theme-mode="auto"
+              aria-label="Auto theme"
+              aria-pressed="false"
+              title="Auto"
+            ></button>
+          </div>
+        </div>
         <div class="stepper-group">
           <span class="stepper-label">Moves</span>
           <div class="stepper-row">
