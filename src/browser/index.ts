@@ -11,7 +11,7 @@ import {
   bindThemeSelector,
   shouldHandleGlobalShortcut,
 } from "./shared_controls";
-import { state } from "./state";
+import { type ButtonFooterSwapMode, state } from "./state";
 import { loadUi, type Ui } from "./ui";
 
 declare let ce2ycyt3gs_appVersion: string | undefined;
@@ -20,6 +20,39 @@ declare let ce2ycyt3gs_isCapacitor: boolean | undefined;
 interface AppRuntime {
   copyFeedbackTimeout: ReturnType<typeof setTimeout> | undefined;
   currentMoves: string[];
+}
+
+function bindButtonFooterSwapSelector(): () => void {
+  const modes: readonly ButtonFooterSwapMode[] = ["auto", "on", "off"];
+  const buttons = modes.map(mode => {
+    const selector = `[data-swap-mode="${mode}"]`;
+    const element = document.querySelector(selector);
+    if (!(element instanceof HTMLButtonElement)) {
+      throw new TypeError(`unable to find ${selector} [err4m7vk9p]`);
+    }
+    return { button: element, mode };
+  });
+
+  const apply = (mode: ButtonFooterSwapMode) => {
+    const isSwapped = mode === "on" || (mode === "auto" && Boolean(ce2ycyt3gs_isCapacitor));
+    document.documentElement.dataset["swapButtonFooter"] = String(isSwapped);
+    for (const entry of buttons) {
+      entry.button.setAttribute("aria-pressed", String(entry.mode === mode));
+    }
+  };
+
+  for (const { button, mode } of buttons) {
+    button.addEventListener("click", () => {
+      state.buttonFooterSwapMode = mode;
+      apply(mode);
+    });
+  }
+
+  apply(state.buttonFooterSwapMode ?? "auto");
+
+  return () => {
+    apply("auto");
+  };
 }
 
 async function copyScramble(ui: Ui, runtime: AppRuntime) {
@@ -57,6 +90,7 @@ function main() {
 
   const resetTheme = bindThemeSelector();
   const resetShortcuts = bindKeyboardShortcutsSelector();
+  const resetButtonFooterSwap = bindButtonFooterSwapSelector();
   bindSettingsDialog();
 
   const settingsDialog = document.querySelector("#settings-dialog");
@@ -95,6 +129,7 @@ function main() {
     resetTextScale,
     resetCubeScale,
     resetShortcuts,
+    resetButtonFooterSwap,
   ]);
 
   ui.generateButton.addEventListener("click", event => {
@@ -139,6 +174,12 @@ function main() {
       case "C": {
         event.preventDefault();
         void copyScramble(ui, runtime);
+        break;
+      }
+      case "t":
+      case "T": {
+        event.preventDefault();
+        globalThis.location.assign("./timer.html");
         break;
       }
       default: {

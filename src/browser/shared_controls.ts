@@ -73,10 +73,17 @@ export function bindResetAllButton(
     state.algPllEdgesCollapsed = undefined;
     state.algorithmCubeScale = undefined;
     state.algorithmTextScale = undefined;
+    state.buttonFooterSwapMode = undefined;
     state.keyboardShortcutsMode = undefined;
     state.scramblerCubeScale = undefined;
     state.scramblerTextScale = undefined;
     state.themeMode = undefined;
+    state.timerDecimals = undefined;
+    state.timerHideWhileRunning = undefined;
+    state.timerHoldTimeSeconds = undefined;
+    state.timerLayout = undefined;
+    state.timerRotation = undefined;
+    state.timerStartMode = undefined;
     for (const reset of resetCallbacks) {
       reset();
     }

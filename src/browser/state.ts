@@ -1,5 +1,6 @@
 import { isMove, type Move } from "../cube";
 
+export type ButtonFooterSwapMode = "auto" | "off" | "on";
 export type KeyboardShortcutsMode = "auto" | "off" | "on";
 
 export interface State {
@@ -9,14 +10,25 @@ export interface State {
   algorithmTextScale: number | undefined;
   algPllCornersCollapsed: boolean | undefined;
   algPllEdgesCollapsed: boolean | undefined;
+  buttonFooterSwapMode: ButtonFooterSwapMode | undefined;
   keyboardShortcutsMode: KeyboardShortcutsMode | undefined;
   lastScramble: Move[] | undefined;
   scramblerCubeScale: number | undefined;
   scramblerTextScale: number | undefined;
   themeMode: ThemeMode | undefined;
+  timerDecimals: TimerDecimals | undefined;
+  timerHideWhileRunning: boolean | undefined;
+  timerHoldTimeSeconds: number | undefined;
+  timerLayout: TimerLayout | undefined;
+  timerRotation: TimerRotation | undefined;
+  timerStartMode: TimerStartMode | undefined;
 }
 
 export type ThemeMode = "auto" | "dark" | "light";
+export type TimerDecimals = 0 | 1 | 2 | 3;
+export type TimerLayout = "auto" | "minimal" | "pads";
+export type TimerRotation = 0 | 90 | 180 | 270;
+export type TimerStartMode = "hold" | "instant";
 
 const Keys = Object.freeze({
   algOllCornersCollapsed: "algOllCornersCollapsed",
@@ -25,11 +37,18 @@ const Keys = Object.freeze({
   algorithmTextScale: "algorithmTextScale",
   algPllCornersCollapsed: "algPllCornersCollapsed",
   algPllEdgesCollapsed: "algPllEdgesCollapsed",
+  buttonFooterSwapMode: "buttonFooterSwapMode",
   keyboardShortcutsMode: "keyboardShortcutsMode",
   lastScramble: "lastScramble",
   scramblerCubeScale: "scramblerCubeScale",
   scramblerTextScale: "scramblerTextScale",
   themeMode: "themeMode",
+  timerDecimals: "timerDecimals",
+  timerHideWhileRunning: "timerHideWhileRunning",
+  timerHoldTimeSeconds: "timerHoldTimeSeconds",
+  timerLayout: "timerLayout",
+  timerRotation: "timerRotation",
+  timerStartMode: "timerStartMode",
 } as const);
 
 type Key = keyof typeof Keys;
@@ -88,6 +107,14 @@ class StateImpl implements State {
     this.#values.algPllEdgesCollapsed.store(value);
   }
 
+  get buttonFooterSwapMode(): ButtonFooterSwapMode | undefined {
+    return this.#values.buttonFooterSwapMode.load();
+  }
+
+  set buttonFooterSwapMode(value: ButtonFooterSwapMode | undefined) {
+    this.#values.buttonFooterSwapMode.store(value);
+  }
+
   get keyboardShortcutsMode(): KeyboardShortcutsMode | undefined {
     return this.#values.keyboardShortcutsMode.load();
   }
@@ -128,6 +155,54 @@ class StateImpl implements State {
     this.#values.themeMode.store(value);
   }
 
+  get timerDecimals(): TimerDecimals | undefined {
+    return this.#values.timerDecimals.load();
+  }
+
+  set timerDecimals(value: TimerDecimals | undefined) {
+    this.#values.timerDecimals.store(value);
+  }
+
+  get timerHideWhileRunning(): boolean | undefined {
+    return this.#values.timerHideWhileRunning.load();
+  }
+
+  set timerHideWhileRunning(value: boolean | undefined) {
+    this.#values.timerHideWhileRunning.store(value);
+  }
+
+  get timerHoldTimeSeconds(): number | undefined {
+    return this.#values.timerHoldTimeSeconds.load();
+  }
+
+  set timerHoldTimeSeconds(value: number | undefined) {
+    this.#values.timerHoldTimeSeconds.store(value);
+  }
+
+  get timerLayout(): TimerLayout | undefined {
+    return this.#values.timerLayout.load();
+  }
+
+  set timerLayout(value: TimerLayout | undefined) {
+    this.#values.timerLayout.store(value);
+  }
+
+  get timerRotation(): TimerRotation | undefined {
+    return this.#values.timerRotation.load();
+  }
+
+  set timerRotation(value: TimerRotation | undefined) {
+    this.#values.timerRotation.store(value);
+  }
+
+  get timerStartMode(): TimerStartMode | undefined {
+    return this.#values.timerStartMode.load();
+  }
+
+  set timerStartMode(value: TimerStartMode | undefined) {
+    this.#values.timerStartMode.store(value);
+  }
+
   readonly #values: Readonly<{ [K in Key]: StateValue<K, Value<K>> }>;
 
   constructor(storage: Storage | undefined) {
@@ -138,6 +213,11 @@ class StateImpl implements State {
       algorithmTextScale: new StateValue(storage, Keys.algorithmTextScale, isScalePercent),
       algPllCornersCollapsed: new StateValue(storage, Keys.algPllCornersCollapsed, isBoolean),
       algPllEdgesCollapsed: new StateValue(storage, Keys.algPllEdgesCollapsed, isBoolean),
+      buttonFooterSwapMode: new StateValue(
+        storage,
+        Keys.buttonFooterSwapMode,
+        isButtonFooterSwapMode,
+      ),
       keyboardShortcutsMode: new StateValue(
         storage,
         Keys.keyboardShortcutsMode,
@@ -147,6 +227,12 @@ class StateImpl implements State {
       scramblerCubeScale: new StateValue(storage, Keys.scramblerCubeScale, isScalePercent),
       scramblerTextScale: new StateValue(storage, Keys.scramblerTextScale, isScalePercent),
       themeMode: new StateValue(storage, Keys.themeMode, isThemeMode),
+      timerDecimals: new StateValue(storage, Keys.timerDecimals, isTimerDecimals),
+      timerHideWhileRunning: new StateValue(storage, Keys.timerHideWhileRunning, isBoolean),
+      timerHoldTimeSeconds: new StateValue(storage, Keys.timerHoldTimeSeconds, isHoldTimeSeconds),
+      timerLayout: new StateValue(storage, Keys.timerLayout, isTimerLayout),
+      timerRotation: new StateValue(storage, Keys.timerRotation, isTimerRotation),
+      timerStartMode: new StateValue(storage, Keys.timerStartMode, isTimerStartMode),
     });
   }
 }
@@ -213,6 +299,14 @@ function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
+function isButtonFooterSwapMode(value: unknown): value is ButtonFooterSwapMode {
+  return ["auto", "off", "on"].includes(value as string);
+}
+
+function isHoldTimeSeconds(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 10;
+}
+
 function isKeyboardShortcutsMode(value: unknown): value is KeyboardShortcutsMode {
   return ["auto", "off", "on"].includes(value as string);
 }
@@ -227,6 +321,22 @@ function isScalePercent(value: unknown): value is number {
 
 function isThemeMode(value: unknown): value is ThemeMode {
   return ["auto", "dark", "light"].includes(value as string);
+}
+
+function isTimerDecimals(value: unknown): value is TimerDecimals {
+  return [0, 1, 2, 3].includes(value as number);
+}
+
+function isTimerLayout(value: unknown): value is TimerLayout {
+  return ["auto", "minimal", "pads"].includes(value as string);
+}
+
+function isTimerRotation(value: unknown): value is TimerRotation {
+  return [0, 90, 180, 270].includes(value as number);
+}
+
+function isTimerStartMode(value: unknown): value is TimerStartMode {
+  return ["hold", "instant"].includes(value as string);
 }
 
 export const state: State = new StateImpl(getStorage());
