@@ -237,6 +237,8 @@ function main() {
   const page = getElement(".page", HTMLElement);
   const deck = getElement("#timer-deck", HTMLElement);
   const digits = getElement("#timer-digits", HTMLElement);
+  const copyFeedback = getElement("#copy-feedback", HTMLElement);
+  const copyFeedbackLabel = getElement("#copy-feedback-label", HTMLElement);
   const padLeft = getElement("#pad-left", HTMLElement);
   const padRight = getElement("#pad-right", HTMLElement);
   const settingsDialog = getElement("#settings-dialog", HTMLDialogElement);
@@ -477,17 +479,17 @@ function main() {
   deck.addEventListener("pointerup", handleDeckUp);
   deck.addEventListener("pointercancel", handleDeckUp);
 
-  const showCopyFeedback = (isSuccess: boolean) => {
+  const showCopyFeedback = (copiedText: string, isSuccess: boolean) => {
     if (copyFeedbackTimeoutId !== undefined) {
       clearTimeout(copyFeedbackTimeoutId);
     }
-    digits.title = isSuccess ? "Copied!" : "Copy failed";
-    digits.classList.toggle("copied", isSuccess);
+    copyFeedbackLabel.textContent = isSuccess ? `Copied "${copiedText}"` : "Copy failed";
+    copyFeedback.classList.toggle("failed", !isSuccess);
+    copyFeedback.classList.add("visible");
     copyFeedbackTimeoutId = setTimeout(() => {
-      digits.title = "Click to copy time";
-      digits.classList.remove("copied");
+      copyFeedback.classList.remove("visible", "failed");
       copyFeedbackTimeoutId = undefined;
-    }, 1200);
+    }, 1500);
   };
 
   const copyDisplayedTime = async () => {
@@ -497,9 +499,9 @@ function main() {
     const text = formatTime(elapsedMs, getDecimals());
     try {
       await navigator.clipboard.writeText(text);
-      showCopyFeedback(true);
+      showCopyFeedback(text, true);
     } catch {
-      showCopyFeedback(false);
+      showCopyFeedback(text, false);
     }
   };
 

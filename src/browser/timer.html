@@ -435,15 +435,43 @@
         letter-spacing: -0.02em;
         line-height: 1;
         cursor: pointer;
-        transition: color 0.15s ease;
-      }
-
-      .timer-digits.copied {
-        color: var(--copied-color);
       }
 
       .timer-digits.hidden-run {
         color: var(--text-muted);
+      }
+
+      .copy-feedback {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border: 1px solid var(--copied-border);
+        border-radius: 7px;
+        background-color: var(--copied-bg);
+        color: var(--copied-color);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 500;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+
+      .copy-feedback.visible {
+        opacity: 1;
+      }
+
+      .copy-feedback.failed {
+        color: var(--text-muted);
+        border-color: var(--border);
+        background-color: var(--surface);
+      }
+
+      .page[data-timer-state="holding"] .copy-feedback,
+      .page[data-timer-state="armed"] .copy-feedback,
+      .page[data-timer-state="running"] .copy-feedback {
+        opacity: 0;
       }
 
       .footer-link-button {
@@ -861,6 +889,25 @@
             </div>
             <div id="timer-digits" class="timer-digits" aria-live="off" title="Click to copy time">
               0.000
+            </div>
+            <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="5" y="5" width="9" height="9" rx="1.5" />
+                <path
+                  d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"
+                />
+              </svg>
+              <span id="copy-feedback-label">Copied "0.000"</span>
             </div>
           </div>
           <div
