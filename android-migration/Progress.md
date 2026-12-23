@@ -42,7 +42,7 @@
 
 - **Branch**: `android_native` (Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
 - **Starting HEAD**: `b95a4ab` (`.gitignore: add /.agents/rules/local-* (#31)`)
-- **Current HEAD**: `0d88277` (plus following `Progress.md` update commit; ready to push & validate Milestone 2)
+- **Current HEAD**: `b186056` (plus following migration-docs update commit; ready to push & validate Milestone 2)
 - **Active M2 Worktrees (prune when starting Milestone 3)**: `worktrees/m2-kotlin-parity`, `worktrees/m2-datastore`
 - **Last Completed Milestone**: Milestone 2 (awaiting user sign-off before Milestone 3)
 - **Next Milestone**: Milestone 3 — Scrambler Screen (decisions go in `android-migration/Milestone3Decisions.md`)
@@ -50,24 +50,24 @@
 ## Milestone Checklist
 
 - [x] **Milestone 1**: Capacitor Removal, Native Gradle Scaffold & CI Cutover (`b95a4ab..cd38e97`)
-- [x] **Milestone 2**: Cube Engine (`:cube`), Dual TS/Kotlin Parity Codegen, Kotest Assertions & DataStore Persistence (`cd38e97..0d88277`)
+- [x] **Milestone 2**: Cube Engine (`:cube`), Dual TS/Kotlin Parity Codegen, Kotest Assertions & DataStore Persistence (`cd38e97..b186056`)
 - [ ] **Milestone 3**: Scrambler Screen
 - [ ] **Milestone 4**: 2-Look OLL & PLL Algorithms Screen
 - [ ] **Milestone 5**: StackMat-Inspired Solve Timer Screen
 - [ ] **Milestone 6**: Final Polish, Release Hardening & Docs
 
-## Milestone 2 Summary (`cd38e97..0d88277`)
+## Milestone 2 Summary (`cd38e97..b186056`)
 
 - **Key Deliverables**:
   - **Pure Kotlin `:cube` engine** (`Cube.kt`, `Transform.kt`, `Scrambler.kt`): immutable `CubeState` (54 stickers, single-copy `apply(Iterable<Move>)`), `CubeColor`, `Face`, `MoveAxis`, `MoveFamily`, all 36 `Move`s with notation/parsing/inverses, and 25-move axis-aware redundancy-pruning `Scrambler` matching TypeScript (`src/{cube,transform,scramble}.ts`). Zero runtime dependencies beyond Kotlin stdlib; verified zero JDK 22–25 stdlib APIs absent from `android-37.1/android.jar`.
   - **Shared TOML parity vectors & dual TS/Kotlin codegen**: 51 flat-encoded vectors in `test-vectors/cube_parity.toml` (solved + all 36 single moves + 9 classic/slice/rotation/roundtrip sequences + 5 deterministic 25-move scrambles). `scripts/codegen_parity_vectors.ts` (zero new npm deps) generates and freshness-checks (`bun run codegen:parity:check` in `.github/workflows/ci.yml`) both `test/parity_vectors.generated.test.ts` (Prettier-exact, runs in `bun test` + headless Chrome `vitest`) and `android/cube/src/test/kotlin/com/cubescrambler/cube/ParityVectorsGeneratedTest.kt` (`ktfmt`-exact, Kotest assertions). Removed `ktoml-core`, `kotlinx-serialization-core`, and `org.jetbrains.kotlin.plugin.serialization` completely from Android.
   - **Kotest `6.3.0` assertions**: Migrated all unit and instrumentation test assertions across `:cube` and `:app` to `io.kotest:kotest-assertions-core:6.3.0` (zero `org.junit.Assert` remaining).
-  - **DataStore persistence, Manual DI & Interactive Theme Selector**: `AppSettings` (18 adapted fields, `lastScramble: List<Move>?`, `timerHoldTimeMillis: Int`), `SettingsRepository` (`DataStore<Preferences>` with read/write clamping, `IOException` fallback, `ReplaceFileCorruptionHandler`, atomic `resetToDefaults()` preserving `lastScramble`), `AppContainer` (`applicationScope`, eager hot `settings` / `themeMode` `StateFlow`s, `IOException`-safe `setThemeMode`), dynamic `enableEdgeToEdge` bar contrast in `MainActivity.kt`, and interactive `Light` / `Dark` / `Auto` segmented Theme selector in the Settings bottom sheet backed by `strings.xml`.
-- **Commits (19)**: `8f27c3b..0d88277` (all fast-forward merged cleanly onto `android_native`).
+  - **DataStore persistence, Manual DI & Full-Screen Unified Settings**: `AppSettings` (18 adapted fields, `lastScramble: List<Move>?`, `timerHoldTimeMillis: Int`), `SettingsRepository` (`DataStore<Preferences>` with read/write clamping, `IOException` fallback, `ReplaceFileCorruptionHandler`, atomic `resetToDefaults()` preserving `lastScramble`), `AppContainer` (`applicationScope`, eager hot `settings` / `themeMode` `StateFlow`s, `IOException`-safe `setThemeMode`), dynamic `enableEdgeToEdge` bar contrast in `MainActivity.kt`, and a full-screen unified Material 3 `SettingsScreen.kt` (`NavHost` `"settings"` route with `TopAppBar` + Back arrow, hiding bottom `NavigationBar`, with `Light` / `Dark` / `Auto` Theme selector & About version backed by `strings.xml`).
+- **Commits (21)**: `8f27c3b..b186056` (all fast-forward merged cleanly onto `android_native`).
 - **Verified Passes**:
   - Web: `codegen:parity:check`, `check`, `test` (108/108), `test:browser` (108/108 Chrome), `lint:check`, `fmt:check`, `build:browser`, `actionlint`, `zizmor`, `ratchet` — **PASS**.
   - Android: `check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources` (Spotless, `:cube:test` 67/67, `:app:testDebugUnitTest` 13/13, `:app:lintDebug` 0 errors / 0 `UnusedResources`) — **PASS**.
-  - Emulator (`Small_Phone_API_37`): `:app:connectedDebugAndroidTest` 2/2 **PASS**, live `force-stop` DataStore persistence verified, Light & Dark Settings screenshots verified:
+  - Emulator (`Small_Phone_API_37`): `:app:connectedDebugAndroidTest` 2/2 **PASS** (`launchesOnScramblerAndSwitchesTabs`, `settingsScreenSwitchesThemeModeAndNavigatesBack`), live `force-stop` DataStore persistence verified, full-screen Light & Dark Settings screenshots verified:
     - [m2_settings_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m2_settings_light.png)
     - [m2_settings_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m2_settings_dark.png)
 
@@ -88,7 +88,7 @@
 
 ## Discovered Quirks & Verified Commands
 
-- **Compose BOM `2026.12.00` & `android-37.1`**: Compose `1.13.1` requires `compileSdk` `37.1+`. Material 3 `1.5.0` uses `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = ...)`. Pre-existing deprecation warning in `MainActivityNavigationTest.kt` for `createAndroidComposeRule` → `v2.createAndroidComposeRule` is deferred to M6.
+- **Compose BOM `2026.12.00` & `android-37.1`**: Compose `1.13.1` requires `compileSdk` `37.1+`. Pre-existing deprecation warning in `MainActivityNavigationTest.kt` for `createAndroidComposeRule` → `v2.createAndroidComposeRule` is deferred to M6.
 - **`enableEdgeToEdge` listener quirk (`activity:1.13.1`)**: `ComponentActivity.enableEdgeToEdge()` installs its hidden `onConfigurationChanged` listener only on the first call, so pass dynamic `SystemBarStyle.auto(TRANSPARENT, TRANSPARENT) { currentUseDarkTheme }` from the very first call in `onCreate` and re-invoke on theme changes.
 - **Spotless 8.12.0 API**: Use `setTrailingCommaManagementStrategy(TrailingCommaManagementStrategy.COMPLETE)`. Root `android/build.gradle.kts` applies `base` so `./android/gradlew -p android check` runs `:spotlessCheck`.
 - **Java 25 target caveats**: Do NOT use `options.release` in `:app`. Keep `:cube` off JDK 22–25 stdlib APIs absent from `android-37.1/android.jar`.
