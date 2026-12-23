@@ -175,7 +175,10 @@ function main() {
   let armTimeoutId: ReturnType<typeof setTimeout> | undefined;
   let frameId: number | undefined;
   let isSpaceHeld = false;
+  let isLeftShiftHeld = false;
+  let isRightShiftHeld = false;
   let shouldIgnoreSpaceUntilUp = false;
+  let shouldIgnoreShiftsUntilUp = false;
   let shouldIgnorePointersUntilUp = false;
 
   const activeLeftPointers = new Set<number>();
@@ -186,6 +189,9 @@ function main() {
   const shouldHideWhileRunning = (): boolean => state.timerHideWhileRunning ?? false;
   const getStartMode = (): TimerStartMode => state.timerStartMode ?? "hold";
   const getLayout = (): "minimal" | "pads" => resolveLayout(state.timerLayout ?? "auto");
+
+  const isLeftActive = () => activeLeftPointers.size > 0 || isLeftShiftHeld;
+  const isRightActive = () => activeRightPointers.size > 0 || isRightShiftHeld;
 
   const renderDigits = () => {
     if (timerState === "running" && shouldHideWhileRunning()) {
@@ -205,8 +211,8 @@ function main() {
   };
 
   const updatePadIndicators = () => {
-    padLeft.dataset["active"] = String(activeLeftPointers.size > 0);
-    padRight.dataset["active"] = String(activeRightPointers.size > 0);
+    padLeft.dataset["active"] = String(isLeftActive());
+    padRight.dataset["active"] = String(isRightActive());
   };
 
   const clearArmTimer = () => {
@@ -306,7 +312,7 @@ function main() {
       shouldIgnorePointersUntilUp = true;
       return;
     }
-    if (activeLeftPointers.size > 0 && activeRightPointers.size > 0) {
+    if (isLeftActive() && isRightActive()) {
       beginHolding();
     }
   };
@@ -316,10 +322,10 @@ function main() {
     targetSet.delete(event.pointerId);
     updatePadIndicators();
 
-    if (activeLeftPointers.size === 0 && activeRightPointers.size === 0) {
+    if (!isLeftActive() && !isRightActive()) {
       shouldIgnorePointersUntilUp = false;
     }
-    if (activeLeftPointers.size === 0 || activeRightPointers.size === 0) {
+    if (!isLeftActive() || !isRightActive()) {
       releaseHold();
     }
   };
@@ -464,6 +470,52 @@ function main() {
       stopTimer();
       if (event.code === "Space") {
         shouldIgnoreSpaceUntilUp = true;
+      } else if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
+        if (event.code === "ShiftLeft") {
+          isLeftShiftHeld = true;
+        } else {
+          isRightShiftHeld = true;
+        }
+        shouldIgnoreShiftsUntilUp = true;
+        updatePadIndicators();
+      }
+      return;
+    }
+
+    if (
+      (event.code === "ShiftLeft" || event.code === "ShiftRight") &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      if (event.repeat) {
+        return;
+      }
+      if (event.code === "ShiftLeft") {
+        isLeftShiftHeld = true;
+      } else {
+        isRightShiftHeld = true;
+      }
+      updatePadIndicators();
+
+      if (shouldIgnoreShiftsUntilUp) {
+        return;
+      }
+
+      if (getLayout() === "pads") {
+        if (getStartMode() === "instant") {
+          startTimer();
+          shouldIgnoreShiftsUntilUp = true;
+          return;
+        }
+        if (isLeftActive() && isRightActive()) {
+          beginHolding();
+        }
+      } else {
+        beginHolding();
+        if (getStartMode() === "instant") {
+          shouldIgnoreShiftsUntilUp = true;
+        }
       }
       return;
     }
@@ -521,15 +573,60 @@ function main() {
   });
 
   document.addEventListener("keyup", event => {
-    if (event.code !== "Space") {
+    if (event.code === "Space") {
+      isSpaceHeld = false;
+      if (shouldIgnoreSpaceUntilUp) {
+        shouldIgnoreSpaceUntilUp = false;
+        return;
+      }
+      releaseHold();
       return;
     }
+
+    if (!(event.code === "ShiftLeft" || event.code === "ShiftRight")) {
+      return;
+    }
+
+    if (event.code === "ShiftLeft") {
+      isLeftShiftHeld = false;
+    } else {
+      isRightShiftHeld = false;
+    }
+    updatePadIndicators();
+
+    if (shouldIgnoreShiftsUntilUp) {
+      if (!isLeftShiftHeld && !isRightShiftHeld) {
+        shouldIgnoreShiftsUntilUp = false;
+      }
+      return;
+    }
+
+    if (getLayout() === "pads") {
+      if (!isLeftActive() || !isRightActive()) {
+        releaseHold();
+      }
+    } else if (!isLeftShiftHeld && !isRightShiftHeld) {
+      releaseHold();
+    }
+  });
+
+  globalThis.addEventListener("blur", () => {
     isSpaceHeld = false;
-    if (shouldIgnoreSpaceUntilUp) {
-      shouldIgnoreSpaceUntilUp = false;
+    isLeftShiftHeld = false;
+    isRightShiftHeld = false;
+    shouldIgnoreSpaceUntilUp = false;
+    shouldIgnoreShiftsUntilUp = false;
+    shouldIgnorePointersUntilUp = false;
+    activeLeftPointers.clear();
+    activeRightPointers.clear();
+    activeDeckPointers.clear();
+    updatePadIndicators();
+    if (!(timerState === "holding" || timerState === "armed")) {
       return;
     }
-    releaseHold();
+
+    clearArmTimer();
+    setTimerState("idle");
   });
 
   renderDigits();

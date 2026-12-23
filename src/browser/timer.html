@@ -696,6 +696,13 @@
         outline-offset: 2px;
       }
 
+      .shortcut-keys {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
       .shortcuts-list {
         display: flex;
         flex-direction: column;
@@ -943,7 +950,7 @@
       <div class="shortcuts-list">
         <div class="shortcut-item">
           <span>Start / stop timer</span>
-          <kbd>Space</kbd>
+          <span class="shortcut-keys"><kbd>Space</kbd><kbd>Shift</kbd></span>
         </div>
         <div class="shortcut-item">
           <span>Go to scrambler page</span>
