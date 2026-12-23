@@ -225,6 +225,7 @@
       }
 
       .timer-deck {
+        position: relative;
         width: 100%;
         background-color: var(--surface);
         border: 1px solid var(--border);
@@ -440,17 +441,19 @@
       }
 
       #copy-button {
+        position: absolute;
+        top: 12px;
+        right: 12px;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 5px 10px;
-        border: 1px solid var(--border);
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 1px solid transparent;
         border-radius: 7px;
-        background-color: var(--surface);
+        background-color: transparent;
         color: var(--text-muted);
-        font-family: inherit;
-        font-size: 0.78rem;
-        font-weight: 500;
         cursor: pointer;
         transition:
           color 0.15s ease,
@@ -461,8 +464,7 @@
 
       #copy-button:hover {
         color: var(--text);
-        border-color: var(--border-strong);
-        background-color: var(--button-hover-bg);
+        background-color: rgba(128, 128, 128, 0.12);
       }
 
       #copy-button.copied {
@@ -880,6 +882,24 @@
 
       <section class="timer-stage" aria-label="Solve timer">
         <div id="timer-deck" class="timer-deck">
+          <button id="copy-button" type="button" aria-label="Copy time" title="Copy time">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="5" width="9" height="9" rx="1.5" />
+              <path
+                d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"
+              />
+            </svg>
+          </button>
           <div
             id="pad-left"
             class="hand-pad"
@@ -897,25 +917,6 @@
               <span class="led led-green"></span>
             </div>
             <div id="timer-digits" class="timer-digits" aria-live="off">0.000</div>
-            <button id="copy-button" type="button" aria-label="Copy time">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="5" y="5" width="9" height="9" rx="1.5" />
-                <path
-                  d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"
-                />
-              </svg>
-              <span id="copy-button-label">Copy</span>
-            </button>
           </div>
           <div
             id="pad-right"

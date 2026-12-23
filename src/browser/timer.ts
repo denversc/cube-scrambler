@@ -238,7 +238,6 @@ function main() {
   const deck = getElement("#timer-deck", HTMLElement);
   const digits = getElement("#timer-digits", HTMLElement);
   const copyButton = getElement("#copy-button", HTMLButtonElement);
-  const copyButtonLabel = getElement("#copy-button-label", HTMLElement);
   const padLeft = getElement("#pad-left", HTMLElement);
   const padRight = getElement("#pad-right", HTMLElement);
   const settingsDialog = getElement("#settings-dialog", HTMLDialogElement);
@@ -479,14 +478,17 @@ function main() {
   deck.addEventListener("pointerup", handleDeckUp);
   deck.addEventListener("pointercancel", handleDeckUp);
 
-  const showCopyFeedback = (label: string, isSuccess: boolean) => {
+  const showCopyFeedback = (isSuccess: boolean) => {
     if (copyFeedbackTimeoutId !== undefined) {
       clearTimeout(copyFeedbackTimeoutId);
     }
-    copyButtonLabel.textContent = label;
+    const label = isSuccess ? "Copied!" : "Failed";
+    copyButton.setAttribute("aria-label", label);
+    copyButton.title = label;
     copyButton.classList.toggle("copied", isSuccess);
     copyFeedbackTimeoutId = setTimeout(() => {
-      copyButtonLabel.textContent = "Copy";
+      copyButton.setAttribute("aria-label", "Copy time");
+      copyButton.title = "Copy time";
       copyButton.classList.remove("copied");
       copyFeedbackTimeoutId = undefined;
     }, 1500);
@@ -496,9 +498,9 @@ function main() {
     const text = formatTime(elapsedMs, getDecimals());
     try {
       await navigator.clipboard.writeText(text);
-      showCopyFeedback("Copied!", true);
+      showCopyFeedback(true);
     } catch {
-      showCopyFeedback("Failed", false);
+      showCopyFeedback(false);
     }
   };
 
