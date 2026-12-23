@@ -190,7 +190,8 @@ function main() {
 
   const renderDigits = () => {
     if (timerState === "running" && shouldHideWhileRunning()) {
-      digits.textContent = "Running…";
+      const decimals = getDecimals();
+      digits.textContent = decimals === 0 ? "-" : `-.${"-".repeat(decimals)}`;
       digits.classList.add("hidden-run");
       return;
     }
