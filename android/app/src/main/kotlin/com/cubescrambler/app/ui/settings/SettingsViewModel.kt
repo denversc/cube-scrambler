@@ -8,6 +8,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.cubescrambler.app.data.AppSettings
 import com.cubescrambler.app.data.SettingsRepository
+import com.cubescrambler.app.data.TimerLayout
+import com.cubescrambler.app.data.TimerRotation
+import com.cubescrambler.app.data.TimerStartMode
 import com.cubescrambler.app.ui.theme.ThemeMode
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -75,6 +78,58 @@ class SettingsViewModel(
   fun setAlgorithmTextScale(scale: Int) {
     enqueueWrite("Failed to persist algorithm text scale") {
       settingsRepository.setAlgorithmTextScale(scale)
+    }
+  }
+
+  fun setTimerStartMode(mode: TimerStartMode) {
+    enqueueWrite("Failed to persist timer start mode") {
+      settingsRepository.setTimerStartMode(mode)
+    }
+  }
+
+  fun setTimerHoldTimeMillis(millis: Int) {
+    val clamped =
+      millis.coerceIn(
+        AppSettings.MIN_TIMER_HOLD_TIME_MILLIS,
+        AppSettings.MAX_TIMER_HOLD_TIME_MILLIS,
+      )
+    enqueueWrite("Failed to persist timer hold time") {
+      settingsRepository.setTimerHoldTimeMillis(clamped)
+    }
+  }
+
+  fun setTimerLayout(layout: TimerLayout) {
+    enqueueWrite("Failed to persist timer layout") { settingsRepository.setTimerLayout(layout) }
+  }
+
+  fun setTimerRotation(rotation: TimerRotation) {
+    enqueueWrite("Failed to persist timer rotation") {
+      settingsRepository.setTimerRotation(rotation)
+    }
+  }
+
+  fun setTimerDecimals(decimals: Int) {
+    val clamped = decimals.coerceIn(AppSettings.MIN_TIMER_DECIMALS, AppSettings.MAX_TIMER_DECIMALS)
+    enqueueWrite("Failed to persist timer decimals") {
+      settingsRepository.setTimerDecimals(clamped)
+    }
+  }
+
+  fun setTimerHideWhileRunning(hide: Boolean) {
+    enqueueWrite("Failed to persist timer hide-while-running setting") {
+      settingsRepository.setTimerHideWhileRunning(hide)
+    }
+  }
+
+  fun setTimerKeepScreenOn(keepScreenOn: Boolean) {
+    enqueueWrite("Failed to persist timer keep-screen-on setting") {
+      settingsRepository.setTimerKeepScreenOn(keepScreenOn)
+    }
+  }
+
+  fun setTimerHapticsEnabled(enabled: Boolean) {
+    enqueueWrite("Failed to persist timer haptics setting") {
+      settingsRepository.setTimerHapticsEnabled(enabled)
     }
   }
 

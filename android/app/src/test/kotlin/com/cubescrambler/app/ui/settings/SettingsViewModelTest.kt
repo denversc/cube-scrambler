@@ -13,7 +13,9 @@ import com.cubescrambler.app.data.TimerLayout
 import com.cubescrambler.app.data.TimerRotation
 import com.cubescrambler.app.data.TimerStartMode
 import com.cubescrambler.app.ui.components.snapScaleToStep
+import com.cubescrambler.app.ui.components.stepDownHoldTimeMillis
 import com.cubescrambler.app.ui.components.stepDownScale
+import com.cubescrambler.app.ui.components.stepUpHoldTimeMillis
 import com.cubescrambler.app.ui.components.stepUpScale
 import com.cubescrambler.app.ui.theme.ThemeMode
 import com.cubescrambler.cube.Move
@@ -161,6 +163,36 @@ class SettingsViewModelTest {
 
     stepUpScale(60) shouldBe 75
     stepUpScale(110) shouldBe 125
+  }
+
+  @Test
+  fun stepDownHoldTimeMillisDecrementsByOneHundredMillisAndClamps() {
+    stepDownHoldTimeMillis(-500) shouldBe 0
+    stepDownHoldTimeMillis(0) shouldBe 0
+    stepDownHoldTimeMillis(100) shouldBe 0
+    stepDownHoldTimeMillis(800) shouldBe 700
+    stepDownHoldTimeMillis(1_000) shouldBe 900
+    stepDownHoldTimeMillis(10_000) shouldBe 9_900
+    stepDownHoldTimeMillis(12_000) shouldBe 9_900
+
+    stepDownHoldTimeMillis(850) shouldBe 800
+    stepDownHoldTimeMillis(150) shouldBe 100
+    stepDownHoldTimeMillis(50) shouldBe 0
+  }
+
+  @Test
+  fun stepUpHoldTimeMillisIncrementsByOneHundredMillisAndClamps() {
+    stepUpHoldTimeMillis(-500) shouldBe 100
+    stepUpHoldTimeMillis(0) shouldBe 100
+    stepUpHoldTimeMillis(100) shouldBe 200
+    stepUpHoldTimeMillis(800) shouldBe 900
+    stepUpHoldTimeMillis(9_900) shouldBe 10_000
+    stepUpHoldTimeMillis(10_000) shouldBe 10_000
+    stepUpHoldTimeMillis(12_000) shouldBe 10_000
+
+    stepUpHoldTimeMillis(50) shouldBe 100
+    stepUpHoldTimeMillis(850) shouldBe 900
+    stepUpHoldTimeMillis(9_950) shouldBe 10_000
   }
 
   @Test
@@ -485,5 +517,138 @@ class SettingsViewModelTest {
       advanceUntilIdle()
 
       repository.settings.first().themeMode shouldBe ThemeMode.DARK
+    }
+
+  @Test
+  fun timerMutatorsPersistAllEightSettings() =
+    runTest(mainDispatcher) {
+      val repository = SettingsRepository(InMemoryDataStore())
+      val errors = mutableListOf<Pair<String, IOException>>()
+      val viewModel = SettingsViewModel(repository, onError = { msg, e -> errors += msg to e })
+      val collectJob =
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+          viewModel.settings.collect {}
+        }
+
+      viewModel.setTimerStartMode(TimerStartMode.INSTANT)
+      viewModel.setTimerHoldTimeMillis(1_500)
+      viewModel.setTimerLayout(TimerLayout.MINIMAL)
+      viewModel.setTimerRotation(TimerRotation.DEG_270)
+      viewModel.setTimerDecimals(2)
+      viewModel.setTimerHideWhileRunning(true)
+      viewModel.setTimerKeepScreenOn(false)
+      viewModel.setTimerHapticsEnabled(false)
+      advanceUntilIdle()
+
+      val persisted = repository.settings.first()
+      persisted.timerStartMode shouldBe TimerStartMode.INSTANT
+      persisted.timerHoldTimeMillis shouldBe 1_500
+      persisted.timerLayout shouldBe TimerLayout.MINIMAL
+      persisted.timerRotation shouldBe TimerRotation.DEG_270
+      persisted.timerDecimals shouldBe 2
+      persisted.timerHideWhileRunning shouldBe true
+      persisted.timerKeepScreenOn shouldBe false
+      persisted.timerHapticsEnabled shouldBe false
+      viewModel.settings.value shouldBe persisted
+      errors.shouldBeEmpty()
+      collectJob.cancel()
+    }
+
+  @Test
+  fun timerMutatorsClampHoldTimeAndDecimals() =
+    runTest(mainDispatcher) {
+      val repository = SettingsRepository(InMemoryDataStore())
+      val errors = mutableListOf<Pair<String, IOException>>()
+      val viewModel = SettingsViewModel(repository, onError = { msg, e -> errors += msg to e })
+      val collectJob =
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+          viewModel.settings.collect {}
+        }
+
+      viewModel.setTimerHoldTimeMillis(AppSettings.MIN_TIMER_HOLD_TIME_MILLIS - 100)
+      viewModel.setTimerDecimals(AppSettings.MIN_TIMER_DECIMALS - 1)
+      advanceUntilIdle()
+
+      repository.settings.first().timerHoldTimeMillis shouldBe
+        AppSettings.MIN_TIMER_HOLD_TIME_MILLIS
+      repository.settings.first().timerDecimals shouldBe AppSettings.MIN_TIMER_DECIMALS
+
+      viewModel.setTimerHoldTimeMillis(AppSettings.MAX_TIMER_HOLD_TIME_MILLIS + 500)
+      viewModel.setTimerDecimals(AppSettings.MAX_TIMER_DECIMALS + 2)
+      advanceUntilIdle()
+
+      repository.settings.first().timerHoldTimeMillis shouldBe
+        AppSettings.MAX_TIMER_HOLD_TIME_MILLIS
+      repository.settings.first().timerDecimals shouldBe AppSettings.MAX_TIMER_DECIMALS
+
+      viewModel.setTimerHoldTimeMillis(0)
+      viewModel.setTimerDecimals(0)
+      advanceUntilIdle()
+
+      repository.settings.first().timerHoldTimeMillis shouldBe 0
+      repository.settings.first().timerDecimals shouldBe 0
+      viewModel.settings.value.timerHoldTimeMillis shouldBe 0
+      viewModel.settings.value.timerDecimals shouldBe 0
+      errors.shouldBeEmpty()
+      collectJob.cancel()
+    }
+
+  @Test
+  fun resetToDefaultsAndUndoResetRestoreCustomizedTimerSettings() =
+    runTest(mainDispatcher) {
+      val repository = SettingsRepository(InMemoryDataStore())
+      val scramble = listOf(Move.R, Move.U, Move.R_PRIME, Move.U_PRIME)
+      repository.setLastScramble(scramble)
+      val viewModel = SettingsViewModel(repository, onError = { _, e -> throw e })
+
+      viewModel.setTimerStartMode(TimerStartMode.INSTANT)
+      viewModel.setTimerHoldTimeMillis(300)
+      viewModel.setTimerLayout(TimerLayout.MINIMAL)
+      viewModel.setTimerRotation(TimerRotation.DEG_90)
+      viewModel.setTimerDecimals(1)
+      viewModel.setTimerHideWhileRunning(true)
+      viewModel.setTimerKeepScreenOn(false)
+      viewModel.setTimerHapticsEnabled(false)
+      advanceUntilIdle()
+
+      viewModel.resetToDefaults()
+      advanceUntilIdle()
+
+      val afterReset = repository.settings.first()
+      afterReset shouldBe AppSettings(lastScramble = scramble)
+
+      viewModel.undoReset()
+      advanceUntilIdle()
+
+      val afterUndo = repository.settings.first()
+      afterUndo.timerStartMode shouldBe TimerStartMode.INSTANT
+      afterUndo.timerHoldTimeMillis shouldBe 300
+      afterUndo.timerLayout shouldBe TimerLayout.MINIMAL
+      afterUndo.timerRotation shouldBe TimerRotation.DEG_90
+      afterUndo.timerDecimals shouldBe 1
+      afterUndo.timerHideWhileRunning shouldBe true
+      afterUndo.timerKeepScreenOn shouldBe false
+      afterUndo.timerHapticsEnabled shouldBe false
+      afterUndo.lastScramble shouldBe scramble
+    }
+
+  @Test
+  fun timerMutatorsReportIoExceptionsViaOnError() =
+    runTest(mainDispatcher) {
+      val repository = SettingsRepository(InMemoryDataStore(failWrites = true))
+      val errors = mutableListOf<Pair<String, IOException>>()
+      val viewModel = SettingsViewModel(repository, onError = { msg, e -> errors += msg to e })
+
+      viewModel.setTimerStartMode(TimerStartMode.INSTANT)
+      viewModel.setTimerHoldTimeMillis(500)
+      viewModel.setTimerLayout(TimerLayout.MINIMAL)
+      viewModel.setTimerRotation(TimerRotation.DEG_180)
+      viewModel.setTimerDecimals(2)
+      viewModel.setTimerHideWhileRunning(true)
+      viewModel.setTimerKeepScreenOn(false)
+      viewModel.setTimerHapticsEnabled(false)
+      advanceUntilIdle()
+
+      errors shouldHaveSize 8
     }
 }
