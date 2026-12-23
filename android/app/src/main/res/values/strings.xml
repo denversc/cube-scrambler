@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cube Scrambler</string>
+    <string name="nav_scrambler">Scrambler</string>
+    <string name="nav_algorithms">Algorithms</string>
+    <string name="nav_timer">Timer</string>
+    <string name="settings">Settings</string>
+    <string name="version_label">Cube Scrambler v%1$s</string>
+    <string name="scrambler_placeholder_subtitle">Scramble generator coming soon.</string>
+    <string name="algorithms_placeholder_subtitle">Algorithm library coming soon.</string>
+    <string name="timer_placeholder_subtitle">Solve timer coming soon.</string>
+    <string name="settings_placeholder_subtitle">Preferences and theme controls coming soon.</string>
+</resources>
