@@ -300,8 +300,10 @@ function main() {
     updatePadIndicators();
 
     if (timerState === "running") {
-      stopTimer();
-      shouldIgnorePointersUntilUp = true;
+      if (isLeftActive() && isRightActive()) {
+        stopTimer();
+        shouldIgnorePointersUntilUp = true;
+      }
       return;
     }
     if (shouldIgnorePointersUntilUp) {
@@ -464,20 +466,26 @@ function main() {
       return;
     }
 
-    // Any key stops a running solve immediately, regardless of shortcuts setting.
+    // Any key stops a running solve immediately, except Shift in Pads mode requires both.
     if (timerState === "running") {
       event.preventDefault();
-      stopTimer();
-      if (event.code === "Space") {
-        shouldIgnoreSpaceUntilUp = true;
-      } else if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
+      if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
         if (event.code === "ShiftLeft") {
           isLeftShiftHeld = true;
         } else {
           isRightShiftHeld = true;
         }
-        shouldIgnoreShiftsUntilUp = true;
         updatePadIndicators();
+        if (getLayout() === "pads" && !(isLeftActive() && isRightActive())) {
+          return;
+        }
+        stopTimer();
+        shouldIgnoreShiftsUntilUp = true;
+        return;
+      }
+      stopTimer();
+      if (event.code === "Space") {
+        shouldIgnoreSpaceUntilUp = true;
       }
       return;
     }
