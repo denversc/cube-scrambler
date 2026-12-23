@@ -18,6 +18,7 @@ kotlin {
 
 dependencies {
   testImplementation(libs.junit)
+  testImplementation(libs.kotest.assertions.core)
   testImplementation(libs.kotlinx.serialization.core)
   testImplementation(libs.ktoml.core)
 }

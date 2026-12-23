@@ -88,10 +88,12 @@ dependencies {
   implementation(libs.androidx.compose.material.icons.extended)
 
   testImplementation(libs.junit)
+  testImplementation(libs.kotest.assertions.core)
   testImplementation(libs.kotlinx.coroutines.test)
 
   androidTestImplementation(libs.androidx.test.ext.junit)
   androidTestImplementation(libs.androidx.espresso.core)
+  androidTestImplementation(libs.kotest.assertions.core)
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 

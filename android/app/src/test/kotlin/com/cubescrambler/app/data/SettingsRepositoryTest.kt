@@ -7,16 +7,16 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import com.cubescrambler.app.ui.theme.ThemeMode
 import com.cubescrambler.cube.Move
+import io.kotest.matchers.booleans.shouldBeFalse
+import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -36,24 +36,24 @@ class SettingsRepositoryTest {
 
     val settings = repository.settings.first()
 
-    assertEquals(ThemeMode.SYSTEM, settings.themeMode)
-    assertNull(settings.lastScramble)
-    assertEquals(100, settings.scramblerTextScale)
-    assertEquals(100, settings.scramblerCubeScale)
-    assertEquals(100, settings.algorithmCubeScale)
-    assertEquals(100, settings.algorithmTextScale)
-    assertFalse(settings.algOllEdgesCollapsed)
-    assertFalse(settings.algOllCornersCollapsed)
-    assertFalse(settings.algPllCornersCollapsed)
-    assertFalse(settings.algPllEdgesCollapsed)
-    assertEquals(TimerStartMode.HOLD, settings.timerStartMode)
-    assertEquals(800, settings.timerHoldTimeMillis)
-    assertEquals(TimerLayout.AUTO, settings.timerLayout)
-    assertEquals(TimerRotation.DEG_0, settings.timerRotation)
-    assertEquals(3, settings.timerDecimals)
-    assertFalse(settings.timerHideWhileRunning)
-    assertTrue(settings.timerKeepScreenOn)
-    assertTrue(settings.timerHapticsEnabled)
+    settings.themeMode shouldBe ThemeMode.SYSTEM
+    settings.lastScramble.shouldBeNull()
+    settings.scramblerTextScale shouldBe 100
+    settings.scramblerCubeScale shouldBe 100
+    settings.algorithmCubeScale shouldBe 100
+    settings.algorithmTextScale shouldBe 100
+    settings.algOllEdgesCollapsed.shouldBeFalse()
+    settings.algOllCornersCollapsed.shouldBeFalse()
+    settings.algPllCornersCollapsed.shouldBeFalse()
+    settings.algPllEdgesCollapsed.shouldBeFalse()
+    settings.timerStartMode shouldBe TimerStartMode.HOLD
+    settings.timerHoldTimeMillis shouldBe 800
+    settings.timerLayout shouldBe TimerLayout.AUTO
+    settings.timerRotation shouldBe TimerRotation.DEG_0
+    settings.timerDecimals shouldBe 3
+    settings.timerHideWhileRunning.shouldBeFalse()
+    settings.timerKeepScreenOn.shouldBeTrue()
+    settings.timerHapticsEnabled.shouldBeTrue()
   }
 
   @Test
@@ -83,7 +83,7 @@ class SettingsRepositoryTest {
     repository.setTimerHapticsEnabled(false)
 
     val settings = repository.settings.first()
-    assertEquals(
+    settings shouldBe
       AppSettings(
         themeMode = ThemeMode.DARK,
         lastScramble = scramble,
@@ -103,13 +103,11 @@ class SettingsRepositoryTest {
         timerHideWhileRunning = true,
         timerKeepScreenOn = false,
         timerHapticsEnabled = false,
-      ),
-      settings,
-    )
+      )
 
     val raw = dataStore.data.first()
-    assertEquals("R U' F2 M' E2 x z'", raw[SettingsRepository.Keys.LAST_SCRAMBLE])
-    assertEquals(270, raw[SettingsRepository.Keys.TIMER_ROTATION])
+    raw[SettingsRepository.Keys.LAST_SCRAMBLE] shouldBe "R U' F2 M' E2 x z'"
+    raw[SettingsRepository.Keys.TIMER_ROTATION] shouldBe 270
   }
 
   @Test
@@ -125,25 +123,21 @@ class SettingsRepositoryTest {
     repository.setTimerDecimals(-1)
 
     val lowRaw = dataStore.data.first()
-    assertEquals(AppSettings.MIN_SCALE, lowRaw[SettingsRepository.Keys.SCRAMBLER_TEXT_SCALE])
-    assertEquals(AppSettings.MAX_SCALE, lowRaw[SettingsRepository.Keys.SCRAMBLER_CUBE_SCALE])
-    assertEquals(AppSettings.MIN_SCALE, lowRaw[SettingsRepository.Keys.ALGORITHM_CUBE_SCALE])
-    assertEquals(AppSettings.MAX_SCALE, lowRaw[SettingsRepository.Keys.ALGORITHM_TEXT_SCALE])
-    assertEquals(
-      AppSettings.MIN_TIMER_HOLD_TIME_MILLIS,
-      lowRaw[SettingsRepository.Keys.TIMER_HOLD_TIME_MILLIS],
-    )
-    assertEquals(AppSettings.MIN_TIMER_DECIMALS, lowRaw[SettingsRepository.Keys.TIMER_DECIMALS])
+    lowRaw[SettingsRepository.Keys.SCRAMBLER_TEXT_SCALE] shouldBe AppSettings.MIN_SCALE
+    lowRaw[SettingsRepository.Keys.SCRAMBLER_CUBE_SCALE] shouldBe AppSettings.MAX_SCALE
+    lowRaw[SettingsRepository.Keys.ALGORITHM_CUBE_SCALE] shouldBe AppSettings.MIN_SCALE
+    lowRaw[SettingsRepository.Keys.ALGORITHM_TEXT_SCALE] shouldBe AppSettings.MAX_SCALE
+    lowRaw[SettingsRepository.Keys.TIMER_HOLD_TIME_MILLIS] shouldBe
+      AppSettings.MIN_TIMER_HOLD_TIME_MILLIS
+    lowRaw[SettingsRepository.Keys.TIMER_DECIMALS] shouldBe AppSettings.MIN_TIMER_DECIMALS
 
     repository.setTimerHoldTimeMillis(25_000)
     repository.setTimerDecimals(9)
 
     val highRaw = dataStore.data.first()
-    assertEquals(
-      AppSettings.MAX_TIMER_HOLD_TIME_MILLIS,
-      highRaw[SettingsRepository.Keys.TIMER_HOLD_TIME_MILLIS],
-    )
-    assertEquals(AppSettings.MAX_TIMER_DECIMALS, highRaw[SettingsRepository.Keys.TIMER_DECIMALS])
+    highRaw[SettingsRepository.Keys.TIMER_HOLD_TIME_MILLIS] shouldBe
+      AppSettings.MAX_TIMER_HOLD_TIME_MILLIS
+    highRaw[SettingsRepository.Keys.TIMER_DECIMALS] shouldBe AppSettings.MAX_TIMER_DECIMALS
   }
 
   @Test
@@ -160,12 +154,12 @@ class SettingsRepositoryTest {
 
     val repository = SettingsRepository(dataStore)
     val high = repository.settings.first()
-    assertEquals(AppSettings.MIN_SCALE, high.scramblerTextScale)
-    assertEquals(AppSettings.MAX_SCALE, high.scramblerCubeScale)
-    assertEquals(AppSettings.MIN_SCALE, high.algorithmCubeScale)
-    assertEquals(AppSettings.MAX_SCALE, high.algorithmTextScale)
-    assertEquals(AppSettings.MAX_TIMER_HOLD_TIME_MILLIS, high.timerHoldTimeMillis)
-    assertEquals(AppSettings.MAX_TIMER_DECIMALS, high.timerDecimals)
+    high.scramblerTextScale shouldBe AppSettings.MIN_SCALE
+    high.scramblerCubeScale shouldBe AppSettings.MAX_SCALE
+    high.algorithmCubeScale shouldBe AppSettings.MIN_SCALE
+    high.algorithmTextScale shouldBe AppSettings.MAX_SCALE
+    high.timerHoldTimeMillis shouldBe AppSettings.MAX_TIMER_HOLD_TIME_MILLIS
+    high.timerDecimals shouldBe AppSettings.MAX_TIMER_DECIMALS
 
     dataStore.edit { prefs ->
       prefs[SettingsRepository.Keys.TIMER_HOLD_TIME_MILLIS] = -1
@@ -173,8 +167,8 @@ class SettingsRepositoryTest {
     }
 
     val low = repository.settings.first()
-    assertEquals(AppSettings.MIN_TIMER_HOLD_TIME_MILLIS, low.timerHoldTimeMillis)
-    assertEquals(AppSettings.MIN_TIMER_DECIMALS, low.timerDecimals)
+    low.timerHoldTimeMillis shouldBe AppSettings.MIN_TIMER_HOLD_TIME_MILLIS
+    low.timerDecimals shouldBe AppSettings.MIN_TIMER_DECIMALS
   }
 
   @Test
@@ -190,14 +184,14 @@ class SettingsRepositoryTest {
 
     val repository = SettingsRepository(dataStore)
     val invalid = repository.settings.first()
-    assertEquals(ThemeMode.SYSTEM, invalid.themeMode)
-    assertEquals(TimerStartMode.HOLD, invalid.timerStartMode)
-    assertEquals(TimerLayout.AUTO, invalid.timerLayout)
-    assertEquals(TimerRotation.DEG_0, invalid.timerRotation)
-    assertNull(invalid.lastScramble)
+    invalid.themeMode shouldBe ThemeMode.SYSTEM
+    invalid.timerStartMode shouldBe TimerStartMode.HOLD
+    invalid.timerLayout shouldBe TimerLayout.AUTO
+    invalid.timerRotation shouldBe TimerRotation.DEG_0
+    invalid.lastScramble.shouldBeNull()
 
     dataStore.edit { prefs -> prefs[SettingsRepository.Keys.LAST_SCRAMBLE] = "   \t  " }
-    assertNull(repository.settings.first().lastScramble)
+    repository.settings.first().lastScramble.shouldBeNull()
   }
 
   @Test
@@ -206,18 +200,18 @@ class SettingsRepositoryTest {
     val repository = SettingsRepository(dataStore)
 
     repository.setLastScramble(listOf(Move.R, Move.U))
-    assertEquals(listOf(Move.R, Move.U), repository.settings.first().lastScramble)
+    repository.settings.first().lastScramble shouldBe listOf(Move.R, Move.U)
 
     repository.setLastScramble(null)
-    assertNull(repository.settings.first().lastScramble)
-    assertFalse(dataStore.data.first().contains(SettingsRepository.Keys.LAST_SCRAMBLE))
+    repository.settings.first().lastScramble.shouldBeNull()
+    dataStore.data.first().contains(SettingsRepository.Keys.LAST_SCRAMBLE).shouldBeFalse()
 
     repository.setLastScramble(listOf(Move.L2))
-    assertEquals(listOf(Move.L2), repository.settings.first().lastScramble)
+    repository.settings.first().lastScramble shouldBe listOf(Move.L2)
 
     repository.setLastScramble(emptyList())
-    assertNull(repository.settings.first().lastScramble)
-    assertFalse(dataStore.data.first().contains(SettingsRepository.Keys.LAST_SCRAMBLE))
+    repository.settings.first().lastScramble.shouldBeNull()
+    dataStore.data.first().contains(SettingsRepository.Keys.LAST_SCRAMBLE).shouldBeFalse()
   }
 
   @Test
@@ -247,7 +241,7 @@ class SettingsRepositoryTest {
 
     repository.resetToDefaults()
 
-    assertEquals(AppSettings(lastScramble = scramble), repository.settings.first())
+    repository.settings.first() shouldBe AppSettings(lastScramble = scramble)
   }
 
   @Test
@@ -262,15 +256,15 @@ class SettingsRepositoryTest {
       }
 
     val repository = SettingsRepository(failingDataStore)
-    assertEquals(AppSettings(), repository.settings.first())
+    repository.settings.first() shouldBe AppSettings()
   }
 
   @Test
   fun timerRotationFromDegreesOrDefaultMapsAllValidAngles() {
-    assertEquals(TimerRotation.DEG_0, TimerRotation.fromDegreesOrDefault(0))
-    assertEquals(TimerRotation.DEG_90, TimerRotation.fromDegreesOrDefault(90))
-    assertEquals(TimerRotation.DEG_180, TimerRotation.fromDegreesOrDefault(180))
-    assertEquals(TimerRotation.DEG_270, TimerRotation.fromDegreesOrDefault(270))
-    assertEquals(TimerRotation.DEG_0, TimerRotation.fromDegreesOrDefault(360))
+    TimerRotation.fromDegreesOrDefault(0) shouldBe TimerRotation.DEG_0
+    TimerRotation.fromDegreesOrDefault(90) shouldBe TimerRotation.DEG_90
+    TimerRotation.fromDegreesOrDefault(180) shouldBe TimerRotation.DEG_180
+    TimerRotation.fromDegreesOrDefault(270) shouldBe TimerRotation.DEG_270
+    TimerRotation.fromDegreesOrDefault(360) shouldBe TimerRotation.DEG_0
   }
 }

@@ -2,21 +2,22 @@ package com.cubescrambler.app
 
 import com.cubescrambler.app.ui.theme.CubeStickerColors
 import com.cubescrambler.cube.CubeState
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotBeBlank
 import org.junit.Test
 
 class AppSmokeTest {
   @Test
   fun appMetadataAndDestinationsAreConfigured() {
-    assertEquals("com.cubescrambler.app", BuildConfig.APPLICATION_ID)
-    assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
-    assertTrue(BuildConfig.VERSION_CODE > 0)
-    assertTrue(CubeState.solved().isSolved())
-    assertEquals(
-      listOf("scrambler", "algorithms", "timer"),
-      AppDestination.entries.map { it.route },
-    )
+    BuildConfig.APPLICATION_ID shouldBe "com.cubescrambler.app"
+    BuildConfig.VERSION_NAME.shouldNotBeBlank()
+    BuildConfig.VERSION_CODE shouldBeGreaterThan 0
+    CubeState.solved().isSolved().shouldBeTrue()
+    AppDestination.entries.map { it.route }.shouldContainExactly("scrambler", "algorithms", "timer")
   }
 
   @Test
@@ -30,6 +31,6 @@ class AppSmokeTest {
         CubeStickerColors.Red,
         CubeStickerColors.Orange,
       )
-    assertEquals(6, colors.size)
+    colors shouldHaveSize 6
   }
 }

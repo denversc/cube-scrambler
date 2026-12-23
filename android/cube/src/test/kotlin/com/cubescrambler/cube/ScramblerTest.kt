@@ -1,29 +1,34 @@
 package com.cubescrambler.cube
 
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
+import io.kotest.inspectors.forAll
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldBeIn
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import kotlin.random.Random
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScramblerTest {
   @Test
   fun defaultScrambleHasTwentyFiveOuterFaceMoves() {
-    assertEquals(25, DEFAULT_SCRAMBLE_LENGTH)
+    DEFAULT_SCRAMBLE_LENGTH shouldBe 25
     val moves = generateScramble(random = Random(1234))
-    assertEquals(25, moves.size)
-    assertTrue(moves.all { it in Move.OUTER_FACE_MOVES })
+    moves shouldHaveSize 25
+    moves.forAll { it shouldBeIn Move.OUTER_FACE_MOVES }
   }
 
   @Test
   fun zeroMoveCountReturnsEmptyList() {
-    assertEquals(emptyList<Move>(), generateScramble(moveCount = 0))
-    assertEquals(emptyList<Move>(), generateScramble(moveCount = 0, candidateMoves = emptyList()))
+    generateScramble(moveCount = 0).shouldBeEmpty()
+    generateScramble(moveCount = 0, candidateMoves = emptyList()).shouldBeEmpty()
 
     val scrambled = generateScrambledCube(moveCount = 0)
-    assertEquals(emptyList<Move>(), scrambled.moves)
-    assertEquals(CubeState.solved(), scrambled.cube)
+    scrambled.moves.shouldBeEmpty()
+    scrambled.cube shouldBe CubeState.solved()
   }
 
   @Test
@@ -31,15 +36,15 @@ class ScramblerTest {
     val first = generateScramble(random = Random(98765))
     val second = generateScramble(random = Random(98765))
     val different = generateScramble(random = Random(54321))
-    assertEquals(first, second)
-    assertNotEquals(first, different)
+    second shouldBe first
+    different shouldNotBe first
   }
 
   @Test
   fun generateScrambledCubeMatchesApplyingMovesToSolved() {
     val result = generateScrambledCube(moveCount = 30, random = Random(777))
-    assertEquals(30, result.moves.size)
-    assertEquals(CubeState.solved().apply(result.moves), result.cube)
+    result.moves shouldHaveSize 30
+    result.cube shouldBe CubeState.solved().apply(result.moves)
   }
 
   @Test
@@ -61,19 +66,21 @@ class ScramblerTest {
   fun oppositeFaceSameAxisAllowsTwoMovesButNotThree() {
     val xAxisOnly = listOf(Move.R, Move.L)
     val twoMoves = generateScramble(moveCount = 2, candidateMoves = xAxisOnly, random = Random(1))
-    assertEquals(2, twoMoves.size)
-    assertNotEquals(twoMoves[0].family, twoMoves[1].family)
+    twoMoves shouldHaveSize 2
+    twoMoves[0].family shouldNotBe twoMoves[1].family
 
-    assertThrowsIllegalArgument {
+    shouldThrow<IllegalArgumentException> {
       generateScramble(moveCount = 3, candidateMoves = xAxisOnly, random = Random(1))
     }
   }
 
   @Test
   fun invalidArgumentsThrowIllegalArgumentException() {
-    assertThrowsIllegalArgument { generateScramble(moveCount = -1) }
-    assertThrowsIllegalArgument { generateScramble(moveCount = 1, candidateMoves = emptyList()) }
-    assertThrowsIllegalArgument {
+    shouldThrow<IllegalArgumentException> { generateScramble(moveCount = -1) }
+    shouldThrow<IllegalArgumentException> {
+      generateScramble(moveCount = 1, candidateMoves = emptyList())
+    }
+    shouldThrow<IllegalArgumentException> {
       generateScramble(moveCount = 2, candidateMoves = listOf(Move.R, Move.R_PRIME, Move.R2))
     }
   }
@@ -87,20 +94,10 @@ class ScramblerTest {
         currentAxis = axis
         seenFamiliesOnAxis.clear()
       }
-      assertFalse(
-        "Redundant family ${move.family} on axis $axis in ${Move.formatMoves(moves)}",
-        move.family in seenFamiliesOnAxis,
-      )
+      withClue("Redundant family ${move.family} on axis $axis in ${Move.formatMoves(moves)}") {
+        seenFamiliesOnAxis shouldNotContain move.family
+      }
       seenFamiliesOnAxis.add(move.family)
     }
-  }
-
-  private fun assertThrowsIllegalArgument(block: () -> Unit) {
-    try {
-      block()
-    } catch (_: IllegalArgumentException) {
-      return
-    }
-    throw AssertionError("Expected IllegalArgumentException")
   }
 }
