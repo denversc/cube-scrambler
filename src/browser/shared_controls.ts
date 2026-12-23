@@ -81,6 +81,7 @@ export function bindResetAllButton(
     state.timerHideWhileRunning = undefined;
     state.timerHoldTimeSeconds = undefined;
     state.timerLayout = undefined;
+    state.timerRotation = undefined;
     state.timerStartMode = undefined;
     for (const reset of resetCallbacks) {
       reset();

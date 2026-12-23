@@ -18,12 +18,14 @@ export interface State {
   timerHideWhileRunning: boolean | undefined;
   timerHoldTimeSeconds: number | undefined;
   timerLayout: TimerLayout | undefined;
+  timerRotation: TimerRotation | undefined;
   timerStartMode: TimerStartMode | undefined;
 }
 
 export type ThemeMode = "auto" | "dark" | "light";
 export type TimerDecimals = 0 | 1 | 2 | 3;
 export type TimerLayout = "auto" | "minimal" | "pads";
+export type TimerRotation = 0 | 90 | 180 | 270;
 export type TimerStartMode = "hold" | "instant";
 
 const Keys = Object.freeze({
@@ -42,6 +44,7 @@ const Keys = Object.freeze({
   timerHideWhileRunning: "timerHideWhileRunning",
   timerHoldTimeSeconds: "timerHoldTimeSeconds",
   timerLayout: "timerLayout",
+  timerRotation: "timerRotation",
   timerStartMode: "timerStartMode",
 } as const);
 
@@ -173,6 +176,14 @@ class StateImpl implements State {
     this.#values.timerLayout.store(value);
   }
 
+  get timerRotation(): TimerRotation | undefined {
+    return this.#values.timerRotation.load();
+  }
+
+  set timerRotation(value: TimerRotation | undefined) {
+    this.#values.timerRotation.store(value);
+  }
+
   get timerStartMode(): TimerStartMode | undefined {
     return this.#values.timerStartMode.load();
   }
@@ -204,6 +215,7 @@ class StateImpl implements State {
       timerHideWhileRunning: new StateValue(storage, Keys.timerHideWhileRunning, isBoolean),
       timerHoldTimeSeconds: new StateValue(storage, Keys.timerHoldTimeSeconds, isHoldTimeSeconds),
       timerLayout: new StateValue(storage, Keys.timerLayout, isTimerLayout),
+      timerRotation: new StateValue(storage, Keys.timerRotation, isTimerRotation),
       timerStartMode: new StateValue(storage, Keys.timerStartMode, isTimerStartMode),
     });
   }
@@ -297,6 +309,10 @@ function isTimerDecimals(value: unknown): value is TimerDecimals {
 
 function isTimerLayout(value: unknown): value is TimerLayout {
   return ["auto", "minimal", "pads"].includes(value as string);
+}
+
+function isTimerRotation(value: unknown): value is TimerRotation {
+  return [0, 90, 180, 270].includes(value as number);
 }
 
 function isTimerStartMode(value: unknown): value is TimerStartMode {

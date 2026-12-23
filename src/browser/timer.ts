@@ -6,7 +6,13 @@ import {
   bindThemeSelector,
   shouldHandleGlobalShortcut,
 } from "./shared_controls";
-import { state, type TimerDecimals, type TimerLayout, type TimerStartMode } from "./state";
+import {
+  state,
+  type TimerDecimals,
+  type TimerLayout,
+  type TimerRotation,
+  type TimerStartMode,
+} from "./state";
 
 const HOLD_TIME_DEFAULT_SECONDS = 0.8;
 const HOLD_TIME_MAX_SECONDS = 10;
@@ -426,6 +432,19 @@ function main() {
     "auto",
   );
 
+  const resetRotation = bindSegmentedSetting<TimerRotation>(
+    "data-rotation",
+    [0, 90, 180, 270],
+    () => state.timerRotation ?? 0,
+    value => {
+      state.timerRotation = value;
+    },
+    value => {
+      document.documentElement.dataset["timerRotation"] = String(value);
+    },
+    0,
+  );
+
   const resetDecimals = bindSegmentedSetting<TimerDecimals>(
     "data-decimals",
     [0, 1, 2, 3],
@@ -465,6 +484,7 @@ function main() {
     resetStartMode,
     resetHoldTime,
     resetLayout,
+    resetRotation,
     resetDecimals,
     resetHideRunning,
   ]);

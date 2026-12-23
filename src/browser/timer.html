@@ -32,6 +32,12 @@
                 ? "pads"
                 : "minimal";
           document.documentElement.dataset.timerLayout = layout;
+
+          const savedRotation = JSON.parse(
+            globalThis.localStorage.getItem("timerRotation") ?? "null",
+          );
+          const rotation = [0, 90, 180, 270].includes(savedRotation) ? savedRotation : 0;
+          document.documentElement.dataset.timerRotation = String(rotation);
         } catch {
           // Ignore storage errors and fall back to default styles.
         }
@@ -197,6 +203,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
       }
 
       .timer-deck {
@@ -213,6 +220,25 @@
         touch-action: none;
         -webkit-tap-highlight-color: transparent;
         -webkit-touch-callout: none;
+      }
+
+      :root[data-timer-rotation="90"] .timer-deck {
+        transform: rotate(90deg);
+      }
+
+      :root[data-timer-rotation="180"] .timer-deck {
+        transform: rotate(180deg);
+      }
+
+      :root[data-timer-rotation="270"] .timer-deck {
+        transform: rotate(270deg);
+      }
+
+      :root[data-timer-rotation="90"] .timer-deck,
+      :root[data-timer-rotation="270"] .timer-deck {
+        width: min(720px, calc(100dvh - 160px));
+        max-width: none;
+        flex-shrink: 0;
       }
 
       :root[data-timer-layout="minimal"] .timer-deck {
@@ -233,12 +259,18 @@
       }
 
       @media (max-width: 560px) {
-        :root[data-timer-layout="pads"] .timer-deck {
+        :root[data-timer-layout="pads"]:not([data-timer-rotation="90"]):not(
+            [data-timer-rotation="270"]
+          )
+          .timer-deck {
           grid-template-columns: 1fr 1fr;
           grid-template-rows: auto auto;
         }
 
-        :root[data-timer-layout="pads"] .timer-center {
+        :root[data-timer-layout="pads"]:not([data-timer-rotation="90"]):not(
+            [data-timer-rotation="270"]
+          )
+          .timer-center {
           grid-column: 1 / -1;
           grid-row: 1;
         }
@@ -899,6 +931,15 @@
             <button type="button" data-layout-mode="auto" aria-pressed="false">Auto</button>
             <button type="button" data-layout-mode="minimal" aria-pressed="false">Minimal</button>
             <button type="button" data-layout-mode="pads" aria-pressed="false">Pads</button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Rotation</span>
+          <div class="segmented-control" role="group" aria-label="Timer rotation">
+            <button type="button" data-rotation="0" aria-pressed="false">0°</button>
+            <button type="button" data-rotation="90" aria-pressed="false">90°</button>
+            <button type="button" data-rotation="180" aria-pressed="false">180°</button>
+            <button type="button" data-rotation="270" aria-pressed="false">270°</button>
           </div>
         </div>
         <div class="stepper-group">
