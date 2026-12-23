@@ -35,6 +35,10 @@ export function bindResetAllButton(
 ): void {
   const button = getButton(selector);
   button.addEventListener("click", () => {
+    state.algOllCornersCollapsed = undefined;
+    state.algOllEdgesCollapsed = undefined;
+    state.algPllCornersCollapsed = undefined;
+    state.algPllEdgesCollapsed = undefined;
     state.algorithmCubeScale = undefined;
     state.algorithmTextScale = undefined;
     state.scramblerCubeScale = undefined;

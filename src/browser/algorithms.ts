@@ -6,6 +6,65 @@ import {
 } from "./shared_controls";
 import { state } from "./state";
 
+function bindCollapsibleGroups(): () => void {
+  const configs: readonly {
+    getCollapsed: () => boolean | undefined;
+    selector: string;
+    setCollapsed: (collapsed: boolean | undefined) => void;
+  }[] = [
+    {
+      getCollapsed: () => state.algOllEdgesCollapsed,
+      selector: 'details[data-group="oll-edges"]',
+      setCollapsed: value => {
+        state.algOllEdgesCollapsed = value;
+      },
+    },
+    {
+      getCollapsed: () => state.algOllCornersCollapsed,
+      selector: 'details[data-group="oll-corners"]',
+      setCollapsed: value => {
+        state.algOllCornersCollapsed = value;
+      },
+    },
+    {
+      getCollapsed: () => state.algPllCornersCollapsed,
+      selector: 'details[data-group="pll-corners"]',
+      setCollapsed: value => {
+        state.algPllCornersCollapsed = value;
+      },
+    },
+    {
+      getCollapsed: () => state.algPllEdgesCollapsed,
+      selector: 'details[data-group="pll-edges"]',
+      setCollapsed: value => {
+        state.algPllEdgesCollapsed = value;
+      },
+    },
+  ];
+
+  const elements = configs.map(config => {
+    const element = document.querySelector(config.selector);
+    if (!(element instanceof HTMLDetailsElement)) {
+      throw new TypeError(`unable to find ${config.selector} [err2k8vq5m]`);
+    }
+    element.open = !(config.getCollapsed() ?? false);
+    const group = element.dataset["group"];
+    if (group) {
+      document.documentElement.removeAttribute(`data-collapse-${group}`);
+    }
+    element.addEventListener("toggle", () => {
+      config.setCollapsed(element.open ? undefined : true);
+    });
+    return element;
+  });
+
+  return () => {
+    for (const element of elements) {
+      element.open = true;
+    }
+  };
+}
+
 function bindTabs(): void {
   type AlgorithmTab = "oll" | "pll";
 
@@ -75,6 +134,7 @@ function getTabButton(selector: string): HTMLButtonElement {
 
 function main() {
   const resetTheme = bindThemeSelector();
+  const resetGroups = bindCollapsibleGroups();
   bindTabs();
   bindSettingsDialog();
 
@@ -102,7 +162,12 @@ function main() {
     upButtonSelector: "#text-scale-up",
   });
 
-  bindResetAllButton("#settings-reset-all", [resetTheme, resetCubeScale, resetTextScale]);
+  bindResetAllButton("#settings-reset-all", [
+    resetTheme,
+    resetCubeScale,
+    resetTextScale,
+    resetGroups,
+  ]);
 }
 
 main();

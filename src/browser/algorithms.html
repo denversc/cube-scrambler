@@ -28,6 +28,17 @@
           if (typeof textScale === "number" && textScale >= 1 && textScale <= 999999) {
             document.documentElement.style.setProperty("--text-scale", String(textScale / 100));
           }
+          const collapsedGroups = [
+            ["algOllEdgesCollapsed", "oll-edges"],
+            ["algOllCornersCollapsed", "oll-corners"],
+            ["algPllCornersCollapsed", "pll-corners"],
+            ["algPllEdgesCollapsed", "pll-edges"],
+          ];
+          for (const [storageKey, group] of collapsedGroups) {
+            if (JSON.parse(globalThis.localStorage.getItem(storageKey) ?? "null") === true) {
+              document.documentElement.setAttribute(`data-collapse-${group}`, "");
+            }
+          }
         } catch {
           // Ignore storage errors and fall back to default theme styles.
         }
@@ -251,8 +262,12 @@
         color: var(--text-muted);
       }
 
+      .alg-group + .alg-group {
+        margin-top: 24px;
+      }
+
       .group-label {
-        margin: 24px 0 0;
+        margin: 0;
         padding: 8px 12px;
         font-size: 0.8rem;
         font-weight: 700;
@@ -263,10 +278,54 @@
         border: 1px solid var(--border);
         border-bottom: 2px solid var(--border-strong);
         border-radius: 8px 8px 0 0;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        user-select: none;
       }
 
-      .group-label:first-of-type {
-        margin-top: 0;
+      .group-label::-webkit-details-marker {
+        display: none;
+      }
+
+      .group-label::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-right: 2px solid var(--text-muted);
+        border-bottom: 2px solid var(--text-muted);
+        transform: rotate(45deg);
+        margin-right: 4px;
+        margin-bottom: 3px;
+        transition: transform 0.15s ease;
+      }
+
+      .alg-group:not([open]) > .group-label {
+        border-bottom-width: 1px;
+        border-radius: 8px;
+      }
+
+      .alg-group:not([open]) > .group-label::after {
+        transform: rotate(-45deg);
+        margin-bottom: 0;
+      }
+
+      .group-label:hover {
+        background-color: var(--row-stripe);
+      }
+
+      .group-label:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      :root[data-collapse-oll-edges] .alg-group[data-group="oll-edges"] > table,
+      :root[data-collapse-oll-corners] .alg-group[data-group="oll-corners"] > table,
+      :root[data-collapse-pll-corners] .alg-group[data-group="pll-corners"] > table,
+      :root[data-collapse-pll-edges] .alg-group[data-group="pll-edges"] > table {
+        display: none;
       }
 
       table {
@@ -648,126 +707,130 @@
           aria-labelledby="tab-oll"
           aria-label="2-Look OLL"
         >
-          <div class="group-label">Step 1: Edges</div>
-          <table>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-dot.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">F R U R' U' F'</span>
-                  <span class="alg-chunk">f R U R' U' f'</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-line.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">F R U R' U' F'</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-l-shape.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">f R U R' U' f'</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <details class="alg-group" data-group="oll-edges" open>
+            <summary class="group-label">Step 1: Edges</summary>
+            <table>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-dot.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">F R U R' U' F'</span>
+                    <span class="alg-chunk">f R U R' U' f'</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-line.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">F R U R' U' F'</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-l-shape.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">f R U R' U' f'</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
 
-          <div class="group-label">Step 2: Corners</div>
-          <table>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-sune.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">R U R' U</span>
-                  <span class="alg-chunk">R U2 R'</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-antisune.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">R U2 R' U'</span>
-                  <span class="alg-chunk">R U' R'</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-h.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">R U R' U</span>
-                  <span class="alg-chunk">R U' R' U</span>
-                  <span class="alg-chunk">R U2 R'</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-pi.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">R U2 R2 U'</span>
-                  <span class="alg-chunk">R2 U' R2 U2 R</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-l.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">F R' F'</span>
-                  <span class="alg-chunk">r U R U' r'</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-t.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">r U R' U' r'</span>
-                  <span class="alg-chunk">F R F'</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/oll-u.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">R2 D R' U2</span>
-                  <span class="alg-chunk">R D' R' U2 R'</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <details class="alg-group" data-group="oll-corners" open>
+            <summary class="group-label">Step 2: Corners</summary>
+            <table>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-sune.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">R U R' U</span>
+                    <span class="alg-chunk">R U2 R'</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-antisune.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">R U2 R' U'</span>
+                    <span class="alg-chunk">R U' R'</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-h.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">R U R' U</span>
+                    <span class="alg-chunk">R U' R' U</span>
+                    <span class="alg-chunk">R U2 R'</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-pi.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">R U2 R2 U'</span>
+                    <span class="alg-chunk">R2 U' R2 U2 R</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-l.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">F R' F'</span>
+                    <span class="alg-chunk">r U R U' r'</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-t.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">r U R' U' r'</span>
+                    <span class="alg-chunk">F R F'</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/oll-u.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">R2 D R' U2</span>
+                    <span class="alg-chunk">R D' R' U2 R'</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
         </section>
 
         <section
@@ -777,87 +840,91 @@
           aria-labelledby="tab-pll"
           aria-label="2-Look PLL"
         >
-          <div class="group-label">Step 1: Corners</div>
-          <table>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/pll-t.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">R U R' U'</span>
-                  <span class="alg-chunk">R' F R2 U' R' U'</span>
-                  <span class="alg-chunk">R U R' F'</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/pll-y.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">F R U' R' U'</span>
-                  <span class="alg-chunk">R U R' F'</span>
-                  <span class="alg-chunk">R U R' U'</span>
-                  <span class="alg-chunk">R' F R F'</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <details class="alg-group" data-group="pll-corners" open>
+            <summary class="group-label">Step 1: Corners</summary>
+            <table>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/pll-t.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">R U R' U'</span>
+                    <span class="alg-chunk">R' F R2 U' R' U'</span>
+                    <span class="alg-chunk">R U R' F'</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/pll-y.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">F R U' R' U'</span>
+                    <span class="alg-chunk">R U R' F'</span>
+                    <span class="alg-chunk">R U R' U'</span>
+                    <span class="alg-chunk">R' F R F'</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
 
-          <div class="group-label">Step 2: Edges</div>
-          <table>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/pll-ua.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">M2 U M</span>
-                  <span class="alg-chunk">U2 M' U M2</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/pll-ub.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">M2 U' M</span>
-                  <span class="alg-chunk">U2 M' U' M2</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/pll-h.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">M2 U M2</span>
-                  <span class="alg-chunk">U2 M2 U M2</span>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="case-cell">
-                    <!-- inline-svg: ../../assets/algorithms/pll-z.svg -->
-                  </div>
-                </td>
-                <td class="alg-cell">
-                  <span class="alg-chunk">M' U M2 U</span>
-                  <span class="alg-chunk">M2 U M'</span>
-                  <span class="alg-chunk">U2 M2</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <details class="alg-group" data-group="pll-edges" open>
+            <summary class="group-label">Step 2: Edges</summary>
+            <table>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/pll-ua.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">M2 U M</span>
+                    <span class="alg-chunk">U2 M' U M2</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/pll-ub.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">M2 U' M</span>
+                    <span class="alg-chunk">U2 M' U' M2</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/pll-h.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">M2 U M2</span>
+                    <span class="alg-chunk">U2 M2 U M2</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="case-cell">
+                      <!-- inline-svg: ../../assets/algorithms/pll-z.svg -->
+                    </div>
+                  </td>
+                  <td class="alg-cell">
+                    <span class="alg-chunk">M' U M2 U</span>
+                    <span class="alg-chunk">M2 U M'</span>
+                    <span class="alg-chunk">U2 M2</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
         </section>
       </div>
     </main>
