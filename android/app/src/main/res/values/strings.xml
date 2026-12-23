@@ -16,10 +16,21 @@
     <string name="algorithms_placeholder_subtitle">Algorithm library coming soon.</string>
     <string name="timer_placeholder_subtitle">Solve timer coming soon.</string>
     <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_scrambler">Scrambler</string>
     <string name="settings_section_about">About</string>
     <string name="settings_theme_label">Theme</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_auto">Auto</string>
-    <string name="settings_more_controls_soon">Scrambler, Algorithms, and Timer settings will be added in upcoming milestones.</string>
+    <string name="settings_scrambler_moves_label">Moves</string>
+    <string name="settings_scrambler_cube_label">Cube</string>
+    <string name="settings_scale_decrease_description">Decrease %1$s scale</string>
+    <string name="settings_scale_increase_description">Increase %1$s scale</string>
+    <string name="settings_scale_reset_description">Reset %1$s scale to 100%%</string>
+    <string name="settings_reset_defaults">Reset to Defaults</string>
+    <string name="settings_reset_snackbar_message">Settings reset to defaults</string>
+    <string name="settings_reset_snackbar_undo">Undo</string>
+    <string name="settings_about_github_title">Source Code on GitHub</string>
+    <string name="settings_about_github_subtitle">github.com/denversc/cube-scrambler</string>
+    <string name="settings_more_controls_soon">Algorithms and Timer settings will be added in upcoming milestones.</string>
 </resources>

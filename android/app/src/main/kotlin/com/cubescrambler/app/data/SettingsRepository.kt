@@ -138,6 +138,32 @@ class SettingsRepository(
     }
   }
 
+  /**
+   * Atomically restores all 17 user settings from [snapshot] (clamping bounded numeric values)
+   * while leaving the stored last scramble untouched.
+   */
+  suspend fun restoreSettings(snapshot: AppSettings) {
+    dataStore.edit { prefs ->
+      prefs[Keys.THEME_MODE] = snapshot.themeMode.name
+      prefs[Keys.SCRAMBLER_TEXT_SCALE] = clampScale(snapshot.scramblerTextScale)
+      prefs[Keys.SCRAMBLER_CUBE_SCALE] = clampScale(snapshot.scramblerCubeScale)
+      prefs[Keys.ALGORITHM_CUBE_SCALE] = clampScale(snapshot.algorithmCubeScale)
+      prefs[Keys.ALGORITHM_TEXT_SCALE] = clampScale(snapshot.algorithmTextScale)
+      prefs[Keys.ALG_OLL_EDGES_COLLAPSED] = snapshot.algOllEdgesCollapsed
+      prefs[Keys.ALG_OLL_CORNERS_COLLAPSED] = snapshot.algOllCornersCollapsed
+      prefs[Keys.ALG_PLL_CORNERS_COLLAPSED] = snapshot.algPllCornersCollapsed
+      prefs[Keys.ALG_PLL_EDGES_COLLAPSED] = snapshot.algPllEdgesCollapsed
+      prefs[Keys.TIMER_START_MODE] = snapshot.timerStartMode.name
+      prefs[Keys.TIMER_HOLD_TIME_MILLIS] = clampTimerHoldTimeMillis(snapshot.timerHoldTimeMillis)
+      prefs[Keys.TIMER_LAYOUT] = snapshot.timerLayout.name
+      prefs[Keys.TIMER_ROTATION] = snapshot.timerRotation.degrees
+      prefs[Keys.TIMER_DECIMALS] = clampTimerDecimals(snapshot.timerDecimals)
+      prefs[Keys.TIMER_HIDE_WHILE_RUNNING] = snapshot.timerHideWhileRunning
+      prefs[Keys.TIMER_KEEP_SCREEN_ON] = snapshot.timerKeepScreenOn
+      prefs[Keys.TIMER_HAPTICS_ENABLED] = snapshot.timerHapticsEnabled
+    }
+  }
+
   private fun mapPreferences(prefs: Preferences): AppSettings =
     AppSettings(
       themeMode = parseEnumOrDefault(prefs[Keys.THEME_MODE], ThemeMode.entries, ThemeMode.SYSTEM),

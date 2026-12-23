@@ -248,6 +248,108 @@ class SettingsRepositoryTest {
   }
 
   @Test
+  fun restoreSettingsRestoresAllNonScrambleFieldsAtomicallyAndPreservesLastScramble() = runTest {
+    val backingStore = createDataStore()
+    var updateDataCalls = 0
+    val countingStore =
+      object : DataStore<Preferences> by backingStore {
+        override suspend fun updateData(
+          transform: suspend (t: Preferences) -> Preferences,
+        ): Preferences {
+          updateDataCalls++
+          return backingStore.updateData(transform)
+        }
+      }
+    val repository = SettingsRepository(countingStore)
+    val currentScramble = listOf(Move.U, Move.R_PRIME, Move.F2)
+    val snapshotScramble = listOf(Move.L, Move.D)
+    repository.setLastScramble(currentScramble)
+
+    val snapshot =
+      AppSettings(
+        themeMode = ThemeMode.DARK,
+        lastScramble = snapshotScramble,
+        scramblerTextScale = 75,
+        scramblerCubeScale = 125,
+        algorithmCubeScale = 150,
+        algorithmTextScale = 175,
+        algOllEdgesCollapsed = true,
+        algOllCornersCollapsed = true,
+        algPllCornersCollapsed = true,
+        algPllEdgesCollapsed = true,
+        timerStartMode = TimerStartMode.INSTANT,
+        timerHoldTimeMillis = 1_500,
+        timerLayout = TimerLayout.PADS,
+        timerRotation = TimerRotation.DEG_90,
+        timerDecimals = 2,
+        timerHideWhileRunning = true,
+        timerKeepScreenOn = false,
+        timerHapticsEnabled = false,
+      )
+
+    updateDataCalls = 0
+    repository.restoreSettings(snapshot)
+
+    updateDataCalls shouldBe 1
+    repository.settings.first() shouldBe snapshot.copy(lastScramble = currentScramble)
+  }
+
+  @Test
+  fun restoreSettingsPreservesNullLastScramble() = runTest {
+    val dataStore = createDataStore()
+    val repository = SettingsRepository(dataStore)
+    val snapshot =
+      AppSettings(
+        themeMode = ThemeMode.LIGHT,
+        lastScramble = listOf(Move.R, Move.U),
+        scramblerTextScale = 150,
+      )
+
+    repository.restoreSettings(snapshot)
+
+    repository.settings.first() shouldBe snapshot.copy(lastScramble = null)
+    dataStore.data.first().contains(SettingsRepository.Keys.LAST_SCRAMBLE).shouldBeFalse()
+  }
+
+  @Test
+  fun restoreSettingsClampsOutOfRangeFields() = runTest {
+    val dataStore = createDataStore()
+    val repository = SettingsRepository(dataStore)
+
+    repository.restoreSettings(
+      AppSettings(
+        scramblerTextScale = 10,
+        scramblerCubeScale = 999,
+        algorithmCubeScale = -5,
+        algorithmTextScale = 250,
+        timerHoldTimeMillis = -100,
+        timerDecimals = -2,
+      ),
+    )
+
+    val lowRaw = dataStore.data.first()
+    lowRaw[SettingsRepository.Keys.SCRAMBLER_TEXT_SCALE] shouldBe AppSettings.MIN_SCALE
+    lowRaw[SettingsRepository.Keys.SCRAMBLER_CUBE_SCALE] shouldBe AppSettings.MAX_SCALE
+    lowRaw[SettingsRepository.Keys.ALGORITHM_CUBE_SCALE] shouldBe AppSettings.MIN_SCALE
+    lowRaw[SettingsRepository.Keys.ALGORITHM_TEXT_SCALE] shouldBe AppSettings.MAX_SCALE
+    lowRaw[SettingsRepository.Keys.TIMER_HOLD_TIME_MILLIS] shouldBe
+      AppSettings.MIN_TIMER_HOLD_TIME_MILLIS
+    lowRaw[SettingsRepository.Keys.TIMER_DECIMALS] shouldBe AppSettings.MIN_TIMER_DECIMALS
+
+    repository.restoreSettings(
+      AppSettings(
+        timerHoldTimeMillis = 99_999,
+        timerDecimals = 99,
+      ),
+    )
+
+    val highRaw = dataStore.data.first()
+    highRaw[SettingsRepository.Keys.TIMER_HOLD_TIME_MILLIS] shouldBe
+      AppSettings.MAX_TIMER_HOLD_TIME_MILLIS
+    highRaw[SettingsRepository.Keys.TIMER_DECIMALS] shouldBe AppSettings.MAX_TIMER_DECIMALS
+  }
+
+  @Test
   fun ioExceptionDuringReadEmitsDefaultSettings() = runTest {
     val failingDataStore =
       object : DataStore<Preferences> {
