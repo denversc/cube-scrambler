@@ -13,8 +13,8 @@
 // How versionCode is computed:
 // `major * 1_000_000 + minor * 1_000 + patch` (base-1000 encoding), so `minor` and `patch`
 // must each be less than 1000 to avoid collisions.
-// If `version` ends with the `-dev` suffix (the only supported suffix), versionCode is `999999999`.
-// Pass `--forbid-dev` to fail if the version has the `-dev` suffix (used by releases).
+// If `version` ends with `-dev` (optionally followed by digits, e.g. `-dev2`), versionCode is `999999999`.
+// Pass `--forbid-dev` to fail if the version has a `-dev` suffix (used by releases).
 
 /* eslint-disable perfectionist/sort-modules */
 import { parseArgs } from "node:util";
@@ -120,10 +120,10 @@ async function readVersionInfo(packageJsonPath: string): Promise<VersionInfo> {
   }
 
   const version = packageJson.version;
-  const match = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<dev>-dev)?$/v.exec(version);
+  const match = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<dev>-dev\d*)?$/v.exec(version);
   if (!match?.groups) {
     throw new Error(
-      `expected semver X.Y.Z or X.Y.Z-dev in ${packageJsonPath}; got: ${version} [err7p2qk9x]`,
+      `expected semver X.Y.Z or X.Y.Z-dev[N] in ${packageJsonPath}; got: ${version} [err7p2qk9x]`,
     );
   }
 
