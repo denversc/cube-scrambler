@@ -4,7 +4,6 @@ android/**/build/
 android/.idea/
 android/captures/
 *.iml
-/gh-pages/
 /build/
 /node_modules/
 /worktrees/
