@@ -237,7 +237,6 @@ function main() {
   const page = getElement(".page", HTMLElement);
   const deck = getElement("#timer-deck", HTMLElement);
   const digits = getElement("#timer-digits", HTMLElement);
-  const copyButton = getElement("#copy-button", HTMLButtonElement);
   const padLeft = getElement("#pad-left", HTMLElement);
   const padRight = getElement("#pad-right", HTMLElement);
   const settingsDialog = getElement("#settings-dialog", HTMLDialogElement);
@@ -482,19 +481,19 @@ function main() {
     if (copyFeedbackTimeoutId !== undefined) {
       clearTimeout(copyFeedbackTimeoutId);
     }
-    const label = isSuccess ? "Copied!" : "Failed";
-    copyButton.setAttribute("aria-label", label);
-    copyButton.title = label;
-    copyButton.classList.toggle("copied", isSuccess);
+    digits.title = isSuccess ? "Copied!" : "Copy failed";
+    digits.classList.toggle("copied", isSuccess);
     copyFeedbackTimeoutId = setTimeout(() => {
-      copyButton.setAttribute("aria-label", "Copy time");
-      copyButton.title = "Copy time";
-      copyButton.classList.remove("copied");
+      digits.title = "Click to copy time";
+      digits.classList.remove("copied");
       copyFeedbackTimeoutId = undefined;
-    }, 1500);
+    }, 1200);
   };
 
   const copyDisplayedTime = async () => {
+    if (timerState === "running") {
+      return;
+    }
     const text = formatTime(elapsedMs, getDecimals());
     try {
       await navigator.clipboard.writeText(text);
@@ -504,17 +503,26 @@ function main() {
     }
   };
 
-  copyButton.addEventListener("pointerdown", event => {
+  digits.addEventListener("pointerdown", event => {
+    if (timerState === "running") {
+      return;
+    }
     event.stopPropagation();
   });
-  copyButton.addEventListener(
+  digits.addEventListener(
     "touchstart",
     event => {
+      if (timerState === "running") {
+        return;
+      }
       event.stopPropagation();
     },
     { passive: true },
   );
-  copyButton.addEventListener("click", event => {
+  digits.addEventListener("click", event => {
+    if (timerState === "running") {
+      return;
+    }
     event.stopPropagation();
     void copyDisplayedTime();
   });

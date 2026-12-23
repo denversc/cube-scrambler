@@ -434,55 +434,16 @@
         font-weight: 700;
         letter-spacing: -0.02em;
         line-height: 1;
+        cursor: pointer;
+        transition: color 0.15s ease;
+      }
+
+      .timer-digits.copied {
+        color: var(--copied-color);
       }
 
       .timer-digits.hidden-run {
         color: var(--text-muted);
-      }
-
-      #copy-button {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
-        padding: 0;
-        border: 1px solid transparent;
-        border-radius: 7px;
-        background-color: transparent;
-        color: var(--text-muted);
-        cursor: pointer;
-        transition:
-          color 0.15s ease,
-          border-color 0.15s ease,
-          background-color 0.15s ease,
-          opacity 0.15s ease;
-      }
-
-      #copy-button:hover {
-        color: var(--text);
-        background-color: rgba(128, 128, 128, 0.12);
-      }
-
-      #copy-button.copied {
-        color: var(--copied-color);
-        border-color: var(--copied-border);
-        background-color: var(--copied-bg);
-      }
-
-      #copy-button:focus-visible {
-        outline: 2px solid #2563eb;
-        outline-offset: 2px;
-      }
-
-      .page[data-timer-state="holding"] #copy-button,
-      .page[data-timer-state="armed"] #copy-button,
-      .page[data-timer-state="running"] #copy-button {
-        opacity: 0;
-        pointer-events: none;
       }
 
       .footer-link-button {
@@ -882,24 +843,6 @@
 
       <section class="timer-stage" aria-label="Solve timer">
         <div id="timer-deck" class="timer-deck">
-          <button id="copy-button" type="button" aria-label="Copy time" title="Copy time">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="5" y="5" width="9" height="9" rx="1.5" />
-              <path
-                d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"
-              />
-            </svg>
-          </button>
           <div
             id="pad-left"
             class="hand-pad"
@@ -916,7 +859,9 @@
               <span class="led led-yellow"></span>
               <span class="led led-green"></span>
             </div>
-            <div id="timer-digits" class="timer-digits" aria-live="off">0.000</div>
+            <div id="timer-digits" class="timer-digits" aria-live="off" title="Click to copy time">
+              0.000
+            </div>
           </div>
           <div
             id="pad-right"
