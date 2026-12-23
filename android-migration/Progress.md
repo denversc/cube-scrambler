@@ -3,7 +3,7 @@
 ## Standing Rules (Survive `/compact`)
 
 1. **Authoritative Migration Docs (in git under `android-migration/`, delete before merging PR #32 to `main`)**:
-   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md), [Milestone3Decisions.md](Milestone3Decisions.md) (and `Milestone<N>Decisions.md` for future milestones)
+   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md), [Milestone3Decisions.md](Milestone3Decisions.md), [Milestone4Decisions.md](Milestone4Decisions.md) (and `Milestone<N>Decisions.md` for future milestones)
    - Plan: [ImplementationPlan.md](ImplementationPlan.md)
    - Ledger: [Progress.md](Progress.md)
    - **Ownership**: ONLY the coordinator edits `android-migration/` directly on `android_native`; parallel worktree subagents treat `android-migration/` as read-only (prevents merge conflicts).
@@ -42,19 +42,39 @@
 
 - **Branch**: `android_native` (Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
 - **Starting HEAD**: `b95a4ab` (`.gitignore: add /.agents/rules/local-* (#31)`)
-- **Current HEAD**: `8cb4780` (plus following migration-docs update commit; pushed & polling PR #32 checks)
-- **Active M3 Worktrees (prune when starting Milestone 4)**: `worktrees/m3-scrambler`, `worktrees/m3-settings`
-- **Last Completed Milestone**: Milestone 3 (awaiting user sign-off before Milestone 4)
-- **Next Milestone**: Milestone 4 — 2-Look OLL & PLL Algorithms Screen (decisions go in `android-migration/Milestone4Decisions.md`)
+- **Current HEAD**: `2521013` (plus following Progress ledger commit; ready to push & review)
+- **Active M4 Worktrees (prune when starting Milestone 5)**: `worktrees/m4-algorithms`, `worktrees/m4-settings`
+- **Last Completed Milestone**: Milestone 4 (awaiting user sign-off before Milestone 5)
+- **Next Milestone**: Milestone 5 — StackMat-Inspired Solve Timer Screen (decisions go in `android-migration/Milestone5Decisions.md`)
 
 ## Milestone Checklist
 
 - [x] **Milestone 1**: Capacitor Removal, Native Gradle Scaffold & CI Cutover (`b95a4ab..cd38e97`)
 - [x] **Milestone 2**: Cube Engine (`:cube`), Dual TS/Kotlin Parity Codegen, Kotest Assertions & DataStore Persistence (`cd38e97..97e104e`)
-- [x] **Milestone 3**: Scrambler Screen & Expanded Unified Settings (`97e104e..8cb4780`)
-- [ ] **Milestone 4**: 2-Look OLL & PLL Algorithms Screen
+- [x] **Milestone 3**: Scrambler Screen & Expanded Unified Settings (`97e104e..6a6cf8d`)
+- [x] **Milestone 4**: 2-Look OLL & PLL Algorithms Screen (`6a6cf8d..2521013`)
 - [ ] **Milestone 5**: StackMat-Inspired Solve Timer Screen
 - [ ] **Milestone 6**: Final Polish, Release Hardening & Docs
+
+## Milestone 4 Summary (`6a6cf8d..2521013`)
+
+- **Decisions**: [Milestone4Decisions.md](Milestone4Decisions.md) (Guiding principle: native Android / Material 3 platform conventions take priority over web parity; Q1–Q7: `DiagramOnly` rows with case names for TalkBack `contentDescription`, `SwipeTabs` with `PrimaryTabRow` + `HorizontalPager` continuous indicator, `Session` active tab persistence, `PerStep` Material 3 `OutlinedCard` framing, `Stack` vertical overflow at large scales avoiding swipe conflicts, `SingleColumn` `640.dp`-capped landscape layout, `ReadOnly` rows).
+- **Key Deliverables**:
+  - **2-Look OLL & PLL Catalog & Canvas Renderer** (`AlgorithmsCatalog.kt`, `AlgorithmDiagramCanvas.kt`, `strings_algorithms.xml`): All 16 cases (10 OLL: 3 Edges + 7 Corners; 6 PLL: 2 Corners + 4 Edges) with exact `0..80` top-down geometry (`60.dp` base scaled `50%–200%`), dark plastic frame (`#1F2328` light / `#090B0F` dark + `1.dp` dark-mode inset border), yellow (`#FACC15`) vs muted off-stickers, OLL side bars, and seamless single-polygon notched-chevron PLL arrows with density-scaled drop shadow and zero draw-phase allocations for OLL / minimal allocations for PLL.
+  - **Swipeable Algorithms Screen & ViewModel** (`AlgorithmsViewModel.kt`, `AlgorithmsScreen.kt`, `CubeScramblerApplication.kt`, `MainActivity.kt`): Material 3 `PrimaryTabRow` with custom `pagerTabIndicatorOffset` continuously tracking `HorizontalPager` drag in LTR & RTL, session-only `rememberPagerState` hoisted above `isLoaded`, per-step collapsible `OutlinedCard`s with `48.dp` `Role.Button` header, TalkBack `stateDescription`, RTL-aware animated chevron, and `AnimatedVisibility`; optimistic collapse toggles persisted via app-scoped FIFO `persistScope` with live DataStore reconciliation on `IOException` or concurrent external `resetToDefaults()`; hoisted `TextMeasurer` + `BoxWithConstraints` integer-pixel `Stack` overflow detection with LTR-locked `FlowRow` trigger chunks; removed obsolete `algorithms_placeholder_subtitle`.
+  - **Unified Settings Expansion** (`SettingsScreen.kt`, `SettingsViewModel.kt`, `strings.xml`): Added **Algorithms** section reusing `ScaleSettingRow` for `Cubes` (`algorithmCubeScale`) and `Text` (`algorithmTextScale`) and updated upcoming-controls note to mention Timer only.
+  - **Tests & Code Review Polish**: Added Kotest unit tests (`AlgorithmsCatalogTest`, `AlgorithmsViewModelTest`, expanded `SettingsViewModelTest`) and instrumented Compose UI tests (`AlgorithmsUiTest`, deterministic `AlgorithmsLayoutUiTest` at `320.dp` vs `640.dp`, updated `MainActivityNavigationTest` & `ScramblerAndSettingsUiTest`). Fixed all 10 findings (2 blocking, 6 minor, 2 nits) from the `Gemini Pro Next` code review.
+- **Commits (5)**: `f88c906..2521013` (all fast-forward merged cleanly onto `android_native`).
+- **Verified Passes**:
+  - Android: `spotlessApply`, `check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources` (`:cube:test` 67/67, `:app:testDebugUnitTest` 54/54 — 121/121 total, `:app:lintDebug` 0 errors / 0 `UnusedResources`, 0 Kotlin compiler warnings) — **PASS**.
+  - Emulator (`Small_Phone_API_37`): `:app:connectedDebugAndroidTest` 14/14 **PASS**, live `force-stop` verification confirmed collapsed step persisted in DataStore while session active tab reset cleanly to `2-Look OLL`, and all 7 screenshots verified:
+    - [m4_oll_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m4_oll_light.png)
+    - [m4_pll_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m4_pll_light.png)
+    - [m4_oll_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m4_oll_dark.png)
+    - [m4_pll_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m4_pll_dark.png)
+    - [m4_pll_scaled_200.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m4_pll_scaled_200.png)
+    - [m4_oll_landscape.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m4_oll_landscape.png)
+    - [m4_settings_algorithms.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m4_settings_algorithms.png)
 
 ## Milestone 3 Summary (`97e104e..8cb4780`)
 
