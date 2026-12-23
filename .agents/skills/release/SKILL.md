@@ -50,9 +50,7 @@ Runs the unified Android + Web release process against `origin/main`, delegating
     ```bash
     gh workflow run release.yml --ref main -f commit=<SHA>
     ```
-2.  Locate the dispatched run ID
-    (`gh run list --workflow release.yml --branch main --limit 5 --json databaseId,headSha,status,createdAt`)
-    and poll every **2 minutes** until `status == "completed"`.
+2.  Locate the dispatched workflow run and poll every **2 minutes** until it completes.
 3.  If `conclusion != "success"`, stop and report (`StopAndReport`).
 
 ### 3. Clean Up Draft Release Notes and Publish (Human-in-the-Loop)
@@ -65,10 +63,7 @@ Runs the unified Android + Web release process against `origin/main`, delegating
 2.  Instruct the user to browse to `https://github.com/denversc/cube-scrambler/releases` and publish
     the draft release.
 3.  Wait for the user's confirmation that the release has been published.
-4.  Verify that the release is published (`isDraft == false`):
-    ```bash
-    gh release view v<newVersion> --json isDraft,url
-    ```
+4.  Verify via GitHub that `v<newVersion>` is published (no longer a draft).
 
 ### 4. Deploy Web App via `gh-pages.yml`
 
