@@ -3,7 +3,7 @@
 ## Standing Rules (Survive `/compact`)
 
 1. **Authoritative Migration Docs (in git under `android-migration/`, delete before merging PR #32 to `main`)**:
-   - Decisions: [OverallDecisions.md](OverallDecisions.md) (and `Milestone<N>Decisions.md` starting with Milestone 2)
+   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md) (and `Milestone<N>Decisions.md` for future milestones)
    - Plan: [ImplementationPlan.md](ImplementationPlan.md)
    - Ledger: [Progress.md](Progress.md)
    - **Ownership**: ONLY the coordinator edits `android-migration/` directly on `android_native`; parallel worktree subagents treat `android-migration/` as read-only (prevents merge conflicts).
@@ -17,77 +17,91 @@
    - **Delegate**: Coordinator delegates exploration, edits, builds, tests, and debugging to subagents; subagents return compact structured summaries only.
    - **Ledger**: Update this file after every milestone (HEAD SHA, commit summary, verified commands, discovered quirks, next entry state).
    - **Compact**: Remind user to run `/compact` after validating each milestone.
-   - **Fresh**: Spawn fresh narrowly scoped subagents per milestone/workstream grounded in disk + artifacts; delete merged worktrees immediately after fast-forward merging into `android_native`.
+   - **Fresh + Warm Worktrees**: Spawn fresh narrowly scoped subagents per milestone/workstream grounded in disk + `android-migration/` docs. **Reuse worktrees within a milestone** to preserve warm Gradle daemons and build caches; prune a milestone's worktrees only when transitioning to the next milestone (never touch user's pre-existing `worktrees/tmp`).
    - **Scratch**: Route verbose Gradle/lint/test logs and one-off scripts to `<artifactDir>/scratch/`; store emulator screenshots cleanly in `<artifactDir>/` with milestone prefixes.
-4. **Git & Questioning Discipline**:
+4. **Build & Testing Discipline**:
+   - **Fast routine Android verification**: Run `./android/gradlew -p android check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources` — omit `assembleDebug` unless installing an APK to the emulator, and omit `assembleRelease` unless release builds are specifically targeted (e.g., Milestone 6 release hardening).
+   - **Assertions**: Use **Kotest assertions** (`io.kotest:kotest-assertions-core`) instead of JUnit `org.junit.Assert.*` in all Android unit and instrumentation tests (keeping JUnit 4 / `AndroidJUnit4` as the runner and Compose semantics assertions for Compose nodes).
+   - **Cross-platform parity codegen**: `test-vectors/cube_parity.toml` is the single source of truth; `bun run codegen:parity` generates both `test/parity_vectors.generated.test.ts` and `android/cube/src/test/kotlin/com/cubescrambler/cube/ParityVectorsGeneratedTest.kt`, and `bun run codegen:parity:check` enforces byte-for-byte freshness in CI (matching both Prettier and Spotless `ktfmt`).
+5. **Git & Questioning Discipline**:
    - Target branch: `android_native` (rebased + fast-forward-merged from worktrees in `/Volumes/dev/me/cube-scrambler/worktrees/`). Never touch user's pre-existing `worktrees/tmp`.
    - Commit frequently.
    - Subagents must **never** guess on design forks or ambiguities—pause and escalate to coordinator so coordinator asks the user (one question per turn, single-word mnemonics + `show_choices`).
-   - **Decision Recording**: Record overall/Milestone 1 decisions in `android-migration/OverallDecisions.md`. Starting with **Milestone 2**, record each milestone's decisions in `android-migration/Milestone<N>Decisions.md` (e.g., `android-migration/Milestone2Decisions.md`). Run `bun fmt --no-script` after editing Markdown under `android-migration/` so CI formatting stays green.
-5. **Local Environment Constants**:
+   - **Decision Recording**: Record each milestone's decisions in `android-migration/Milestone<N>Decisions.md`. Run `bun fmt --no-script --write android-migration/` after editing Markdown under `android-migration/` so CI formatting stays green.
+6. **Local Environment Constants**:
    - Workspace: `/Volumes/dev/me/cube-scrambler`
    - Artifact Dir: `/Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e`
    - Bun binary: `/Users/dconeybe/.local/share/mise/installs/node/24/bin/bun` (per `.agents/rules/local-bun.md`)
-   - `ANDROID_HOME`: `/Users/dconeybe/Library/Android/sdk` (platforms `34`, `36`, `37.0`; build-tools `35.0.0`, `36.0.0`, `37.0.0`)
-   - `JAVA_HOME`: `/Users/dconeybe/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS` (JDK 21)
+   - `ANDROID_HOME`: `/Users/dconeybe/Library/Android/sdk` (platforms `34`, `36`, `37.0`, `37.1`; build-tools `35.0.0`, `36.0.0`, `37.0.0`)
+   - `JAVA_HOME`: `/Users/dconeybe/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS` (Gradle 9.9.4 honors `gradle-daemon-jvm.properties` `toolchainVersion=25`)
    - AVD: `Small_Phone_API_37`
 
 ---
 
 ## Current Status
 
-- **Branch**: `android_native` (pushed to `origin/android_native`, Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
+- **Branch**: `android_native` (Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
 - **Starting HEAD**: `b95a4ab` (`.gitignore: add /.agents/rules/local-* (#31)`)
-- **Current HEAD**: `29ec9f4` (plus following migration-docs update commit; Spotless `e983ea2`/`6249c58`, Java 25 `29ec9f4`)
-- **Last Completed Milestone**: Milestone 1 (awaiting user validation before Milestone 2)
-- **Next Milestone**: Milestone 2 — Cube Engine (`:cube`), TOML Parity Vectors & DataStore Persistence (decisions go in `android-migration/Milestone2Decisions.md`)
+- **Current HEAD**: `0d88277` (plus following `Progress.md` update commit; ready to push & validate Milestone 2)
+- **Active M2 Worktrees (prune when starting Milestone 3)**: `worktrees/m2-kotlin-parity`, `worktrees/m2-datastore`
+- **Last Completed Milestone**: Milestone 2 (awaiting user sign-off before Milestone 3)
+- **Next Milestone**: Milestone 3 — Scrambler Screen (decisions go in `android-migration/Milestone3Decisions.md`)
 
 ## Milestone Checklist
 
-- [x] **Milestone 1**: Capacitor Removal, Native Gradle Scaffold & CI Cutover (`b95a4ab..a8d0410`)
-- [ ] **Milestone 2**: Cube Engine (`:cube`), TOML Parity Vectors & DataStore Persistence
+- [x] **Milestone 1**: Capacitor Removal, Native Gradle Scaffold & CI Cutover (`b95a4ab..cd38e97`)
+- [x] **Milestone 2**: Cube Engine (`:cube`), Dual TS/Kotlin Parity Codegen, Kotest Assertions & DataStore Persistence (`cd38e97..0d88277`)
 - [ ] **Milestone 3**: Scrambler Screen
 - [ ] **Milestone 4**: 2-Look OLL & PLL Algorithms Screen
 - [ ] **Milestone 5**: StackMat-Inspired Solve Timer Screen
 - [ ] **Milestone 6**: Final Polish, Release Hardening & Docs
 
-## Milestone 1 Summary (`b95a4ab..a8d0410`)
+## Milestone 2 Summary (`cd38e97..0d88277`)
 
-- **Commits (10)**:
-  - `9120a02` Remove Capacitor dependencies and npm scripts
-  - `b3c84c2` Remove Capacitor config, bundling scripts, and unused version scripts
-  - `e29756c` Remove Capacitor fullscreen fallback from timer
-  - `2182932` Remove build-capacitor CI job and update `.gitignore` for native Android
-  - `7b73b8b` Remove Capacitor check from index and make Button/Footer Swap binary (`On`/`Off`, default `Off`)
-  - `974fc68` `chore(android): bootstrap Gradle 9.8.2 wrapper and multi-module scaffold`
-  - `f1ad2ae` `feat(android): add :cube module scaffold with ktoml smoke test`
-  - `265ba96` `feat(android): migrate launcher icons into android/app resources`
-  - `050d495` `feat(android): add Material 3 shell app and smoke tests`
-  - `a8d0410` `ci(android): cut over Android CI and release workflows to native Gradle`
-- **Pinned Toolchain (`android/gradle/libs.versions.toml` & wrapper, after user upgrades)**:
-  - Gradle `9.9.4` (daemon `toolchainVersion=25` via `android/gradle/gradle-daemon-jvm.properties`), AGP `9.5.3` (built-in Kotlin), Kotlin `2.5.0`, `kotlinx-serialization` `1.13.0`, `ktoml-core` `0.8.0`
-  - Formatting: Spotless `8.12.0` + `ktfmt` `0.65.1` (`googleStyle()`, `TrailingCommaManagementStrategy.COMPLETE`), attached to root `:check` via `base` plugin (`spotlessApply` / `spotlessCheck`)
-  - Java/JVM target: `JavaVersion.VERSION_25` + `JvmTarget.JVM_25` on both `:app` and `:cube`
-  - SDK: `compileSdk` `37.1` (`compileSdk { version = release(37) { minorApiLevel = 1 } }`), `minSdk = 37`, `targetSdk = 37`
-  - Compose BOM `2026.12.00` (Compose `1.13.1`, Material 3 `1.5.0`), `activity-compose` `1.13.1`, `core-ktx` `1.20.0`, `lifecycle` `2.11.1`, `navigation-compose` `2.10.2`, `datastore-preferences` `1.3.0`
+- **Key Deliverables**:
+  - **Pure Kotlin `:cube` engine** (`Cube.kt`, `Transform.kt`, `Scrambler.kt`): immutable `CubeState` (54 stickers, single-copy `apply(Iterable<Move>)`), `CubeColor`, `Face`, `MoveAxis`, `MoveFamily`, all 36 `Move`s with notation/parsing/inverses, and 25-move axis-aware redundancy-pruning `Scrambler` matching TypeScript (`src/{cube,transform,scramble}.ts`). Zero runtime dependencies beyond Kotlin stdlib; verified zero JDK 22–25 stdlib APIs absent from `android-37.1/android.jar`.
+  - **Shared TOML parity vectors & dual TS/Kotlin codegen**: 51 flat-encoded vectors in `test-vectors/cube_parity.toml` (solved + all 36 single moves + 9 classic/slice/rotation/roundtrip sequences + 5 deterministic 25-move scrambles). `scripts/codegen_parity_vectors.ts` (zero new npm deps) generates and freshness-checks (`bun run codegen:parity:check` in `.github/workflows/ci.yml`) both `test/parity_vectors.generated.test.ts` (Prettier-exact, runs in `bun test` + headless Chrome `vitest`) and `android/cube/src/test/kotlin/com/cubescrambler/cube/ParityVectorsGeneratedTest.kt` (`ktfmt`-exact, Kotest assertions). Removed `ktoml-core`, `kotlinx-serialization-core`, and `org.jetbrains.kotlin.plugin.serialization` completely from Android.
+  - **Kotest `6.3.0` assertions**: Migrated all unit and instrumentation test assertions across `:cube` and `:app` to `io.kotest:kotest-assertions-core:6.3.0` (zero `org.junit.Assert` remaining).
+  - **DataStore persistence, Manual DI & Interactive Theme Selector**: `AppSettings` (18 adapted fields, `lastScramble: List<Move>?`, `timerHoldTimeMillis: Int`), `SettingsRepository` (`DataStore<Preferences>` with read/write clamping, `IOException` fallback, `ReplaceFileCorruptionHandler`, atomic `resetToDefaults()` preserving `lastScramble`), `AppContainer` (`applicationScope`, eager hot `settings` / `themeMode` `StateFlow`s, `IOException`-safe `setThemeMode`), dynamic `enableEdgeToEdge` bar contrast in `MainActivity.kt`, and interactive `Light` / `Dark` / `Auto` segmented Theme selector in the Settings bottom sheet backed by `strings.xml`.
+- **Commits (19)**: `8f27c3b..0d88277` (all fast-forward merged cleanly onto `android_native`).
+- **Verified Passes**:
+  - Web: `codegen:parity:check`, `check`, `test` (108/108), `test:browser` (108/108 Chrome), `lint:check`, `fmt:check`, `build:browser`, `actionlint`, `zizmor`, `ratchet` — **PASS**.
+  - Android: `check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources` (Spotless, `:cube:test` 67/67, `:app:testDebugUnitTest` 13/13, `:app:lintDebug` 0 errors / 0 `UnusedResources`) — **PASS**.
+  - Emulator (`Small_Phone_API_37`): `:app:connectedDebugAndroidTest` 2/2 **PASS**, live `force-stop` DataStore persistence verified, Light & Dark Settings screenshots verified:
+    - [m2_settings_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m2_settings_light.png)
+    - [m2_settings_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m2_settings_dark.png)
+
+## Milestone 1 Summary (`b95a4ab..cd38e97`)
+
+- Removed Capacitor (`@capacitor/*`, `capacitor.config.json`, bundling/version scripts, `build-capacitor` CI job), made web `Button/Footer Swap` binary (`On`/`Off`).
+- Bootstrapped native multi-module Gradle project (`:cube` + `:app`, migrated launcher icons, M3 shell app, Spotless `8.12.0` + `ktfmt` `0.65.1`, Java 25 target, `compileSdk = 37.1`, `:app:exportReleaseMetadata`, CI/release workflow cutover).
 - **Screenshot**: [m1_shell.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m1_shell.png)
+
+## Pinned Android Toolchain (`android/gradle/libs.versions.toml`)
+
+- Gradle `9.9.4` (daemon `toolchainVersion=25` via `android/gradle/gradle-daemon-jvm.properties`), AGP `9.5.3` (built-in Kotlin), Kotlin `2.5.0`, Java/JVM target `25` (`JavaVersion.VERSION_25` / `JvmTarget.JVM_25`)
+- Formatting: Spotless `8.12.0` + `ktfmt` `0.65.1` (`googleStyle()`, `TrailingCommaManagementStrategy.COMPLETE`), attached to root `:check`
+- SDK: `compileSdk = 37.1` (`compileSdk { version = release(37) { minorApiLevel = 1 } }`), `minSdk = 37`, `targetSdk = 37`
+- Libraries: Compose BOM `2026.12.00` (Compose `1.13.1`, Material 3 `1.5.0`), `activity-compose` `1.13.1`, `core-ktx` `1.20.0`, `lifecycle` (`lifecycle-runtime-ktx` / `lifecycle-runtime-compose` / `lifecycle-viewmodel-compose`) `2.11.1`, `navigation-compose` `2.10.2`, `datastore-preferences` `1.3.0`
+- Test libs: `junit` `4.13.2` (runner), `kotest-assertions-core` `6.3.0` (unit + `androidTest` assertions), `kotlinx-coroutines-test` `1.11.0`, `androidx-test-ext-junit` `1.3.0`, `espresso-core` `3.7.0`
+- _(Removed in M2: `ktoml-core`, `kotlinx-serialization-core`, `kotlin-serialization` plugin)_
 
 ## Discovered Quirks & Verified Commands
 
-- **Compose BOM `2026.12.00` & `android-37.1`**: Compose `1.13.1` requires `compileSdk` `37.1+` (`minCompileMinorSdk=1`). `platforms;android-37.1` is installed locally; if CI ever fails on license/missing platform, add `yes | sdkmanager "platforms;android-37.1"`. Material 3 `1.5.0` replaces `rememberModalBottomSheetState` with `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = ...)`. Note: `MainActivityNavigationTest.kt` has a deprecation warning for `createAndroidComposeRule` → `v2.createAndroidComposeRule` (defer to M6 since it switches to `StandardTestDispatcher`).
-- **Spotless 8.12.0 API**: `setManageTrailingCommas(Boolean)` was removed in Spotless 8; use `setTrailingCommaManagementStrategy(TrailingCommaManagementStrategy.COMPLETE)`. Root `android/build.gradle.kts` applies `base` so `./android/gradlew -p android check` executes `:spotlessCheck`.
-- **Java 25 target caveats**: Do NOT use `options.release` (`--release 25`) in `:app` (AGP `9.5.3` rejects it). Keep `:cube` (`org.jetbrains.kotlin.jvm`) off JDK 22–25 stdlib APIs absent from `android-37.1/android.jar` (e.g., `VirtualThread`, `ScopedValue`, `StableValue`, `java.lang.foreign`, `java.lang.classfile`). Keep Android Studio's Gradle JDK set to honor `gradle-daemon-jvm.properties` (JDK 25).
-- **Gradle daemon JVM**: `android/gradle/gradle-daemon-jvm.properties` sets `toolchainVersion=25`; Gradle 9.9.4 honors it automatically even when shell `JAVA_HOME` is JDK 21.
-- **AGP 9.4.1 built-in Kotlin**: Do NOT apply `org.jetbrains.kotlin.android` on `:app`; use `com.android.application` + `org.jetbrains.kotlin.plugin.compose`. Configuration cache is enabled and working cleanly.
-- **Emulator flags**: Launch `Small_Phone_API_37` with `-no-window -no-audio -no-boot-anim -no-snapshot-load -gpu swiftshader_indirect` (avoids incompatible snapshot warning; renders Compose cleanly).
-- **`bun test` discovery**: Running plain `bun test` from repo root scans `worktrees/` and `build/tsc/` if present; prefer `bun test test/` or verify with clean worktrees.
-- **Lint note for M6 cleanup**: `mipmap-anydpi-v26` triggers `ObsoleteSdkInt` under `minSdk = 37` (can be moved to `mipmap-anydpi/` during M6 polish).
-- **Gradle 9.8.2 task annotations**: Do not combine `@get:Internal` and `@get:Optional` on the same property (Gradle 9.8.2 rejects it with `ignored_property_must_not_be_annotated`); omit `@Optional` when using `@Internal` + `@Option` on nullable `Property.orNull`.
-- **GitHub push & PR CLI**: Before `git push`, always source `/Users/dconeybe/.local/state/ssh-agent/ssh-agent-personal.sh` (per `.agents/rules/local-ssh.md`). For PR operations on `denversc/cube-scrambler`, use `gh` CLI (`denversc` is active in `gh`); the GitHub MCP server is signed into a different account without collaborator write access.
+- **Compose BOM `2026.12.00` & `android-37.1`**: Compose `1.13.1` requires `compileSdk` `37.1+`. Material 3 `1.5.0` uses `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = ...)`. Pre-existing deprecation warning in `MainActivityNavigationTest.kt` for `createAndroidComposeRule` → `v2.createAndroidComposeRule` is deferred to M6.
+- **`enableEdgeToEdge` listener quirk (`activity:1.13.1`)**: `ComponentActivity.enableEdgeToEdge()` installs its hidden `onConfigurationChanged` listener only on the first call, so pass dynamic `SystemBarStyle.auto(TRANSPARENT, TRANSPARENT) { currentUseDarkTheme }` from the very first call in `onCreate` and re-invoke on theme changes.
+- **Spotless 8.12.0 API**: Use `setTrailingCommaManagementStrategy(TrailingCommaManagementStrategy.COMPLETE)`. Root `android/build.gradle.kts` applies `base` so `./android/gradlew -p android check` runs `:spotlessCheck`.
+- **Java 25 target caveats**: Do NOT use `options.release` in `:app`. Keep `:cube` off JDK 22–25 stdlib APIs absent from `android-37.1/android.jar`.
+- **AGP 9.x built-in Kotlin**: Do NOT apply `org.jetbrains.kotlin.android` on `:app`; use `com.android.application` + `org.jetbrains.kotlin.plugin.compose`.
+- **Emulator flags**: Launch `Small_Phone_API_37` with `-no-window -no-audio -no-boot-anim -no-snapshot-load -gpu swiftshader_indirect`.
+- **`bun test` & `vitest` with active worktrees**: When worktrees exist under `worktrees/`, both `bun test` and `vitest` can pick up test files inside `worktrees/*/test/` and `build/tsc/test/`; keep worktrees clean or pass explicit root test paths as needed.
+- **Lint note for M6 cleanup**: `mipmap-anydpi-v26` triggers `ObsoleteSdkInt` under `minSdk = 37` (move to `mipmap-anydpi/` during M6 polish).
+- **GitHub push & PR CLI**: Always `source /Users/dconeybe/.local/state/ssh-agent/ssh-agent-personal.sh` in the same command before `git push` (`.agents/rules/local-ssh.md`). Use `gh` CLI (`denversc`) for PR operations on `denversc/cube-scrambler`.
 - **Verified Commands**:
-  - Web: `/Users/dconeybe/.local/share/mise/installs/node/24/bin/bun check --no-script && bun test test/ && bun lint --no-script && bun fmt --no-script --check && bun run build:browser`
-  - Format (Android): `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk ./android/gradlew -p android --no-daemon spotlessApply` (checked automatically by `check`)
-  - Android: `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk JAVA_HOME=/Users/dconeybe/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS ./android/gradlew -p android --no-daemon check assembleDebug assembleRelease`
-  - Release metadata: `./android/gradlew -p android --no-daemon -q :app:exportReleaseMetadata` (add `--forbid-dev` and `--output-file=<path>` for CI)
-  - Zipalign: `/Users/dconeybe/Library/Android/sdk/build-tools/37.0.0/zipalign -c -P 16 4 android/app/build/outputs/apk/release/app-release-unsigned.apk`
+  - Web: `/Users/dconeybe/.local/share/mise/installs/node/24/bin/bun run codegen:parity:check && bun run check && bun test test/ && bun run test:browser && bun run lint:check && bun run fmt:check && bun run build:browser`
+  - Android format: `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk ./android/gradlew -p android spotlessApply`
+  - Android fast verify (default): `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk JAVA_HOME=/Users/dconeybe/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS ./android/gradlew -p android check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources`
+  - Android emulator tests: `ANDROID_HOME=/Users/dconeybe/Library/Android/sdk JAVA_HOME=/Users/dconeybe/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS ./android/gradlew -p android :app:connectedDebugAndroidTest`
+  - Android release (only when explicitly targeted / M6): `... ./android/gradlew -p android assembleRelease` + `zipalign -c -P 16 4`
+  - Release metadata: `./android/gradlew -p android -q :app:exportReleaseMetadata`
   - CI lint: `actionlint`, `zizmor .github/workflows`, `ratchet check .github/workflows/*.yml`
