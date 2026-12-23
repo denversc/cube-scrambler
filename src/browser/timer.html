@@ -380,43 +380,6 @@
         color: var(--text-muted);
       }
 
-      .timer-reset {
-        border: 1px solid var(--border);
-        background-color: var(--bg);
-        color: var(--text-muted);
-        border-radius: 999px;
-        padding: 5px 14px;
-        font-family: inherit;
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        cursor: pointer;
-        transition:
-          color 0.15s ease,
-          border-color 0.15s ease,
-          background-color 0.15s ease,
-          opacity 0.15s ease;
-      }
-
-      .timer-reset:hover:not(:disabled) {
-        color: var(--text);
-        border-color: var(--border-strong);
-        background-color: rgba(128, 128, 128, 0.12);
-      }
-
-      .timer-reset:disabled {
-        opacity: 0.35;
-        cursor: default;
-      }
-
-      .page[data-timer-state="holding"] .timer-reset,
-      .page[data-timer-state="armed"] .timer-reset,
-      .page[data-timer-state="running"] .timer-reset {
-        opacity: 0;
-        pointer-events: none;
-      }
-
       .footer-link-button {
         padding: 0;
         border: none;
@@ -816,7 +779,6 @@
               <span class="led led-green"></span>
             </div>
             <div id="timer-digits" class="timer-digits" aria-live="off">0.000</div>
-            <button id="timer-reset" class="timer-reset" type="button" disabled>Reset</button>
           </div>
           <div
             id="pad-right"
@@ -982,10 +944,6 @@
         <div class="shortcut-item">
           <span>Start / stop timer</span>
           <kbd>Space</kbd>
-        </div>
-        <div class="shortcut-item">
-          <span>Reset timer</span>
-          <kbd>R</kbd>
         </div>
         <div class="shortcut-item">
           <span>Go to scrambler page</span>

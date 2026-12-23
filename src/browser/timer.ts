@@ -162,7 +162,6 @@ function main() {
   const digits = getElement("#timer-digits", HTMLElement);
   const padLeft = getElement("#pad-left", HTMLElement);
   const padRight = getElement("#pad-right", HTMLElement);
-  const resetButton = getElement("#timer-reset", HTMLButtonElement);
   const settingsDialog = getElement("#settings-dialog", HTMLDialogElement);
 
   const resetTheme = bindThemeSelector();
@@ -202,7 +201,6 @@ function main() {
   const setTimerState = (nextState: TimerState) => {
     timerState = nextState;
     page.dataset["timerState"] = nextState;
-    resetButton.disabled = !(nextState === "stopped" || (nextState === "idle" && elapsedMs > 0));
     renderDigits();
   };
 
@@ -251,13 +249,6 @@ function main() {
     elapsedMs = performance.now() - startTimeMs;
     cancelAnimation();
     setTimerState("stopped");
-  };
-
-  const resetTimer = () => {
-    clearArmTimer();
-    cancelAnimation();
-    elapsedMs = 0;
-    setTimerState("idle");
   };
 
   const beginHolding = () => {
@@ -357,9 +348,6 @@ function main() {
     if (getLayout() !== "minimal") {
       return;
     }
-    if (event.target instanceof HTMLElement && event.target.closest("#timer-reset") !== null) {
-      return;
-    }
     if (event.button !== 0 && event.pointerType === "mouse") {
       return;
     }
@@ -393,11 +381,6 @@ function main() {
 
   deck.addEventListener("pointerup", handleDeckUp);
   deck.addEventListener("pointercancel", handleDeckUp);
-
-  resetButton.addEventListener("click", event => {
-    event.stopPropagation();
-    resetTimer();
-  });
 
   const resetStartMode = bindSegmentedSetting<TimerStartMode>(
     "data-start-mode",
@@ -523,12 +506,6 @@ function main() {
       case "A": {
         event.preventDefault();
         globalThis.location.assign("./algorithms.html");
-        break;
-      }
-      case "r":
-      case "R": {
-        event.preventDefault();
-        resetTimer();
         break;
       }
       case "s":
