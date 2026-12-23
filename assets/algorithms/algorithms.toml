@@ -66,12 +66,12 @@ chunks = ["F R U' R' U'", "R U R' F'", "R U R' U'", "R' F R F'"]
 [[pll.edges]]
 name = "Ua Perm"
 svg = "pll-ua"
-chunks = ["R2 U R U ", "R' U' R' U'", "R' U R'"]
+chunks = ["R2 U R U", "R' U' R' U'", "R' U R'"]
 
 [[pll.edges]]
 name = "Ub Perm"
 svg = "pll-ub"
-chunks = ["R U' R U ", "R U R U'", "R' U' R2"]
+chunks = ["R U' R U", "R U R U'", "R' U' R2"]
 
 [[pll.edges]]
 name = "H Perm"
