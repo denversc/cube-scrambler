@@ -66,6 +66,18 @@ class SettingsViewModel(
     }
   }
 
+  fun setAlgorithmCubeScale(scale: Int) {
+    enqueueWrite("Failed to persist algorithm cube scale") {
+      settingsRepository.setAlgorithmCubeScale(scale)
+    }
+  }
+
+  fun setAlgorithmTextScale(scale: Int) {
+    enqueueWrite("Failed to persist algorithm text scale") {
+      settingsRepository.setAlgorithmTextScale(scale)
+    }
+  }
+
   fun resetToDefaults() {
     val resetDeferred = writeScope.async {
       try {

@@ -189,6 +189,84 @@ class SettingsViewModelTest {
     }
 
   @Test
+  fun algorithmScaleMutatorsPersistAndClampValues() =
+    runTest(mainDispatcher) {
+      val repository = SettingsRepository(InMemoryDataStore())
+      val errors = mutableListOf<Pair<String, IOException>>()
+      val viewModel = SettingsViewModel(repository, onError = { msg, e -> errors += msg to e })
+      val collectJob =
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+          viewModel.settings.collect {}
+        }
+
+      viewModel.setAlgorithmCubeScale(125)
+      viewModel.setAlgorithmTextScale(175)
+      advanceUntilIdle()
+
+      repository.settings.first().algorithmCubeScale shouldBe 125
+      repository.settings.first().algorithmTextScale shouldBe 175
+      viewModel.settings.value.algorithmCubeScale shouldBe 125
+      viewModel.settings.value.algorithmTextScale shouldBe 175
+
+      viewModel.setAlgorithmCubeScale(AppSettings.MIN_SCALE - 25)
+      viewModel.setAlgorithmTextScale(AppSettings.MAX_SCALE + 25)
+      advanceUntilIdle()
+
+      repository.settings.first().algorithmCubeScale shouldBe AppSettings.MIN_SCALE
+      repository.settings.first().algorithmTextScale shouldBe AppSettings.MAX_SCALE
+      viewModel.settings.value.algorithmCubeScale shouldBe AppSettings.MIN_SCALE
+      viewModel.settings.value.algorithmTextScale shouldBe AppSettings.MAX_SCALE
+
+      viewModel.setAlgorithmCubeScale(AppSettings.MAX_SCALE + 100)
+      viewModel.setAlgorithmTextScale(AppSettings.MIN_SCALE - 100)
+      advanceUntilIdle()
+
+      repository.settings.first().algorithmCubeScale shouldBe AppSettings.MAX_SCALE
+      repository.settings.first().algorithmTextScale shouldBe AppSettings.MIN_SCALE
+      viewModel.settings.value.algorithmCubeScale shouldBe AppSettings.MAX_SCALE
+      viewModel.settings.value.algorithmTextScale shouldBe AppSettings.MIN_SCALE
+      errors.shouldBeEmpty()
+      collectJob.cancel()
+    }
+
+  @Test
+  fun resetToDefaultsAndUndoResetRestoreAlgorithmScalesAndCollapseFlags() =
+    runTest(mainDispatcher) {
+      val repository = SettingsRepository(InMemoryDataStore())
+      val viewModel = SettingsViewModel(repository, onError = { _, e -> throw e })
+
+      viewModel.setAlgorithmCubeScale(150)
+      viewModel.setAlgorithmTextScale(75)
+      advanceUntilIdle()
+      repository.setAlgOllEdgesCollapsed(true)
+      repository.setAlgOllCornersCollapsed(false)
+      repository.setAlgPllCornersCollapsed(true)
+      repository.setAlgPllEdgesCollapsed(true)
+
+      viewModel.resetToDefaults()
+      advanceUntilIdle()
+
+      val afterReset = repository.settings.first()
+      afterReset.algorithmCubeScale shouldBe AppSettings.DEFAULT_SCALE
+      afterReset.algorithmTextScale shouldBe AppSettings.DEFAULT_SCALE
+      afterReset.algOllEdgesCollapsed shouldBe false
+      afterReset.algOllCornersCollapsed shouldBe false
+      afterReset.algPllCornersCollapsed shouldBe false
+      afterReset.algPllEdgesCollapsed shouldBe false
+
+      viewModel.undoReset()
+      advanceUntilIdle()
+
+      val afterUndo = repository.settings.first()
+      afterUndo.algorithmCubeScale shouldBe 150
+      afterUndo.algorithmTextScale shouldBe 75
+      afterUndo.algOllEdgesCollapsed shouldBe true
+      afterUndo.algOllCornersCollapsed shouldBe false
+      afterUndo.algPllCornersCollapsed shouldBe true
+      afterUndo.algPllEdgesCollapsed shouldBe true
+    }
+
+  @Test
   fun resetToDefaultsEmitsUndoEventAndUndoRestoresSnapshotPreservingLastScramble() =
     runTest(mainDispatcher) {
       val repository = SettingsRepository(InMemoryDataStore())
@@ -278,10 +356,12 @@ class SettingsViewModelTest {
       viewModel.setThemeMode(ThemeMode.DARK)
       viewModel.setScramblerTextScale(125)
       viewModel.setScramblerCubeScale(150)
+      viewModel.setAlgorithmCubeScale(125)
+      viewModel.setAlgorithmTextScale(175)
       viewModel.resetToDefaults()
       advanceUntilIdle()
 
-      errors shouldHaveSize 4
+      errors shouldHaveSize 6
       events.shouldBeEmpty()
 
       // Succeed reset so a snapshot is saved, then fail undo.
@@ -290,14 +370,14 @@ class SettingsViewModelTest {
       repository.settings.first().themeMode shouldBe ThemeMode.LIGHT
       viewModel.resetToDefaults()
       advanceUntilIdle()
-      errors shouldHaveSize 4
+      errors shouldHaveSize 6
       repository.settings.first().themeMode shouldBe ThemeMode.SYSTEM
       events shouldContainExactly listOf(SettingsEvent.ShowResetUndoSnackbar)
 
       store.failWrites = true
       viewModel.undoReset()
       advanceUntilIdle()
-      errors shouldHaveSize 5
+      errors shouldHaveSize 7
 
       eventsJob.cancel()
     }

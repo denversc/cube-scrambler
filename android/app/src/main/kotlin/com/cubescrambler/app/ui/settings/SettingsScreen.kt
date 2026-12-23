@@ -71,6 +71,8 @@ internal object SettingsTestTags {
   const val THEME_AUTO: String = "settings_theme_auto"
   const val SCRAMBLER_MOVES_SCALE_PREFIX: String = "settings_scrambler_moves_scale"
   const val SCRAMBLER_CUBE_SCALE_PREFIX: String = "settings_scrambler_cube_scale"
+  const val ALGORITHM_CUBE_SCALE_PREFIX: String = "settings_algorithm_cube_scale"
+  const val ALGORITHM_TEXT_SCALE_PREFIX: String = "settings_algorithm_text_scale"
   const val RESET_DEFAULTS_BUTTON: String = "settings_reset_defaults"
   const val GITHUB_LINK_ROW: String = "settings_github_link"
 
@@ -142,6 +144,8 @@ fun SettingsScreen(
     onThemeModeSelected = viewModel::setThemeMode,
     onScramblerTextScaleChanged = viewModel::setScramblerTextScale,
     onScramblerCubeScaleChanged = viewModel::setScramblerCubeScale,
+    onAlgorithmCubeScaleChanged = viewModel::setAlgorithmCubeScale,
+    onAlgorithmTextScaleChanged = viewModel::setAlgorithmTextScale,
     onResetToDefaults = viewModel::resetToDefaults,
     onNavigateBack = onNavigateBack,
     modifier = modifier,
@@ -156,6 +160,8 @@ fun SettingsScreenContent(
   onThemeModeSelected: (ThemeMode) -> Unit,
   onScramblerTextScaleChanged: (Int) -> Unit,
   onScramblerCubeScaleChanged: (Int) -> Unit,
+  onAlgorithmCubeScaleChanged: (Int) -> Unit,
+  onAlgorithmTextScaleChanged: (Int) -> Unit,
   onResetToDefaults: () -> Unit,
   onNavigateBack: () -> Unit,
   modifier: Modifier = Modifier,
@@ -251,6 +257,28 @@ fun SettingsScreenContent(
           value = settings.scramblerCubeScale,
           onValueChange = onScramblerCubeScaleChanged,
           testTagPrefix = SettingsTestTags.SCRAMBLER_CUBE_SCALE_PREFIX,
+        )
+      }
+
+      HorizontalDivider()
+
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+          text = stringResource(R.string.settings_section_algorithms),
+          style = MaterialTheme.typography.titleSmall,
+          color = MaterialTheme.colorScheme.primary,
+        )
+        ScaleSettingRow(
+          label = stringResource(R.string.settings_algorithm_cube_scale),
+          value = settings.algorithmCubeScale,
+          onValueChange = onAlgorithmCubeScaleChanged,
+          testTagPrefix = SettingsTestTags.ALGORITHM_CUBE_SCALE_PREFIX,
+        )
+        ScaleSettingRow(
+          label = stringResource(R.string.settings_algorithm_text_scale),
+          value = settings.algorithmTextScale,
+          onValueChange = onAlgorithmTextScaleChanged,
+          testTagPrefix = SettingsTestTags.ALGORITHM_TEXT_SCALE_PREFIX,
         )
       }
 
