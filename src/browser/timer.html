@@ -58,6 +58,10 @@
         --timer-yellow: #ca8a04;
         --timer-green: #16a34a;
         --led-off: #d1d5db;
+        --copied-color: #16a34a;
+        --copied-border: #bbf7d0;
+        --copied-bg: #f0fdf4;
+        --button-hover-bg: #f9fafb;
         --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
       }
 
@@ -75,6 +79,10 @@
         --timer-yellow: #facc15;
         --timer-green: #22c55e;
         --led-off: #2f3542;
+        --copied-color: #4ade80;
+        --copied-border: #166534;
+        --copied-bg: rgba(22, 163, 74, 0.15);
+        --button-hover-bg: #22262e;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
       }
 
@@ -428,6 +436,50 @@
 
       .timer-digits.hidden-run {
         color: var(--text-muted);
+      }
+
+      #copy-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background-color: var(--surface);
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease,
+          opacity 0.15s ease;
+      }
+
+      #copy-button:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+        background-color: var(--button-hover-bg);
+      }
+
+      #copy-button.copied {
+        color: var(--copied-color);
+        border-color: var(--copied-border);
+        background-color: var(--copied-bg);
+      }
+
+      #copy-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .page[data-timer-state="holding"] #copy-button,
+      .page[data-timer-state="armed"] #copy-button,
+      .page[data-timer-state="running"] #copy-button {
+        opacity: 0;
+        pointer-events: none;
       }
 
       .footer-link-button {
@@ -844,6 +896,25 @@
               <span class="led led-green"></span>
             </div>
             <div id="timer-digits" class="timer-digits" aria-live="off">0.000</div>
+            <button id="copy-button" type="button" aria-label="Copy time">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="5" y="5" width="9" height="9" rx="1.5" />
+                <path
+                  d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"
+                />
+              </svg>
+              <span id="copy-button-label">Copy</span>
+            </button>
           </div>
           <div
             id="pad-right"
@@ -1018,6 +1089,10 @@
         <div class="shortcut-item">
           <span>Start / stop timer</span>
           <span class="shortcut-keys"><kbd>Space</kbd><kbd>Shift</kbd></span>
+        </div>
+        <div class="shortcut-item">
+          <span>Copy time</span>
+          <kbd>C</kbd>
         </div>
         <div class="shortcut-item">
           <span>Go to scrambler page</span>

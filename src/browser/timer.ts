@@ -237,6 +237,8 @@ function main() {
   const page = getElement(".page", HTMLElement);
   const deck = getElement("#timer-deck", HTMLElement);
   const digits = getElement("#timer-digits", HTMLElement);
+  const copyButton = getElement("#copy-button", HTMLButtonElement);
+  const copyButtonLabel = getElement("#copy-button-label", HTMLElement);
   const padLeft = getElement("#pad-left", HTMLElement);
   const padRight = getElement("#pad-right", HTMLElement);
   const settingsDialog = getElement("#settings-dialog", HTMLDialogElement);
@@ -251,6 +253,7 @@ function main() {
   let elapsedMs = 0;
   let startTimeMs = 0;
   let armTimeoutId: ReturnType<typeof setTimeout> | undefined;
+  let copyFeedbackTimeoutId: ReturnType<typeof setTimeout> | undefined;
   let frameId: number | undefined;
   let isSpaceHeld = false;
   let isLeftShiftHeld = false;
@@ -476,6 +479,44 @@ function main() {
   deck.addEventListener("pointerup", handleDeckUp);
   deck.addEventListener("pointercancel", handleDeckUp);
 
+  const showCopyFeedback = (label: string, isSuccess: boolean) => {
+    if (copyFeedbackTimeoutId !== undefined) {
+      clearTimeout(copyFeedbackTimeoutId);
+    }
+    copyButtonLabel.textContent = label;
+    copyButton.classList.toggle("copied", isSuccess);
+    copyFeedbackTimeoutId = setTimeout(() => {
+      copyButtonLabel.textContent = "Copy";
+      copyButton.classList.remove("copied");
+      copyFeedbackTimeoutId = undefined;
+    }, 1500);
+  };
+
+  const copyDisplayedTime = async () => {
+    const text = formatTime(elapsedMs, getDecimals());
+    try {
+      await navigator.clipboard.writeText(text);
+      showCopyFeedback("Copied!", true);
+    } catch {
+      showCopyFeedback("Failed", false);
+    }
+  };
+
+  copyButton.addEventListener("pointerdown", event => {
+    event.stopPropagation();
+  });
+  copyButton.addEventListener(
+    "touchstart",
+    event => {
+      event.stopPropagation();
+    },
+    { passive: true },
+  );
+  copyButton.addEventListener("click", event => {
+    event.stopPropagation();
+    void copyDisplayedTime();
+  });
+
   const resetStartMode = bindSegmentedSetting<TimerStartMode>(
     "data-start-mode",
     ["hold", "instant"],
@@ -666,6 +707,12 @@ function main() {
       case "A": {
         event.preventDefault();
         globalThis.location.assign("./algorithms.html");
+        break;
+      }
+      case "c":
+      case "C": {
+        event.preventDefault();
+        void copyDisplayedTime();
         break;
       }
       case "f":
