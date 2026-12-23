@@ -16,7 +16,6 @@
 // If `version` ends with `-dev` (optionally followed by digits, e.g. `-dev2`), versionCode is `999999999`.
 // Pass `--forbid-dev` to fail if the version has a `-dev` suffix (used by releases).
 
-/* eslint-disable perfectionist/sort-modules */
 import { parseArgs } from "node:util";
 
 const VALID_FIELDS = ["major", "minor", "patch", "tag", "version", "version-code"] as const;
@@ -70,7 +69,7 @@ function parseCliArguments(): ParsedArguments {
     return { kind: "error" };
   }
 
-  if (values.help) {
+  if (values.help === true) {
     return { kind: "help" };
   }
 
@@ -170,6 +169,7 @@ function getFieldValue(info: VersionInfo, field: Field): string {
     case "version-code": {
       return String(info.versionCode);
     }
+    // no default
   }
 }
 

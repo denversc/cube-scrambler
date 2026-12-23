@@ -6,8 +6,8 @@
  * given arrays to be considered "equal".
  */
 export function hasSameElementsInAnyOrder(
-  array1: Readonly<unknown[]>,
-  array2: Readonly<unknown[]>,
+  array1: readonly unknown[],
+  array2: readonly unknown[],
 ): boolean {
   if (array1 === array2) {
     return true;

@@ -71,6 +71,7 @@ function printSticker(color: Color) {
       coloredSticker = chalk.bgAnsi256(226).black(STICKER);
       break;
     }
+    // no default
   }
   process.stdout.write(coloredSticker);
 }

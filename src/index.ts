@@ -8,7 +8,7 @@ import { solveWhiteCross } from "./solve_white_cross";
 import { transform } from "./transform";
 
 function log(cube: Cube) {
-  for (const face in Faces) {
+  for (const face of Object.keys(Faces)) {
     console.log(`${face}:`, getFace(cube, face as unknown as Face));
   }
 }

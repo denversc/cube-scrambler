@@ -54,9 +54,7 @@ const Keys = Object.freeze({
 type Key = keyof typeof Keys;
 type Value<K extends Key> = State[K];
 
-interface ValueAsserter<T> {
-  (value: unknown): value is T;
-}
+type ValueAsserter<T> = (value: unknown) => value is T;
 
 class StateImpl implements State {
   get algOllCornersCollapsed(): boolean | undefined {

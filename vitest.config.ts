@@ -1,5 +1,5 @@
 import { webdriverio } from "@vitest/browser-webdriverio";
-import { type UserConfig } from "vite";
+import type { UserConfig } from "vite";
 import { defineConfig } from "vitest/config";
 
 const userConfig: UserConfig = defineConfig({

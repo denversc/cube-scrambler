@@ -92,8 +92,8 @@ jobs:
       - name: fmt
         run: bun run fmt:check
 
-  eslint:
-    name: eslint
+  lint:
+    name: lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -111,7 +111,7 @@ jobs:
       - name: install dependencies
         run: bun install --frozen-lockfile
 
-      - name: eslint
+      - name: lint
         run: bun run lint:check
 
   build-browser:

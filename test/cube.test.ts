@@ -91,7 +91,7 @@ describe("isEdgePiece() [bv8h6xec4m]", () => {
 
     repeat(100, iterationIndex => {
       const nonEdgeIndexCount = 1 + random.intBetweenZeroAnd(1);
-      const arrangement: Array<"edge" | "non-edge"> = ["edge", "edge"];
+      const arrangement: ("edge" | "non-edge")[] = ["edge", "edge"];
       repeat(nonEdgeIndexCount, index => {
         arrangement[index] = "non-edge";
       });
@@ -167,10 +167,7 @@ function assertEachValueOccurrenceCount(
   expect(incorrectOccurrenceCounts.size, failMessage).toBe(0);
 }
 
-function assertIsTwoLevelsImmutable(
-  array: Readonly<Array<Readonly<unknown[]>>>,
-  failId: string,
-): void {
+function assertIsTwoLevelsImmutable(array: readonly (readonly unknown[])[], failId: string): void {
   {
     const failMessage = `Object.isFrozen(${inspect(array)}) [a6cdq5t6sn, ${failId}]`;
     expect(Object.isFrozen(array), failMessage).toBe(true);
@@ -191,7 +188,7 @@ describe("isCornerPiece() [j8tnmzn2qf]", () => {
 
   test("returns true for each permuted value in CornerPieces [map5axx4vb]", () => {
     for (const cornerPiece of CornerPieces) {
-      const permutedCornerPieces: Array<[CornerCubeIndex, CornerCubeIndex, CornerCubeIndex]> = [
+      const permutedCornerPieces: [CornerCubeIndex, CornerCubeIndex, CornerCubeIndex][] = [
         [cornerPiece[0], cornerPiece[2], cornerPiece[1]] as const,
         [cornerPiece[1], cornerPiece[0], cornerPiece[2]] as const,
         [cornerPiece[1], cornerPiece[2], cornerPiece[0]] as const,
@@ -226,7 +223,7 @@ describe("isCornerPiece() [j8tnmzn2qf]", () => {
 
     repeat(100, iterationIndex => {
       const nonCornerIndexCount = 1 + random.intBetweenZeroAnd(2);
-      const arrangement: Array<"corner" | "non-corner"> = ["corner", "corner", "corner"];
+      const arrangement: ("corner" | "non-corner")[] = ["corner", "corner", "corner"];
       repeat(nonCornerIndexCount, index => {
         arrangement[index] = "non-corner";
       });

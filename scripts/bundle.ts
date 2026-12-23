@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { logger } from "./logger";
 
-const INLINE_SVG_PATTERN = /<!--\s*inline-svg:\s*([^\s]+)\s*-->/g;
+const INLINE_SVG_PATTERN = /<!--\s*inline-svg:\s*([^\s]+)\s*-->/gu;
 
 export interface BundleConfig {
   isCapacitor: boolean;
@@ -35,8 +35,12 @@ export async function bundle(config: BundleConfig): Promise<void> {
 
   await inlineSvgs(path.resolve(outputDirectory, "algorithms.html"), path.resolve("./src/browser"));
 
-  for (const log of result.logs) logger.info(log.level, log.message);
-  for (const output of result.outputs) logger.info("Created file:", output.path);
+  for (const log of result.logs) {
+    logger.info(log.level, log.message);
+  }
+  for (const output of result.outputs) {
+    logger.info("Created file:", output.path);
+  }
 }
 
 async function inlineSvgs(htmlPath: string, sourceDirectory: string): Promise<void> {
@@ -46,22 +50,27 @@ async function inlineSvgs(htmlPath: string, sourceDirectory: string): Promise<vo
     return;
   }
 
+  const replacements = await Promise.all(
+    matches.map(async match => {
+      const [placeholder, relativeSvgPath] = match;
+      if (relativeSvgPath === undefined || relativeSvgPath === "") {
+        throw new Error(`invalid inline-svg directive in ${htmlPath} [err7n2qp4k]`);
+      }
+      const svgPath = path.resolve(
+        path.dirname(path.resolve(sourceDirectory, "algorithms.html")),
+        relativeSvgPath,
+      );
+      const svgFile = Bun.file(svgPath);
+      if (!(await svgFile.exists())) {
+        throw new Error(`missing inline SVG file: ${svgPath} [err8v5wm3r]`);
+      }
+      const rawSvg = await svgFile.text();
+      return { placeholder, svgContent: rawSvg.trim() };
+    }),
+  );
+
   let output = html;
-  for (const match of matches) {
-    const [placeholder, relativeSvgPath] = match;
-    if (!relativeSvgPath) {
-      throw new Error(`invalid inline-svg directive in ${htmlPath} [err7n2qp4k]`);
-    }
-    const svgPath = path.resolve(
-      path.dirname(path.resolve(sourceDirectory, "algorithms.html")),
-      relativeSvgPath,
-    );
-    const svgFile = Bun.file(svgPath);
-    if (!(await svgFile.exists())) {
-      throw new Error(`missing inline SVG file: ${svgPath} [err8v5wm3r]`);
-    }
-    const rawSvg = await svgFile.text();
-    const svgContent = rawSvg.trim();
+  for (const { placeholder, svgContent } of replacements) {
     output = output.replace(placeholder, () => svgContent);
   }
 

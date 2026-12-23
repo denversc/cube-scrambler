@@ -135,11 +135,11 @@ function bindTabs(): TabControls {
       tab.button.setAttribute("aria-selected", String(isSelected));
       tab.button.tabIndex = isSelected ? 0 : -1;
       tab.panel.hidden = !isSelected;
-      if (isSelected && options?.focus) {
+      if (isSelected && options?.focus === true) {
         tab.button.focus();
       }
     }
-    if (options?.updateHash) {
+    if (options?.updateHash === true) {
       globalThis.history.replaceState(undefined, "", `#${activeId}`);
     }
   };

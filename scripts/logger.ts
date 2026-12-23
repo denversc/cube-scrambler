@@ -1,7 +1,7 @@
 import { Signale } from "signale";
 
 export interface Logger {
-  info(...messages: unknown[]): void;
+  info: (...messages: unknown[]) => void;
 }
 
 export const logger: Logger = new Signale({

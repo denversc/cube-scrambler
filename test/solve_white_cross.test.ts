@@ -17,7 +17,7 @@ describe("solveWhiteCross() [mszemy79d5]", () => {
 
   test("completely solved cube undergoes no transformations [vcntmc9mqd]", () => {
     // Freeze the `Cube` object so that any attempted transformations will throw.
-    solveWhiteCross(Object.freeze(solvedCube()) as Cube);
+    expect(() => solveWhiteCross(Object.freeze(solvedCube()) as Cube)).not.toThrow();
   });
 
   test("solves green/white edge [r5y9wz7zm5]", () => {
