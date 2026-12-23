@@ -51,3 +51,13 @@
   - **Interactive** (Recommended): Wire a working Material 3 segmented Theme selector (`Light` / `Dark` / `Auto`) into the Settings bottom sheet in Milestone 2 so persisted theming can be interactively tested on `Small_Phone_API_37` at the Milestone 2 gate.
   - **Plumbing**: Wire DataStore and `ThemeMode` observation in `MainActivity` only, deferring Settings sheet UI controls until Milestone 3.
 - **Decision**: **Interactive**.
+
+## Q7: Kotlin Parity Vector Codegen & Removing `kotlinx.serialization` / `ktoml-core`
+
+- **Question**: Should Kotlin parity tests also be generated from `test-vectors/cube_parity.toml` by `scripts/codegen_parity_vectors.ts` (allowing removal of `ktoml-core`, `kotlinx-serialization-core`, and the `kotlin.serialization` plugin)?
+- **Decision**: **Yes (User Requested)** — Extend `scripts/codegen_parity_vectors.ts` (and `bun run codegen:parity:check` in CI) to generate and freshness-check **both** `test/parity_vectors.generated.test.ts` and `android/cube/src/test/kotlin/com/cubescrambler/cube/ParityVectorsGeneratedTest.kt`, and remove `ktoml-core`, `kotlinx-serialization-core`, and `org.jetbrains.kotlin.plugin.serialization` entirely from the Android Gradle build. (Supersedes Q13c in [OverallDecisions.md](OverallDecisions.md).)
+
+## Q8: Kotest Assertions in Unit & Instrumentation Tests
+
+- **Question**: Use Kotest assertions (`io.kotest:kotest-assertions-core`) instead of JUnit assertions (`org.junit.Assert.*`) across Android unit and instrumentation tests?
+- **Decision**: **Yes (User Requested)** — Add `io.kotest:kotest-assertions-core` to `:cube` `testImplementation` and `:app` `testImplementation` + `androidTestImplementation`, and migrate all unit and instrumentation test assertions from JUnit assertions to idiomatic Kotest matchers (keeping JUnit 4 / `AndroidJUnit4` as the test runner and Compose semantics assertions for Compose UI nodes).
