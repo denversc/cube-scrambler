@@ -14,6 +14,7 @@ import com.cubescrambler.app.ui.algorithms.AlgorithmsViewModel
 import com.cubescrambler.app.ui.scrambler.ScramblerViewModel
 import com.cubescrambler.app.ui.settings.SettingsViewModel
 import com.cubescrambler.app.ui.theme.ThemeMode
+import com.cubescrambler.app.ui.timer.TimerViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -75,6 +76,9 @@ class AppContainer(
       settingsRepository = settingsRepository,
       persistScope = persistScope,
     )
+
+  fun timerViewModelFactory(): ViewModelProvider.Factory =
+    TimerViewModel.factory(settings = settings)
 }
 
 class CubeScramblerApplication : Application() {

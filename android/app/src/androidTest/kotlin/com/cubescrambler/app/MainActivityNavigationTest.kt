@@ -3,6 +3,7 @@ package com.cubescrambler.app
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -17,6 +18,7 @@ import com.cubescrambler.app.ui.algorithms.AlgorithmsTestTags
 import com.cubescrambler.app.ui.scrambler.ScramblerTestTags
 import com.cubescrambler.app.ui.settings.SettingsTestTags
 import com.cubescrambler.app.ui.theme.ThemeMode
+import com.cubescrambler.app.ui.timer.TimerTestTags
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -62,9 +64,16 @@ class MainActivityNavigationTest {
         .assertIsDisplayed()
 
       composeTestRule.onNode(hasText(timerTab) and hasClickAction()).performClick()
-      composeTestRule
-        .onNodeWithText(activity.getString(R.string.timer_placeholder_subtitle))
-        .assertIsDisplayed()
+      composeTestRule.waitUntil(timeoutMillis = 5_000) {
+        runCatching {
+            composeTestRule
+              .onNodeWithTag(TimerTestTags.DIGITS)
+              .assertIsDisplayed()
+              .assertTextEquals("0.000")
+            true
+          }
+          .getOrDefault(false)
+      }
 
       composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).performClick()
       waitForScramblerDisplayed()
@@ -104,7 +113,7 @@ class MainActivityNavigationTest {
       composeTestRule.onNodeWithContentDescription(navigateBackDescription).assertIsDisplayed()
       composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).assertDoesNotExist()
       composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).assertDoesNotExist()
-      composeTestRule.onNodeWithText(timerTab).assertDoesNotExist()
+      composeTestRule.onNode(hasText(timerTab) and hasClickAction()).assertDoesNotExist()
       waitUntilSelected(SettingsTestTags.THEME_AUTO)
 
       composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).performClick()

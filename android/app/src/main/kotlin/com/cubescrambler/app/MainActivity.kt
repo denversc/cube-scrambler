@@ -1,5 +1,8 @@
 package com.cubescrambler.app
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
@@ -8,23 +11,22 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -33,14 +35,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,6 +70,8 @@ import com.cubescrambler.app.ui.settings.SettingsScreen
 import com.cubescrambler.app.ui.settings.SettingsViewModel
 import com.cubescrambler.app.ui.theme.CubeScramblerTheme
 import com.cubescrambler.app.ui.theme.ThemeMode
+import com.cubescrambler.app.ui.timer.TimerScreen
+import com.cubescrambler.app.ui.timer.TimerViewModel
 
 class MainActivity : ComponentActivity() {
   private var currentUseDarkTheme = false
@@ -96,10 +110,12 @@ class MainActivity : ComponentActivity() {
           remember(appContainer) { appContainer.scramblerViewModelFactory() }
         val algorithmsViewModelFactory =
           remember(appContainer) { appContainer.algorithmsViewModelFactory() }
+        val timerViewModelFactory = remember(appContainer) { appContainer.timerViewModelFactory() }
         CubeScramblerApp(
           settingsViewModelFactory = settingsViewModelFactory,
           scramblerViewModelFactory = scramblerViewModelFactory,
           algorithmsViewModelFactory = algorithmsViewModelFactory,
+          timerViewModelFactory = timerViewModelFactory,
           isDarkTheme = useDarkTheme,
         )
       }
@@ -142,55 +158,127 @@ fun CubeScramblerApp(
   settingsViewModelFactory: ViewModelProvider.Factory,
   scramblerViewModelFactory: ViewModelProvider.Factory,
   algorithmsViewModelFactory: ViewModelProvider.Factory,
+  timerViewModelFactory: ViewModelProvider.Factory,
   isDarkTheme: Boolean,
 ) {
   val navController = rememberNavController()
   val navBackStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = navBackStackEntry?.destination
-  val isSettingsScreen = currentDestination?.route == SETTINGS_ROUTE
+  val currentRoute = currentDestination?.route
+  val isSettingsScreen = currentRoute == SETTINGS_ROUTE
+  val isTimerScreen = currentRoute == AppDestination.Timer.route
+
+  var isTimerFullscreen by rememberSaveable { mutableStateOf(false) }
+  var isTimerChromeHidden by remember { mutableStateOf(false) }
+
+  LaunchedEffect(currentRoute) {
+    if (currentRoute != AppDestination.Timer.route) {
+      isTimerFullscreen = false
+      isTimerChromeHidden = false
+    }
+  }
+
+  val context = LocalContext.current
+  val view = LocalView.current
+  DisposableEffect(isTimerFullscreen, view) {
+    val window = context.findActivity()?.window
+    val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+    if (isTimerFullscreen) {
+      controller?.systemBarsBehavior =
+        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+      controller?.hide(WindowInsetsCompat.Type.systemBars())
+    } else {
+      controller?.show(WindowInsetsCompat.Type.systemBars())
+    }
+    onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
+  }
+
+  val hideChromeInPlace = isTimerScreen && isTimerChromeHidden
+  val chromeAlpha by
+    animateFloatAsState(
+      targetValue = if (hideChromeInPlace) 0f else 1f,
+      animationSpec = tween(durationMillis = 150),
+      label = "timer_chrome_alpha",
+    )
+  val chromeModifier =
+    Modifier.graphicsLayer { alpha = chromeAlpha }
+      .then(
+        if (hideChromeInPlace) {
+          Modifier.pointerInput(Unit) {
+            awaitPointerEventScope {
+              while (true) {
+                val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                event.changes.forEach { it.consume() }
+              }
+            }
+          }
+        } else {
+          Modifier
+        },
+      )
+
+  val hideBars = isSettingsScreen || isTimerFullscreen
 
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     contentWindowInsets =
-      if (isSettingsScreen) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
+      if (hideBars) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
     topBar = {
-      if (!isSettingsScreen) {
-        TopAppBar(
-          title = { Text(text = stringResource(R.string.app_name)) },
-          actions = {
-            IconButton(
-              onClick = { navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true } },
-            ) {
-              Icon(
-                imageVector = Icons.Rounded.Settings,
-                contentDescription = stringResource(R.string.settings),
-              )
-            }
-          },
-        )
+      if (!hideBars) {
+        Box(modifier = chromeModifier) {
+          TopAppBar(
+            title = { Text(text = stringResource(R.string.app_name)) },
+            actions = {
+              if (isTimerScreen) {
+                IconButton(
+                  onClick = { isTimerFullscreen = true },
+                  enabled = !hideChromeInPlace,
+                  modifier = Modifier.testTag("timer_fullscreen_button"),
+                ) {
+                  Icon(
+                    imageVector = Icons.Rounded.Fullscreen,
+                    contentDescription = stringResource(R.string.action_fullscreen),
+                  )
+                }
+              }
+              IconButton(
+                onClick = { navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true } },
+                enabled = !hideChromeInPlace,
+              ) {
+                Icon(
+                  imageVector = Icons.Rounded.Settings,
+                  contentDescription = stringResource(R.string.settings),
+                )
+              }
+            },
+          )
+        }
       }
     },
     bottomBar = {
-      if (!isSettingsScreen) {
-        NavigationBar {
-          AppDestination.entries.forEach { destination ->
-            val label = stringResource(destination.labelRes)
-            val selected =
-              currentDestination?.hierarchy?.any { it.route == destination.route } == true
-            NavigationBarItem(
-              selected = selected,
-              onClick = {
-                navController.navigate(destination.route) {
-                  popUpTo(navController.graph.findStartDestination().id) {
-                    saveState = true
+      if (!hideBars) {
+        Box(modifier = chromeModifier) {
+          NavigationBar {
+            AppDestination.entries.forEach { destination ->
+              val label = stringResource(destination.labelRes)
+              val selected =
+                currentDestination?.hierarchy?.any { it.route == destination.route } == true
+              NavigationBarItem(
+                selected = selected,
+                enabled = !hideChromeInPlace,
+                onClick = {
+                  navController.navigate(destination.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                      saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
                   }
-                  launchSingleTop = true
-                  restoreState = true
-                }
-              },
-              icon = { Icon(imageVector = destination.icon, contentDescription = null) },
-              label = { Text(text = label) },
-            )
+                },
+                icon = { Icon(imageVector = destination.icon, contentDescription = null) },
+                label = { Text(text = label) },
+              )
+            }
           }
         }
       }
@@ -219,10 +307,15 @@ fun CubeScramblerApp(
         )
       }
       composable(route = AppDestination.Timer.route) {
-        PlaceholderScreen(
-          title = stringResource(AppDestination.Timer.labelRes),
-          subtitle = stringResource(R.string.timer_placeholder_subtitle),
-          modifier = Modifier.padding(innerPadding),
+        val timerViewModel: TimerViewModel = viewModel(factory = timerViewModelFactory)
+        TimerScreen(
+          viewModel = timerViewModel,
+          isDarkTheme = isDarkTheme,
+          isFullscreen = isTimerFullscreen,
+          onExitFullscreen = { isTimerFullscreen = false },
+          onChromeHiddenChanged = { isTimerChromeHidden = it },
+          modifier =
+            if (isTimerFullscreen) Modifier.fillMaxSize() else Modifier.padding(innerPadding),
         )
       }
       composable(route = SETTINGS_ROUTE) {
@@ -236,28 +329,9 @@ fun CubeScramblerApp(
   }
 }
 
-@Composable
-private fun PlaceholderScreen(
-  title: String,
-  subtitle: String,
-  modifier: Modifier = Modifier,
-) {
-  Column(
-    modifier = modifier.fillMaxSize().padding(24.dp),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = title,
-      style = MaterialTheme.typography.headlineMedium,
-      textAlign = TextAlign.Center,
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-    Text(
-      text = subtitle,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
+private tailrec fun Context.findActivity(): Activity? =
+  when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
   }
-}

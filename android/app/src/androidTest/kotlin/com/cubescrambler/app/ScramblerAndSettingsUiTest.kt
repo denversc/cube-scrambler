@@ -25,6 +25,7 @@ import com.cubescrambler.app.ui.scrambler.CubeStickerCodesKey
 import com.cubescrambler.app.ui.scrambler.ScramblerTestTags
 import com.cubescrambler.app.ui.settings.SettingsTestTags
 import com.cubescrambler.app.ui.theme.ThemeMode
+import com.cubescrambler.app.ui.timer.TimerTestTags
 import com.cubescrambler.cube.CubeState
 import com.cubescrambler.cube.Move
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -98,9 +99,16 @@ class ScramblerAndSettingsUiTest {
       }
 
       composeTestRule.onNode(hasText(timerTab) and hasClickAction()).performClick()
-      composeTestRule
-        .onNodeWithText(activity.getString(R.string.timer_placeholder_subtitle))
-        .assertIsDisplayed()
+      composeTestRule.waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        runCatching {
+            composeTestRule
+              .onNodeWithTag(TimerTestTags.DIGITS)
+              .assertIsDisplayed()
+              .assertTextEquals("0.000")
+            true
+          }
+          .getOrDefault(false)
+      }
 
       composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).performClick()
       waitForScramblerLoaded()
