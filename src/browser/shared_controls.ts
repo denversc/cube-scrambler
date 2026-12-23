@@ -35,6 +35,11 @@ export function bindResetAllButton(
 ): void {
   const button = getButton(selector);
   button.addEventListener("click", () => {
+    state.algorithmCubeScale = undefined;
+    state.algorithmTextScale = undefined;
+    state.scramblerCubeScale = undefined;
+    state.scramblerTextScale = undefined;
+    state.themeMode = undefined;
     for (const reset of resetCallbacks) {
       reset();
     }
