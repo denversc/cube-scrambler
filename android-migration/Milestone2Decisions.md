@@ -1,0 +1,53 @@
+# Milestone 2 Decisions — Cube Engine (`:cube`), TOML Parity Vectors & DataStore Persistence
+
+> Overall project decisions: [OverallDecisions.md](OverallDecisions.md) | Implementation plan: [ImplementationPlan.md](ImplementationPlan.md) | Progress ledger: [Progress.md](Progress.md)
+
+## Q1: `CubeState` Mutability in `:cube`
+
+- **Question**: Should `CubeState` in `:cube` be immutable (`apply(move)` / `apply(moves)` returning a new `CubeState`) or mutable (in-place mutation like TypeScript's `transform()`)?
+- **Options Considered**:
+  - **Immutable** (Recommended): `CubeState` wraps its 54 stickers privately; `apply(move)` and `apply(moves)` return a new `CubeState` (copying the backing array once per call, even for multi-move sequences). Eliminates aliasing bugs, gives structural `equals`/`hashCode`, and fits Compose `StateFlow` / unidirectional data flow cleanly.
+  - **Mutable**: In-place mutation mirroring TypeScript's `transform(cube, moves)`, requiring manual copies when storing UI state snapshots.
+- **Decision**: **Immutable**.
+
+## Q2: TypeScript TOML Parity Test & `vitest` (`test:browser`)
+
+- **Question**: How should the TypeScript TOML parity test run across both `bun test` and `vitest` (headless Chrome in `ci.yml` `test-browser`)?
+- **Options Considered**:
+  - **Ephemeral** (Recommended): Generate a self-contained, git-ignored `test/parity_vectors.generated.test.ts` via a `package.json` script chained into `test`, `test:browser`, and `check`.
+  - **Committed**: Generate and check in `test/parity_vectors.generated.test.ts` via a `package.json` script, plus add a `--check` freshness guard in CI so it cannot drift from `test-vectors/cube_parity.toml`.
+  - **Exclude**: Skip codegen; parse `test-vectors/cube_parity.toml` at runtime with `Bun.TOML.parse` in a Bun-only test excluded from `vitest.config.ts`.
+- **Decision**: **Committed** (user also asked to consider a template engine like `nunjucks` if it reduces boilerplate).
+
+## Q3: Sticker Encoding in `test-vectors/cube_parity.toml`
+
+- **Question**: How should cube sticker states be encoded in `test-vectors/cube_parity.toml`?
+- **Options Considered**:
+  - **Faces** (Recommended): 6 nine-character face strings (`front`, `back`, `right`, `left`, `up`, `down`) using `G/B/R/O/W/Y`.
+  - **Flat**: Single 54-character string (`stickers = "GGYGGYGGY..."`) in canonical storage order (`Front`, `Back`, `Right`, `Left`, `Up`, `Down`).
+  - **Array**: 54-element array of full color names (`["Green", ...]`).
+- **Decision**: **Flat**.
+
+## Q4: Template Rendering in `scripts/codegen_parity_vectors.ts`
+
+- **Question**: Should `scripts/codegen_parity_vectors.ts` render the generated TypeScript test file using plain TypeScript template literals or a template engine like `nunjucks`?
+- **Options Considered**:
+  - **Literals** (Recommended): Plain TypeScript template literals directly in `scripts/codegen_parity_vectors.ts` (zero new npm dependencies, full type-checking, minimal code for a ~30-line output scaffold).
+  - **Nunjucks**: Add `nunjucks` and `@types/nunjucks` to `devDependencies` with a separate `.njk` template file.
+- **Decision**: **Literals**.
+
+## Q5: `timerHoldTime` Representation in `AppSettings` / DataStore
+
+- **Question**: Should the StackMat timer's hold duration (`0.0s`–`10.0s`, default `0.8s`) be stored as `Int` milliseconds or `Double` seconds in `AppSettings` and Preferences DataStore?
+- **Options Considered**:
+  - **Millis** (Recommended): Store as `Int` milliseconds (`timerHoldTimeMillis: Int`, `0..10_000`, default `800`). Eliminates IEEE-754 float drift on `0.1s` step increments and feeds directly into Milestone 5 timer math, formatted as `0.8s` in UI.
+  - **Seconds**: Store as `Double` seconds (`0.0..10.0`, default `0.8`) with rounding on read/write, mirroring `src/browser/state.ts`.
+- **Decision**: **Millis**.
+
+## Q6: Milestone 2 Settings Sheet Theme UI Scope
+
+- **Question**: Should Milestone 2 wire an interactive `Light` / `Dark` / `Auto` Theme selector into the existing placeholder Settings modal bottom sheet right away (alongside DataStore + synced edge-to-edge system bar contrast), or leave the Settings sheet placeholder-only until Milestone 3?
+- **Options Considered**:
+  - **Interactive** (Recommended): Wire a working Material 3 segmented Theme selector (`Light` / `Dark` / `Auto`) into the Settings bottom sheet in Milestone 2 so persisted theming can be interactively tested on `Small_Phone_API_37` at the Milestone 2 gate.
+  - **Plumbing**: Wire DataStore and `ThemeMode` observation in `MainActivity` only, deferring Settings sheet UI controls until Milestone 3.
+- **Decision**: **Interactive**.
