@@ -87,6 +87,7 @@ private const val COPY_FEEDBACK_DURATION_MILLIS = 1_500L
 private const val CLIP_LABEL = "Scramble"
 
 private val WIDE_LANDSCAPE_MIN_WIDTH = 560.dp
+private val COMPACT_LANDSCAPE_MAX_HEIGHT = 260.dp
 private val COMPACT_CARD_INNER_WIDTH = 300.dp
 private val WIDE_CARD_INNER_WIDTH = 420.dp
 private val CardShape = RoundedCornerShape(16.dp)
@@ -133,7 +134,7 @@ fun ScramblerScreenContent(
         uiState = uiState,
         isDarkTheme = isDarkTheme,
         onGenerateNewScramble = onGenerateNewScramble,
-        paneHeight = (maxHeight - 32.dp).coerceAtLeast(0.dp),
+        availableHeight = maxHeight,
       )
     } else {
       PortraitScramblerLayout(
@@ -184,20 +185,23 @@ private fun LandscapeScramblerLayout(
   uiState: ScramblerUiState,
   isDarkTheme: Boolean,
   onGenerateNewScramble: () -> Unit,
-  paneHeight: Dp,
+  availableHeight: Dp,
 ) {
+  val isCompactHeight = availableHeight < COMPACT_LANDSCAPE_MAX_HEIGHT
+  val verticalPadding = if (isCompactHeight) 8.dp else 16.dp
+  val paneHeight = (availableHeight - verticalPadding * 2).coerceAtLeast(0.dp)
+  val cubeCardVerticalPadding = if (isCompactHeight) 10.dp else 20.dp
+  val cubeAvailableHeight = (paneHeight - cubeCardVerticalPadding * 2).coerceAtLeast(0.dp)
+
   Row(
-    modifier = Modifier.fillMaxSize().padding(16.dp),
+    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = verticalPadding),
     horizontalArrangement = Arrangement.spacedBy(16.dp),
     verticalAlignment = Alignment.Top,
   ) {
-    Column(
-      modifier = Modifier.weight(1f).fillMaxHeight(),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Box(
-        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-        contentAlignment = Alignment.TopCenter,
+    if (isCompactHeight) {
+      Column(
+        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         ScrambleCard(
           moves = uiState.moves,
@@ -205,8 +209,26 @@ private fun LandscapeScramblerLayout(
           textScale = uiState.textScale,
           isDarkTheme = isDarkTheme,
         )
+        GenerateScrambleButton(onClick = onGenerateNewScramble)
       }
-      GenerateScrambleButton(onClick = onGenerateNewScramble)
+    } else {
+      Column(
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Box(
+          modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+          contentAlignment = Alignment.TopCenter,
+        ) {
+          ScrambleCard(
+            moves = uiState.moves,
+            generationId = uiState.generationId,
+            textScale = uiState.textScale,
+            isDarkTheme = isDarkTheme,
+          )
+        }
+        GenerateScrambleButton(onClick = onGenerateNewScramble)
+      }
     }
 
     Box(
@@ -220,6 +242,8 @@ private fun LandscapeScramblerLayout(
           cubeState = uiState.cubeState,
           cubeScale = uiState.cubeScale,
           isDarkTheme = isDarkTheme,
+          verticalPadding = cubeCardVerticalPadding,
+          availableHeight = cubeAvailableHeight,
         )
       }
     }
@@ -445,13 +469,15 @@ private fun CubeNetCard(
   cubeState: CubeState,
   cubeScale: Int,
   isDarkTheme: Boolean,
+  verticalPadding: Dp = 20.dp,
+  availableHeight: Dp = Dp.Unspecified,
 ) {
   OutlinedCard(
     modifier = Modifier.fillMaxWidth().testTag(ScramblerTestTags.CUBE_NET_CARD),
     shape = CardShape,
   ) {
     BoxWithConstraints(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 20.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = verticalPadding),
     ) {
       val innerWidth = maxWidth
       Box(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
@@ -464,6 +490,7 @@ private fun CubeNetCard(
             cubeScale = cubeScale,
             isDarkTheme = isDarkTheme,
             availableWidth = innerWidth,
+            availableHeight = availableHeight,
           )
         }
       }

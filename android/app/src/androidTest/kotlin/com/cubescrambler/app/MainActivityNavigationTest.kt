@@ -5,12 +5,13 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cubescrambler.app.ui.scrambler.ScramblerTestTags
 import com.cubescrambler.app.ui.settings.SettingsTestTags
 import com.cubescrambler.app.ui.theme.ThemeMode
 import io.kotest.matchers.shouldBe
@@ -27,28 +28,34 @@ class MainActivityNavigationTest {
   @Test
   fun launchesOnScramblerAndSwitchesTabs() {
     val activity = composeTestRule.activity
+    val settingsRepository =
+      (activity.application as CubeScramblerApplication).appContainer.settingsRepository
     val scramblerTab = activity.getString(R.string.nav_scrambler)
     val algorithmsTab = activity.getString(R.string.nav_algorithms)
     val timerTab = activity.getString(R.string.nav_timer)
 
-    composeTestRule
-      .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
-      .assertIsDisplayed()
+    runBlocking { settingsRepository.resetToDefaults() }
+    try {
+      waitForScramblerDisplayed()
 
-    composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).performClick()
-    composeTestRule
-      .onNodeWithText(activity.getString(R.string.algorithms_placeholder_subtitle))
-      .assertIsDisplayed()
+      composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).performClick()
+      composeTestRule
+        .onNodeWithText(activity.getString(R.string.algorithms_placeholder_subtitle))
+        .assertIsDisplayed()
 
-    composeTestRule.onNode(hasText(timerTab) and hasClickAction()).performClick()
-    composeTestRule
-      .onNodeWithText(activity.getString(R.string.timer_placeholder_subtitle))
-      .assertIsDisplayed()
+      composeTestRule.onNode(hasText(timerTab) and hasClickAction()).performClick()
+      composeTestRule
+        .onNodeWithText(activity.getString(R.string.timer_placeholder_subtitle))
+        .assertIsDisplayed()
 
-    composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).performClick()
-    composeTestRule
-      .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
-      .assertIsDisplayed()
+      composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).performClick()
+      waitForScramblerDisplayed()
+    } finally {
+      runBlocking {
+        settingsRepository.resetToDefaults()
+        settingsRepository.setLastScramble(null)
+      }
+    }
   }
 
   @Test
@@ -71,13 +78,13 @@ class MainActivityNavigationTest {
               .onNodeWithContentDescription(navigateBackDescription)
               .assertIsDisplayed()
             composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsDisplayed()
-            composeTestRule.onNodeWithText(scramblerTab).assertDoesNotExist()
+            composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).assertDoesNotExist()
             true
           }
           .getOrDefault(false)
       }
       composeTestRule.onNodeWithContentDescription(navigateBackDescription).assertIsDisplayed()
-      composeTestRule.onNodeWithText(scramblerTab).assertDoesNotExist()
+      composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).assertDoesNotExist()
       composeTestRule.onNodeWithText(algorithmsTab).assertDoesNotExist()
       composeTestRule.onNodeWithText(timerTab).assertDoesNotExist()
       waitUntilSelected(SettingsTestTags.THEME_AUTO)
@@ -102,20 +109,28 @@ class MainActivityNavigationTest {
       runBlocking { settingsRepository.settings.first().themeMode } shouldBe ThemeMode.SYSTEM
 
       composeTestRule.onNodeWithContentDescription(navigateBackDescription).performClick()
-      composeTestRule.waitUntil(timeoutMillis = 5_000) {
-        runCatching {
-            composeTestRule
-              .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
-              .assertIsDisplayed()
-            true
-          }
-          .getOrDefault(false)
-      }
+      waitForScramblerDisplayed()
       composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).assertIsDisplayed()
       composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).assertIsDisplayed()
       composeTestRule.onNode(hasText(timerTab) and hasClickAction()).assertIsDisplayed()
     } finally {
-      runBlocking { settingsRepository.resetToDefaults() }
+      runBlocking {
+        settingsRepository.resetToDefaults()
+        settingsRepository.setLastScramble(null)
+      }
+    }
+  }
+
+  private fun waitForScramblerDisplayed() {
+    composeTestRule.waitUntil(timeoutMillis = 5_000) {
+      runCatching {
+          composeTestRule.onNodeWithTag(ScramblerTestTags.SCRAMBLE_CARD).assertIsDisplayed()
+          composeTestRule.onNodeWithTag(ScramblerTestTags.SCRAMBLE_TEXT).assertIsDisplayed()
+          composeTestRule.onNodeWithTag(ScramblerTestTags.CUBE_NET).assertIsDisplayed()
+          composeTestRule.onNodeWithTag(ScramblerTestTags.GENERATE_BUTTON).assertIsDisplayed()
+          true
+        }
+        .getOrDefault(false)
     }
   }
 

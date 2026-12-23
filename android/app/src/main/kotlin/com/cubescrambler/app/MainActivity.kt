@@ -50,6 +50,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.cubescrambler.app.ui.scrambler.ScramblerScreen
+import com.cubescrambler.app.ui.scrambler.ScramblerViewModel
 import com.cubescrambler.app.ui.settings.SettingsScreen
 import com.cubescrambler.app.ui.settings.SettingsViewModel
 import com.cubescrambler.app.ui.theme.CubeScramblerTheme
@@ -88,8 +90,12 @@ class MainActivity : ComponentActivity() {
       CubeScramblerTheme(themeMode = themeMode) {
         val settingsViewModelFactory =
           remember(appContainer) { appContainer.settingsViewModelFactory() }
+        val scramblerViewModelFactory =
+          remember(appContainer) { appContainer.scramblerViewModelFactory() }
         CubeScramblerApp(
           settingsViewModelFactory = settingsViewModelFactory,
+          scramblerViewModelFactory = scramblerViewModelFactory,
+          isDarkTheme = useDarkTheme,
         )
       }
     }
@@ -106,25 +112,21 @@ private const val SETTINGS_ROUTE = "settings"
 internal enum class AppDestination(
   val route: String,
   @param:StringRes val labelRes: Int,
-  @param:StringRes val placeholderSubtitleRes: Int,
   val icon: ImageVector,
 ) {
   Scrambler(
     route = "scrambler",
     labelRes = R.string.nav_scrambler,
-    placeholderSubtitleRes = R.string.scrambler_placeholder_subtitle,
     icon = Icons.Rounded.Shuffle,
   ),
   Algorithms(
     route = "algorithms",
     labelRes = R.string.nav_algorithms,
-    placeholderSubtitleRes = R.string.algorithms_placeholder_subtitle,
     icon = Icons.AutoMirrored.Rounded.MenuBook,
   ),
   Timer(
     route = "timer",
     labelRes = R.string.nav_timer,
-    placeholderSubtitleRes = R.string.timer_placeholder_subtitle,
     icon = Icons.Rounded.Timer,
   ),
 }
@@ -133,6 +135,8 @@ internal enum class AppDestination(
 @Composable
 fun CubeScramblerApp(
   settingsViewModelFactory: ViewModelProvider.Factory,
+  scramblerViewModelFactory: ViewModelProvider.Factory,
+  isDarkTheme: Boolean,
 ) {
   val navController = rememberNavController()
   val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -191,14 +195,27 @@ fun CubeScramblerApp(
       startDestination = AppDestination.Scrambler.route,
       modifier = Modifier.fillMaxSize(),
     ) {
-      AppDestination.entries.forEach { destination ->
-        composable(route = destination.route) {
-          PlaceholderScreen(
-            title = stringResource(destination.labelRes),
-            subtitle = stringResource(destination.placeholderSubtitleRes),
-            modifier = Modifier.padding(innerPadding),
-          )
-        }
+      composable(route = AppDestination.Scrambler.route) {
+        val scramblerViewModel: ScramblerViewModel = viewModel(factory = scramblerViewModelFactory)
+        ScramblerScreen(
+          viewModel = scramblerViewModel,
+          isDarkTheme = isDarkTheme,
+          modifier = Modifier.padding(innerPadding),
+        )
+      }
+      composable(route = AppDestination.Algorithms.route) {
+        PlaceholderScreen(
+          title = stringResource(AppDestination.Algorithms.labelRes),
+          subtitle = stringResource(R.string.algorithms_placeholder_subtitle),
+          modifier = Modifier.padding(innerPadding),
+        )
+      }
+      composable(route = AppDestination.Timer.route) {
+        PlaceholderScreen(
+          title = stringResource(AppDestination.Timer.labelRes),
+          subtitle = stringResource(R.string.timer_placeholder_subtitle),
+          modifier = Modifier.padding(innerPadding),
+        )
       }
       composable(route = SETTINGS_ROUTE) {
         val settingsViewModel: SettingsViewModel = viewModel(factory = settingsViewModelFactory)

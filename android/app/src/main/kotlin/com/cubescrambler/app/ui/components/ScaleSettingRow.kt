@@ -13,6 +13,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +75,13 @@ fun ScaleSettingRow(
   modifier: Modifier = Modifier,
 ) {
   val clampedValue = value.coerceIn(AppSettings.MIN_SCALE, AppSettings.MAX_SCALE)
+  val sliderState =
+    rememberSliderState(
+      value = clampedValue.toFloat(),
+      steps = SCALE_SLIDER_STEPS,
+      trackRange = AppSettings.MIN_SCALE.toFloat()..AppSettings.MAX_SCALE.toFloat(),
+    )
+  sliderState.value = clampedValue.toFloat()
 
   Column(
     modifier = modifier.fillMaxWidth(),
@@ -123,15 +131,13 @@ fun ScaleSettingRow(
         )
       }
       Slider(
-        value = clampedValue.toFloat(),
+        state = sliderState,
         onValueChange = { raw ->
           val snapped = snapScaleToStep(raw)
           if (snapped != clampedValue) {
             onValueChange(snapped)
           }
         },
-        valueRange = AppSettings.MIN_SCALE.toFloat()..AppSettings.MAX_SCALE.toFloat(),
-        steps = SCALE_SLIDER_STEPS,
         modifier =
           Modifier.weight(1f)
             .semantics { contentDescription = label }

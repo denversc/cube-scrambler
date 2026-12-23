@@ -7,7 +7,6 @@
     <string name="settings">Settings</string>
     <string name="navigate_back">Back</string>
     <string name="version_label">Cube Scrambler v%1$s</string>
-    <string name="scrambler_placeholder_subtitle">Scramble generator coming soon.</string>
     <string name="scrambler_card_header">SCRAMBLE</string>
     <string name="scrambler_copy_cd">Copy scramble</string>
     <string name="scrambler_copied_cd">Scramble copied</string>

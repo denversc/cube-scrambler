@@ -69,18 +69,48 @@ private data class CubeNetGeometry(
   val totalHeight: Dp = faceSize * NET_ROWS + netGap * (NET_ROWS - 1)
 }
 
-private fun calculateGeometry(availableWidth: Dp, cubeScale: Int): CubeNetGeometry {
+private fun calculateGeometry(
+  availableWidth: Dp,
+  availableHeight: Dp,
+  cubeScale: Int,
+): CubeNetGeometry {
   val widthFraction =
     ((availableWidth - COMPACT_AVAILABLE_WIDTH) / (WIDE_AVAILABLE_WIDTH - COMPACT_AVAILABLE_WIDTH))
       .coerceIn(0f, 1f)
-  val scale = cubeScale.coerceIn(AppSettings.MIN_SCALE, AppSettings.MAX_SCALE) / 100f
+  val base =
+    CubeNetGeometry(
+      stickerSize = lerp(19.dp, 28.dp, widthFraction),
+      stickerGap = lerp(2.dp, 3.dp, widthFraction),
+      facePadding = lerp(3.dp, 4.5.dp, widthFraction),
+      netGap = lerp(5.dp, 7.dp, widthFraction),
+      faceCornerRadius = lerp(6.dp, 8.dp, widthFraction),
+      stickerCornerRadius = lerp(3.dp, 4.dp, widthFraction),
+    )
+  val widthFit =
+    if (availableWidth > 0.dp && base.totalWidth > availableWidth) {
+      availableWidth / base.totalWidth
+    } else {
+      1f
+    }
+  val heightFit =
+    if (
+      availableHeight != Dp.Unspecified &&
+        availableHeight > 0.dp &&
+        base.totalHeight > availableHeight
+    ) {
+      availableHeight / base.totalHeight
+    } else {
+      1f
+    }
+  val userScale = cubeScale.coerceIn(AppSettings.MIN_SCALE, AppSettings.MAX_SCALE) / 100f
+  val scale = minOf(widthFit, heightFit) * userScale
   return CubeNetGeometry(
-    stickerSize = lerp(19.dp, 28.dp, widthFraction) * scale,
-    stickerGap = lerp(2.dp, 3.dp, widthFraction) * scale,
-    facePadding = lerp(3.dp, 4.5.dp, widthFraction) * scale,
-    netGap = lerp(5.dp, 7.dp, widthFraction) * scale,
-    faceCornerRadius = lerp(6.dp, 8.dp, widthFraction) * scale,
-    stickerCornerRadius = lerp(3.dp, 4.dp, widthFraction) * scale,
+    stickerSize = base.stickerSize * scale,
+    stickerGap = base.stickerGap * scale,
+    facePadding = base.facePadding * scale,
+    netGap = base.netGap * scale,
+    faceCornerRadius = base.faceCornerRadius * scale,
+    stickerCornerRadius = base.stickerCornerRadius * scale,
   )
 }
 
@@ -105,9 +135,12 @@ fun CubeNetCanvas(
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
   availableWidth: Dp = COMPACT_AVAILABLE_WIDTH,
+  availableHeight: Dp = Dp.Unspecified,
 ) {
   val geometry =
-    remember(availableWidth, cubeScale) { calculateGeometry(availableWidth, cubeScale) }
+    remember(availableWidth, availableHeight, cubeScale) {
+      calculateGeometry(availableWidth, availableHeight, cubeScale)
+    }
   val stickerCodes = remember(cubeState) { cubeState.toStickerCodes() }
   val description = stringResource(R.string.scrambler_cube_net_cd)
   val faceFrameColor = if (isDarkTheme) DarkFaceFrameColor else LightFaceFrameColor
