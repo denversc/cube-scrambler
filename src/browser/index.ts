@@ -74,7 +74,7 @@ function generateAndRenderScramble(ui: Ui, runtime: AppRuntime) {
 }
 
 function main() {
-  if (ce2ycyt3gs_isCapacitor) {
+  if (ce2ycyt3gs_isCapacitor === true) {
     document.body.style.paddingTop = "max(env(safe-area-inset-top, 0px), 48px)";
   }
 
@@ -84,7 +84,7 @@ function main() {
     currentMoves: [],
   };
 
-  if (ce2ycyt3gs_appVersion) {
+  if (ce2ycyt3gs_appVersion !== undefined && ce2ycyt3gs_appVersion !== "") {
     ui.appVersion.textContent = `v${ce2ycyt3gs_appVersion}`;
   }
 

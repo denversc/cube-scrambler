@@ -12,7 +12,7 @@ on:
     - cron: "0 11 * * *" # Run nightly at 11am UTC (3am Pacific, 6am Eastern)
 
 env:
-  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.4.5' }}
+  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.5.0' }}
 
 permissions:
   contents: read
@@ -26,8 +26,8 @@ defaults:
     shell: bash
 
 jobs:
-  tsc:
-    name: tsc
+  check:
+    name: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,8 +45,8 @@ jobs:
       - name: install dependencies
         run: bun install --frozen-lockfile
 
-      - name: tsc
-        run: bun run tsc
+      - name: check
+        run: bun run check
 
   test:
     name: test
@@ -70,8 +70,8 @@ jobs:
       - name: bun test
         run: bun run test
 
-  prettier:
-    name: prettier
+  fmt:
+    name: fmt
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -89,11 +89,11 @@ jobs:
       - name: install dependencies
         run: bun install --frozen-lockfile
 
-      - name: prettier
-        run: bun run prettier:check
+      - name: fmt
+        run: bun run fmt:check
 
-  eslint:
-    name: eslint
+  lint:
+    name: lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -111,7 +111,7 @@ jobs:
       - name: install dependencies
         run: bun install --frozen-lockfile
 
-      - name: eslint
+      - name: lint
         run: bun run lint:check
 
   build-browser:

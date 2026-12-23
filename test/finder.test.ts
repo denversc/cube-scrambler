@@ -23,8 +23,8 @@ describe("findEdge [jef43gjve4]", () => {
     const failMessage =
       `edgePieceColors=${inspect(edgePieceColors)}, ` +
       `result=${inspect(result)} [r6mm6e8jf3, ${testId}]`;
-    expect(cube[result[0]], failMessage + " [xdbjjj7848]").toBe(edgePieceColors[0]);
-    expect(cube[result[1]], failMessage + " [nspms2fc4f]").toBe(edgePieceColors[1]);
+    expect(cube[result[0]], `${failMessage} [xdbjjj7848]`).toBe(edgePieceColors[0]);
+    expect(cube[result[1]], `${failMessage} [nspms2fc4f]`).toBe(edgePieceColors[1]);
   }
 
   test("finds edges in solved cube [ks5ya4vw87]", () => {

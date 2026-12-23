@@ -9,14 +9,14 @@ export interface ShuffleConfig {
 
 export class Random {
   readonly seed: number | string;
-  #alea: Alea;
+  readonly #alea: Alea;
 
   constructor(seed?: number | string) {
     this.seed = seed ?? randomSeed();
     this.#alea = new Alea(this.seed);
   }
 
-  elementFrom<T>(array: Readonly<Array<T>>): T {
+  elementFrom<T>(array: readonly T[]): T {
     if (array.length === 0) {
       throw new Error("array.length === 0 [errs393vc3]");
     }

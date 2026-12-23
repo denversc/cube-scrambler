@@ -53,7 +53,7 @@ function bindCapacitorFullscreenButton(): () => void {
 }
 
 function bindFullscreenButton(): () => void {
-  if (ce2ycyt3gs_isCapacitor) {
+  if (ce2ycyt3gs_isCapacitor === true) {
     return bindCapacitorFullscreenButton();
   }
   if (!document.fullscreenEnabled) {
@@ -151,8 +151,8 @@ function bindHoldTimeControl(): () => void {
       apply(getCurrent());
       return;
     }
-    const trimmed = input.value.trim().replace(/s$/i, "");
-    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) {
+    const trimmed = input.value.trim().replace(/s$/iu, "");
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/u.test(trimmed)) {
       apply(getCurrent());
       return;
     }

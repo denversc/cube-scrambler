@@ -32,12 +32,10 @@ interface ScaleControl {
 }
 
 export function bindKeyboardShortcutsSelector(): () => void {
-  const buttons = KEYBOARD_SHORTCUTS_MODES.map(mode => {
-    return {
-      button: getButton(`.shortcuts-selector [data-shortcuts-mode="${mode}"]`),
-      mode,
-    };
-  });
+  const buttons = KEYBOARD_SHORTCUTS_MODES.map(mode => ({
+    button: getButton(`.shortcuts-selector [data-shortcuts-mode="${mode}"]`),
+    mode,
+  }));
 
   for (const { button, mode } of buttons) {
     button.addEventListener("click", () => {
@@ -209,12 +207,10 @@ export function bindShortcutsDialog(): HTMLDialogElement {
 }
 
 export function bindThemeSelector(): () => void {
-  const buttons = THEME_MODES.map(mode => {
-    return {
-      button: getButton(`.theme-selector [data-theme-mode="${mode}"]`),
-      mode,
-    };
-  });
+  const buttons = THEME_MODES.map(mode => ({
+    button: getButton(`.theme-selector [data-theme-mode="${mode}"]`),
+    mode,
+  }));
 
   for (const { button, mode } of buttons) {
     const icon = createThemeIcon(mode);
@@ -385,8 +381,8 @@ function isInteractiveTarget(target: unknown): boolean {
 }
 
 function parsePositiveInteger(raw: string): number | undefined {
-  const trimmed = raw.trim().replace(/%$/, "");
-  if (!/^\d+$/.test(trimmed)) {
+  const trimmed = raw.trim().replace(/%$/u, "");
+  if (!/^\d+$/u.test(trimmed)) {
     return undefined;
   }
   const value = Number(trimmed);

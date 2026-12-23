@@ -28,7 +28,7 @@ defaults:
 
 env:
   ASSET_PREFIX: "cube-scrambler"
-  BUN_VERSION: "1.4.5"
+  BUN_VERSION: "1.5.0"
   JDK_VERSION: "25"
 
 jobs:

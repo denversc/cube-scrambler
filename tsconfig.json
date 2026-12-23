@@ -4,7 +4,6 @@
     "outDir": "build/tsc",
 
     "lib": ["ESNext", "dom"],
-    "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",
 

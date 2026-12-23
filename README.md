@@ -28,7 +28,7 @@ Tests use `vitest` imports and run natively under Bun or in headless Chrome via 
 ```bash
 bun run test             # Bun test runner
 bun run test:browser     # Headless Chrome via Vitest
-bun run tsc              # Typecheck
-bun run lint:check       # ESLint (use `lint` to fix)
-bun run prettier:check   # Prettier (use `prettier` to write)
+bun run check            # Typecheck
+bun run lint:check       # Lint check (use `lint` to fix)
+bun run fmt:check        # Format check (use `fmt` to write)
 ```

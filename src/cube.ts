@@ -278,7 +278,7 @@ export type EdgeCubeIndex =
   | CubeIndexes["Up"]["MiddleRight"]
   | CubeIndexes["Up"]["TopMiddle"];
 
-export const EdgePieces: Readonly<Array<Readonly<[EdgeCubeIndex, EdgeCubeIndex]>>> = Object.freeze([
+export const EdgePieces: readonly Readonly<[EdgeCubeIndex, EdgeCubeIndex]>[] = Object.freeze([
   Object.freeze([CubeIndexes.Back.BottomMiddle, CubeIndexes.Down.BottomMiddle] as const),
   Object.freeze([CubeIndexes.Back.MiddleLeft, CubeIndexes.Right.MiddleRight] as const),
   Object.freeze([CubeIndexes.Back.MiddleRight, CubeIndexes.Left.MiddleLeft] as const),
@@ -299,7 +299,7 @@ export function isEdgePiece(
   return EdgePieces.some(edgePiece => hasSameElementsInAnyOrder(edgePiece, piece));
 }
 
-export const EdgePieceColors: Readonly<Array<Readonly<[Color, Color]>>> = Object.freeze([
+export const EdgePieceColors: readonly Readonly<[Color, Color]>[] = Object.freeze([
   Object.freeze(["White", "Green"] as const),
   Object.freeze(["White", "Red"] as const),
   Object.freeze(["White", "Blue"] as const),
@@ -340,9 +340,9 @@ export type CornerCubeIndex =
   | CubeIndexes["Up"]["TopLeft"]
   | CubeIndexes["Up"]["TopRight"];
 
-export const CornerPieces: Readonly<
-  Array<Readonly<[CornerCubeIndex, CornerCubeIndex, CornerCubeIndex]>>
-> = Object.freeze([
+export const CornerPieces: readonly Readonly<
+  [CornerCubeIndex, CornerCubeIndex, CornerCubeIndex]
+>[] = Object.freeze([
   Object.freeze([
     CubeIndexes.Up.TopLeft,
     CubeIndexes.Left.TopLeft,
@@ -563,7 +563,7 @@ export function isCornerPiece(
   return CornerPieces.some(cornerPiece => hasSameElementsInAnyOrder(cornerPiece, piece));
 }
 
-export const CornerPieceColors: Readonly<Array<Readonly<[Color, Color, Color]>>> = Object.freeze([
+export const CornerPieceColors: readonly Readonly<[Color, Color, Color]>[] = Object.freeze([
   Object.freeze(["White", "Green", "Orange"] as const),
   Object.freeze(["White", "Green", "Red"] as const),
   Object.freeze(["White", "Red", "Blue"] as const),
@@ -724,7 +724,7 @@ export function solvedCube(): Cube {
   ];
 }
 
-export const MiddlePieces: Readonly<MiddleCubeIndex[]> = Object.freeze([
+export const MiddlePieces: readonly MiddleCubeIndex[] = Object.freeze([
   CubeIndexes.Up.MiddleMiddle,
   CubeIndexes.Down.MiddleMiddle,
   CubeIndexes.Front.MiddleMiddle,

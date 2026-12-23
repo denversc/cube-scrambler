@@ -6,13 +6,13 @@ import { hasSameElementsInAnyOrder } from "../../src/util/arrays";
 import { Random } from "../testing/random";
 
 describe("hasSameElementsInAnyOrder [anfxm35xkf]", () => {
-  const exampleArrays: Array<Array<unknown>> = [
+  const exampleArrays: unknown[][] = [
     [],
     [0],
     [0, 1],
-    [Symbol()],
+    [Symbol("example")],
     [0n],
-    [NaN],
+    [Number.NaN],
     [Infinity],
     [-Infinity],
     [true],

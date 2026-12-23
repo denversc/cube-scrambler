@@ -27,12 +27,12 @@ on:
       - "assets/**"
       - "package.json"
       - "bun.lock"
-      - "capacitor.config.ts"
+      - "capacitor.config.json"
   schedule:
     - cron: "0 11 * * *" # Run nightly at 11am UTC (3am Pacific, 6am Eastern)
 
 env:
-  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.4.5' }}
+  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.5.0' }}
   E5VFCV_JDK_VERSION: ${{ inputs.jdk-version || '25' }}
 
 permissions:

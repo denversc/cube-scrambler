@@ -11,7 +11,7 @@ import {
 import { transform } from "./transform";
 
 export interface ScrambleOptions {
-  candidateMoves: Readonly<Move[]>;
+  candidateMoves: readonly Move[];
   moveCount: number;
   random: () => number;
 }

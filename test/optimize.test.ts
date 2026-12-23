@@ -132,7 +132,7 @@ describe("calculateOptimizedMoves() [s6w78n6x3w]", () => {
         const expectedOptimizedScramble: Move[] = [];
         for (const move of randomMoves) {
           const moveFamily = MoveFamilyByMove[move];
-          const move1 = (moveFamily + "2") as Move;
+          const move1 = `${moveFamily}2` as Move;
           const move2 = (moveFamily + (random.nextBoolean() ? "'" : "")) as Move;
           if (random.nextBoolean()) {
             scramble.push(move1, move2);
@@ -140,7 +140,7 @@ describe("calculateOptimizedMoves() [s6w78n6x3w]", () => {
             scramble.push(move2, move1);
           }
           expectedOptimizedScramble.push(
-            move2.at(-1) === "'" ? moveFamily : ((moveFamily + "'") as Move),
+            move2.at(-1) === "'" ? moveFamily : (`${moveFamily}'` as Move),
           );
         }
         return { expectedOptimizedScramble, scramble };
@@ -161,7 +161,7 @@ describe("calculateOptimizedMoves() [s6w78n6x3w]", () => {
           } else if (move.at(-1) === "'") {
             scrambleBack.push(move.slice(0, -1) as Move);
           } else {
-            scrambleBack.push((move + "'") as Move);
+            scrambleBack.push(`${move}'` as Move);
           }
         }
         const scramble = [...scrambleFront, ...scrambleBack.toReversed()];

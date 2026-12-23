@@ -34,7 +34,7 @@ export function renderScrambleText(scramble: Move[], element: HTMLElement, moves
   }
 }
 
-const RENDER_CUBE_FACE_ORDER: Readonly<Face[]> = Object.freeze([
+const RENDER_CUBE_FACE_ORDER: readonly Face[] = Object.freeze([
   "Up",
   "Left",
   "Front",
