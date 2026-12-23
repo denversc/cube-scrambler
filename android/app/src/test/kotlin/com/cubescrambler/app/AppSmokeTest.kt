@@ -1,7 +1,7 @@
 package com.cubescrambler.app
 
 import com.cubescrambler.app.ui.theme.CubeStickerColors
-import com.cubescrambler.cube.CubeModule
+import com.cubescrambler.cube.CubeState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,7 +12,7 @@ class AppSmokeTest {
     assertEquals("com.cubescrambler.app", BuildConfig.APPLICATION_ID)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
     assertTrue(BuildConfig.VERSION_CODE > 0)
-    assertEquals("cube", CubeModule.MODULE_NAME)
+    assertTrue(CubeState.solved().isSolved())
     assertEquals(
       listOf("scrambler", "algorithms", "timer"),
       AppDestination.entries.map { it.route },
