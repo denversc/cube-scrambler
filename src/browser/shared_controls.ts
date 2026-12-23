@@ -29,7 +29,19 @@ interface ScaleControl {
   upButton: HTMLButtonElement;
 }
 
-export function bindScaleControl(config: ScaleControlConfig): void {
+export function bindResetAllButton(
+  selector: string,
+  resetCallbacks: readonly (() => void)[],
+): void {
+  const button = getButton(selector);
+  button.addEventListener("click", () => {
+    for (const reset of resetCallbacks) {
+      reset();
+    }
+  });
+}
+
+export function bindScaleControl(config: ScaleControlConfig): () => void {
   const control: ScaleControl = {
     cssVariable: config.cssVariable,
     downButton: getButton(config.downButtonSelector),
@@ -87,6 +99,10 @@ export function bindScaleControl(config: ScaleControlConfig): void {
       update(parsed);
     }
   });
+
+  return () => {
+    update(SCALE_DEFAULT);
+  };
 }
 
 export function bindSettingsDialog(): void {
@@ -112,7 +128,7 @@ export function bindSettingsDialog(): void {
   });
 }
 
-export function bindThemeSelector(): void {
+export function bindThemeSelector(): () => void {
   const buttons = THEME_MODES.map(mode => {
     return {
       button: getButton(`.theme-selector [data-theme-mode="${mode}"]`),
@@ -142,6 +158,11 @@ export function bindThemeSelector(): void {
       applyTheme(buttons, "auto");
     }
   });
+
+  return () => {
+    state.themeMode = "auto";
+    applyTheme(buttons, "auto");
+  };
 }
 
 function applyScale(control: ScaleControl, percent: number): void {

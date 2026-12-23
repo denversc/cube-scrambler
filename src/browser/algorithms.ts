@@ -1,4 +1,9 @@
-import { bindScaleControl, bindSettingsDialog, bindThemeSelector } from "./shared_controls";
+import {
+  bindResetAllButton,
+  bindScaleControl,
+  bindSettingsDialog,
+  bindThemeSelector,
+} from "./shared_controls";
 import { state } from "./state";
 
 function bindTabs(): void {
@@ -68,11 +73,11 @@ function getTabButton(selector: string): HTMLButtonElement {
 }
 
 function main() {
-  bindThemeSelector();
+  const resetTheme = bindThemeSelector();
   bindTabs();
   bindSettingsDialog();
 
-  bindScaleControl({
+  const resetCubeScale = bindScaleControl({
     cssVariable: "--cube-scale",
     downButtonSelector: "#cube-scale-down",
     getStoredValue: () => state.algorithmCubeScale,
@@ -84,7 +89,7 @@ function main() {
     upButtonSelector: "#cube-scale-up",
   });
 
-  bindScaleControl({
+  const resetTextScale = bindScaleControl({
     cssVariable: "--text-scale",
     downButtonSelector: "#text-scale-down",
     getStoredValue: () => state.algorithmTextScale,
@@ -95,6 +100,8 @@ function main() {
     },
     upButtonSelector: "#text-scale-up",
   });
+
+  bindResetAllButton("#settings-reset-all", [resetTheme, resetCubeScale, resetTextScale]);
 }
 
 main();

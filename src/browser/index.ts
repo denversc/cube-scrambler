@@ -2,7 +2,12 @@ import { solvedCube } from "../cube";
 import { generateScrambledCube, type GenerateScrambledCubeResult } from "../scramble";
 import { transform } from "../transform";
 import { renderCube, renderScrambleText } from "./scramble_renderer";
-import { bindScaleControl, bindSettingsDialog, bindThemeSelector } from "./shared_controls";
+import {
+  bindResetAllButton,
+  bindScaleControl,
+  bindSettingsDialog,
+  bindThemeSelector,
+} from "./shared_controls";
 import { state } from "./state";
 import { loadUi, type Ui } from "./ui";
 
@@ -55,10 +60,10 @@ function main() {
     ui.appVersion.textContent = `v${ce2ycyt3gs_appVersion}`;
   }
 
-  bindThemeSelector();
+  const resetTheme = bindThemeSelector();
   bindSettingsDialog();
 
-  bindScaleControl({
+  const resetCubeScale = bindScaleControl({
     cssVariable: "--cube-scale",
     downButtonSelector: "#cube-scale-down",
     getStoredValue: () => state.scramblerCubeScale,
@@ -70,7 +75,7 @@ function main() {
     upButtonSelector: "#cube-scale-up",
   });
 
-  bindScaleControl({
+  const resetTextScale = bindScaleControl({
     cssVariable: "--text-scale",
     downButtonSelector: "#text-scale-down",
     getStoredValue: () => state.scramblerTextScale,
@@ -81,6 +86,8 @@ function main() {
     },
     upButtonSelector: "#text-scale-up",
   });
+
+  bindResetAllButton("#settings-reset-all", [resetTheme, resetTextScale, resetCubeScale]);
 
   ui.generateButton.addEventListener("click", event => {
     event.preventDefault();
