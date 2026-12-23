@@ -177,6 +177,10 @@
         outline-offset: 2px;
       }
 
+      #fullscreen-button {
+        left: 0;
+      }
+
       #settings-button {
         right: 0;
       }
@@ -776,6 +780,14 @@
   <body>
     <main class="page" data-timer-state="idle">
       <header class="page-header">
+        <button
+          id="fullscreen-button"
+          class="header-icon-button"
+          type="button"
+          aria-label="Enter fullscreen"
+          title="Enter fullscreen"
+          hidden
+        ></button>
         <a class="back-link" href="./index.html">&larr; Scrambler</a>
         <button
           id="settings-button"
@@ -1004,6 +1016,10 @@
         <div class="shortcut-item">
           <span>Go to algorithms page</span>
           <kbd>A</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Toggle fullscreen</span>
+          <kbd>F</kbd>
         </div>
         <div class="shortcut-item">
           <span>Open settings</span>

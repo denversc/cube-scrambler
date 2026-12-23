@@ -18,7 +18,44 @@ const HOLD_TIME_DEFAULT_SECONDS = 0.8;
 const HOLD_TIME_MAX_SECONDS = 10;
 const HOLD_TIME_MIN_SECONDS = 0;
 const HOLD_TIME_STEP_SECONDS = 0.1;
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const TOUCH_MEDIA_QUERY = "(hover: none) and (pointer: coarse)";
+
+function bindFullscreenButton(): () => void {
+  if (!document.fullscreenEnabled) {
+    return () => {
+      // Fullscreen API is unavailable in this browser.
+    };
+  }
+  const button = getElement("#fullscreen-button", HTMLButtonElement);
+
+  const updateIcon = () => {
+    const isFullscreen = document.fullscreenElement !== null;
+    const label = isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.replaceChildren(createFullscreenIcon(isFullscreen));
+  };
+
+  const toggle = () => {
+    if (document.fullscreenElement === null) {
+      void document.documentElement.requestFullscreen().catch(() => {
+        // Ignore browser rejections (e.g. unsupported mode or lost gesture).
+      });
+    } else {
+      void document.exitFullscreen().catch(() => {
+        // Ignore browser rejections when exiting fullscreen.
+      });
+    }
+  };
+
+  button.hidden = false;
+  updateIcon();
+  button.addEventListener("click", toggle);
+  document.addEventListener("fullscreenchange", updateIcon);
+
+  return toggle;
+}
 
 function bindHoldTimeControl(): () => void {
   const downButton = getElement("#hold-time-down", HTMLButtonElement);
@@ -136,6 +173,40 @@ function bindSegmentedSetting<T extends boolean | number | string>(
   };
 }
 
+function createFullscreenIcon(isFullscreen: boolean): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.9");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+
+  const paths = isFullscreen
+    ? [
+        "M8 3v3a2 2 0 0 1-2 2H3",
+        "M21 8h-3a2 2 0 0 1-2-2V3",
+        "M3 16h3a2 2 0 0 1 2 2v3",
+        "M16 21v-3a2 2 0 0 1 2-2h3",
+      ]
+    : [
+        "M8 3H5a2 2 0 0 0-2 2v3",
+        "M21 8V5a2 2 0 0 0-2-2h-3",
+        "M3 16v3a2 2 0 0 0 2 2h3",
+        "M16 21h3a2 2 0 0 0 2-2v-3",
+      ];
+
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NAMESPACE, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+}
+
 function formatTime(elapsedMs: number, decimals: TimerDecimals): string {
   const factor = 10 ** decimals;
   const roundedUnits = Math.floor((elapsedMs / 1000) * factor);
@@ -174,6 +245,7 @@ function main() {
   const resetShortcuts = bindKeyboardShortcutsSelector();
   bindSettingsDialog();
   const shortcutsDialog = bindShortcutsDialog();
+  const toggleFullscreen = bindFullscreenButton();
 
   let timerState: TimerState = "idle";
   let elapsedMs = 0;
@@ -594,6 +666,12 @@ function main() {
       case "A": {
         event.preventDefault();
         globalThis.location.assign("./algorithms.html");
+        break;
+      }
+      case "f":
+      case "F": {
+        event.preventDefault();
+        toggleFullscreen();
         break;
       }
       case "s":
