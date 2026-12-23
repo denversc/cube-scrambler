@@ -11,9 +11,8 @@ enum class TimerStartMode {
 
 /** Visual layout style for the solve timer screen. */
 enum class TimerLayout {
-  AUTO,
-  MINIMAL,
   PADS,
+  MINIMAL,
 }
 
 /** Clockwise rotation applied to the solve timer display. */
@@ -44,7 +43,7 @@ data class AppSettings(
   val algPllEdgesCollapsed: Boolean = false,
   val timerStartMode: TimerStartMode = TimerStartMode.HOLD,
   val timerHoldTimeMillis: Int = DEFAULT_TIMER_HOLD_TIME_MILLIS,
-  val timerLayout: TimerLayout = TimerLayout.AUTO,
+  val timerLayout: TimerLayout = TimerLayout.PADS,
   val timerRotation: TimerRotation = TimerRotation.DEG_0,
   val timerDecimals: Int = DEFAULT_TIMER_DECIMALS,
   val timerHideWhileRunning: Boolean = false,

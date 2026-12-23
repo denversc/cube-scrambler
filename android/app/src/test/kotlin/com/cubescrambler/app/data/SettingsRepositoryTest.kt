@@ -51,7 +51,7 @@ class SettingsRepositoryTest {
     settings.algPllEdgesCollapsed.shouldBeFalse()
     settings.timerStartMode shouldBe TimerStartMode.HOLD
     settings.timerHoldTimeMillis shouldBe 800
-    settings.timerLayout shouldBe TimerLayout.AUTO
+    settings.timerLayout shouldBe TimerLayout.PADS
     settings.timerRotation shouldBe TimerRotation.DEG_0
     settings.timerDecimals shouldBe 3
     settings.timerHideWhileRunning.shouldBeFalse()
@@ -78,7 +78,7 @@ class SettingsRepositoryTest {
     repository.setAlgPllEdgesCollapsed(true)
     repository.setTimerStartMode(TimerStartMode.INSTANT)
     repository.setTimerHoldTimeMillis(1_250)
-    repository.setTimerLayout(TimerLayout.PADS)
+    repository.setTimerLayout(TimerLayout.MINIMAL)
     repository.setTimerRotation(TimerRotation.DEG_270)
     repository.setTimerDecimals(1)
     repository.setTimerHideWhileRunning(true)
@@ -100,7 +100,7 @@ class SettingsRepositoryTest {
         algPllEdgesCollapsed = true,
         timerStartMode = TimerStartMode.INSTANT,
         timerHoldTimeMillis = 1_250,
-        timerLayout = TimerLayout.PADS,
+        timerLayout = TimerLayout.MINIMAL,
         timerRotation = TimerRotation.DEG_270,
         timerDecimals = 1,
         timerHideWhileRunning = true,
@@ -189,9 +189,12 @@ class SettingsRepositoryTest {
     val invalid = repository.settings.first()
     invalid.themeMode shouldBe ThemeMode.SYSTEM
     invalid.timerStartMode shouldBe TimerStartMode.HOLD
-    invalid.timerLayout shouldBe TimerLayout.AUTO
+    invalid.timerLayout shouldBe TimerLayout.PADS
     invalid.timerRotation shouldBe TimerRotation.DEG_0
     invalid.lastScramble.shouldBeNull()
+
+    dataStore.edit { prefs -> prefs[SettingsRepository.Keys.TIMER_LAYOUT] = "AUTO" }
+    repository.settings.first().timerLayout shouldBe TimerLayout.PADS
 
     dataStore.edit { prefs -> prefs[SettingsRepository.Keys.LAST_SCRAMBLE] = "   \t  " }
     repository.settings.first().lastScramble.shouldBeNull()
@@ -313,7 +316,7 @@ class SettingsRepositoryTest {
         algPllEdgesCollapsed = true,
         timerStartMode = TimerStartMode.INSTANT,
         timerHoldTimeMillis = 1_500,
-        timerLayout = TimerLayout.PADS,
+        timerLayout = TimerLayout.MINIMAL,
         timerRotation = TimerRotation.DEG_90,
         timerDecimals = 2,
         timerHideWhileRunning = true,

@@ -197,7 +197,7 @@ class SettingsRepository(
           prefs[Keys.TIMER_HOLD_TIME_MILLIS] ?: AppSettings.DEFAULT_TIMER_HOLD_TIME_MILLIS,
         ),
       timerLayout =
-        parseEnumOrDefault(prefs[Keys.TIMER_LAYOUT], TimerLayout.entries, TimerLayout.AUTO),
+        parseEnumOrDefault(prefs[Keys.TIMER_LAYOUT], TimerLayout.entries, TimerLayout.PADS),
       timerRotation =
         TimerRotation.fromDegreesOrDefault(
           prefs[Keys.TIMER_ROTATION] ?: TimerRotation.DEG_0.degrees,
