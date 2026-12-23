@@ -50,6 +50,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.cubescrambler.app.ui.algorithms.AlgorithmsScreen
+import com.cubescrambler.app.ui.algorithms.AlgorithmsViewModel
 import com.cubescrambler.app.ui.scrambler.ScramblerScreen
 import com.cubescrambler.app.ui.scrambler.ScramblerViewModel
 import com.cubescrambler.app.ui.settings.SettingsScreen
@@ -92,9 +94,12 @@ class MainActivity : ComponentActivity() {
           remember(appContainer) { appContainer.settingsViewModelFactory() }
         val scramblerViewModelFactory =
           remember(appContainer) { appContainer.scramblerViewModelFactory() }
+        val algorithmsViewModelFactory =
+          remember(appContainer) { appContainer.algorithmsViewModelFactory() }
         CubeScramblerApp(
           settingsViewModelFactory = settingsViewModelFactory,
           scramblerViewModelFactory = scramblerViewModelFactory,
+          algorithmsViewModelFactory = algorithmsViewModelFactory,
           isDarkTheme = useDarkTheme,
         )
       }
@@ -136,6 +141,7 @@ internal enum class AppDestination(
 fun CubeScramblerApp(
   settingsViewModelFactory: ViewModelProvider.Factory,
   scramblerViewModelFactory: ViewModelProvider.Factory,
+  algorithmsViewModelFactory: ViewModelProvider.Factory,
   isDarkTheme: Boolean,
 ) {
   val navController = rememberNavController()
@@ -204,9 +210,11 @@ fun CubeScramblerApp(
         )
       }
       composable(route = AppDestination.Algorithms.route) {
-        PlaceholderScreen(
-          title = stringResource(AppDestination.Algorithms.labelRes),
-          subtitle = stringResource(R.string.algorithms_placeholder_subtitle),
+        val algorithmsViewModel: AlgorithmsViewModel =
+          viewModel(factory = algorithmsViewModelFactory)
+        AlgorithmsScreen(
+          viewModel = algorithmsViewModel,
+          isDarkTheme = isDarkTheme,
           modifier = Modifier.padding(innerPadding),
         )
       }

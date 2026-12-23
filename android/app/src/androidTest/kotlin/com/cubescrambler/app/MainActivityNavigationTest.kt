@@ -10,7 +10,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cubescrambler.app.ui.algorithms.AlgorithmSectionId
+import com.cubescrambler.app.ui.algorithms.AlgorithmsTestTags
 import com.cubescrambler.app.ui.scrambler.ScramblerTestTags
 import com.cubescrambler.app.ui.settings.SettingsTestTags
 import com.cubescrambler.app.ui.theme.ThemeMode
@@ -39,8 +42,23 @@ class MainActivityNavigationTest {
       waitForScramblerDisplayed()
 
       composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).performClick()
+      composeTestRule.waitUntil(timeoutMillis = 5_000) {
+        runCatching {
+            composeTestRule.onNodeWithTag(AlgorithmsTestTags.TAB_OLL).assertIsSelected()
+            composeTestRule
+              .onNodeWithTag(AlgorithmsTestTags.sectionHeaderTag(AlgorithmSectionId.OLL_EDGES))
+              .assertIsDisplayed()
+            true
+          }
+          .getOrDefault(false)
+      }
+      composeTestRule.onNodeWithTag(AlgorithmsTestTags.TAB_OLL).assertIsSelected()
       composeTestRule
-        .onNodeWithText(activity.getString(R.string.algorithms_placeholder_subtitle))
+        .onNodeWithText(activity.getString(R.string.algorithms_section_oll_edges))
+        .assertIsDisplayed()
+      composeTestRule
+        .onNodeWithText(activity.getString(R.string.algorithms_section_oll_corners))
+        .performScrollTo()
         .assertIsDisplayed()
 
       composeTestRule.onNode(hasText(timerTab) and hasClickAction()).performClick()
@@ -85,7 +103,7 @@ class MainActivityNavigationTest {
       }
       composeTestRule.onNodeWithContentDescription(navigateBackDescription).assertIsDisplayed()
       composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).assertDoesNotExist()
-      composeTestRule.onNodeWithText(algorithmsTab).assertDoesNotExist()
+      composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).assertDoesNotExist()
       composeTestRule.onNodeWithText(timerTab).assertDoesNotExist()
       waitUntilSelected(SettingsTestTags.THEME_AUTO)
 

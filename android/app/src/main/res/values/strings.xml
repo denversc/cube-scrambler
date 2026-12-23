@@ -12,7 +12,6 @@
     <string name="scrambler_copied_cd">Scramble copied</string>
     <string name="scrambler_generate_button">Generate New Scramble</string>
     <string name="scrambler_cube_net_cd">Scrambled cube 2D net</string>
-    <string name="algorithms_placeholder_subtitle">Algorithm library coming soon.</string>
     <string name="timer_placeholder_subtitle">Solve timer coming soon.</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_scrambler">Scrambler</string>

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cubescrambler.app.data.AppSettings
+import com.cubescrambler.app.ui.algorithms.AlgorithmsTestTags
 import com.cubescrambler.app.ui.scrambler.CubeStickerCodesKey
 import com.cubescrambler.app.ui.scrambler.ScramblerTestTags
 import com.cubescrambler.app.ui.settings.SettingsTestTags
@@ -87,9 +88,14 @@ class ScramblerAndSettingsUiTest {
       val initialStickers = readCubeStickerCodes()
 
       composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).performClick()
-      composeTestRule
-        .onNodeWithText(activity.getString(R.string.algorithms_placeholder_subtitle))
-        .assertIsDisplayed()
+      composeTestRule.waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        runCatching {
+            composeTestRule.onNodeWithTag(AlgorithmsTestTags.TAB_OLL).assertIsDisplayed()
+            composeTestRule.onNodeWithTag(AlgorithmsTestTags.TAB_OLL).assertIsSelected()
+            true
+          }
+          .getOrDefault(false)
+      }
 
       composeTestRule.onNode(hasText(timerTab) and hasClickAction()).performClick()
       composeTestRule

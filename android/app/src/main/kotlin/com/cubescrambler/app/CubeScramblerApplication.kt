@@ -10,6 +10,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.ViewModelProvider
 import com.cubescrambler.app.data.AppSettings
 import com.cubescrambler.app.data.SettingsRepository
+import com.cubescrambler.app.ui.algorithms.AlgorithmsViewModel
 import com.cubescrambler.app.ui.scrambler.ScramblerViewModel
 import com.cubescrambler.app.ui.settings.SettingsViewModel
 import com.cubescrambler.app.ui.theme.ThemeMode
@@ -65,6 +66,12 @@ class AppContainer(
 
   fun scramblerViewModelFactory(): ViewModelProvider.Factory =
     ScramblerViewModel.factory(
+      settingsRepository = settingsRepository,
+      persistScope = persistScope,
+    )
+
+  fun algorithmsViewModelFactory(): ViewModelProvider.Factory =
+    AlgorithmsViewModel.factory(
       settingsRepository = settingsRepository,
       persistScope = persistScope,
     )
