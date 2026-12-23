@@ -60,6 +60,9 @@
         --sticker-gap: calc(clamp(2px, 0.6vw, 3px) * var(--cube-scale));
         --face-pad: calc(clamp(3px, 0.8vw, 5px) * var(--cube-scale));
         --net-gap: calc(clamp(4px, 1.2vw, 8px) * var(--cube-scale));
+        --face-size: calc(
+          var(--sticker-size) * 3 + var(--sticker-gap) * 2 + var(--face-pad) * 2 + 2px
+        );
       }
 
       :root[data-theme="dark"] {
@@ -262,10 +265,12 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
+        min-height: calc(4 * (1.2em + 14px) + 6px);
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
         font-size: calc(clamp(1.1rem, 4.2vw, 1.35rem) * var(--text-scale));
         font-weight: 600;
+        line-height: 1.2;
         color: var(--text);
       }
 
@@ -301,6 +306,8 @@
         grid-template-columns: repeat(4, auto);
         grid-template-rows: repeat(3, auto);
         gap: var(--net-gap);
+        min-width: calc(var(--face-size) * 4 + var(--net-gap) * 3);
+        min-height: calc(var(--face-size) * 3 + var(--net-gap) * 2);
         justify-items: center;
         align-items: center;
       }
