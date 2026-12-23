@@ -310,6 +310,23 @@
         box-shadow: 0 0 10px var(--timer-green);
       }
 
+      @keyframes led-pulse {
+        0%,
+        100% {
+          opacity: 1;
+          box-shadow: 0 0 10px var(--timer-green);
+        }
+        50% {
+          opacity: 0.35;
+          box-shadow: 0 0 2px var(--timer-green);
+        }
+      }
+
+      .page[data-timer-state="running"] .led-green {
+        background-color: var(--timer-green);
+        animation: led-pulse 1s ease-in-out infinite;
+      }
+
       .timer-digits {
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
