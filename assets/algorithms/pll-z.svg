@@ -86,20 +86,20 @@
       fill="var(--sticker-yellow, #facc15)"
     />
     <line
-      x1="22"
-      y1="40"
-      x2="40"
-      y2="22"
+      x1="40"
+      y1="22"
+      x2="58"
+      y2="40"
       stroke="var(--arrow-color, #f8fafc)"
       stroke-width="3"
       marker-start="url(#arr-z)"
       marker-end="url(#arr-z)"
     />
     <line
-      x1="40"
-      y1="58"
-      x2="58"
-      y2="40"
+      x1="22"
+      y1="40"
+      x2="40"
+      y2="58"
       stroke="var(--arrow-color, #f8fafc)"
       stroke-width="3"
       marker-start="url(#arr-z)"
