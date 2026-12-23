@@ -147,6 +147,11 @@
         pointer-events: none;
       }
 
+      :root:fullscreen .page-header,
+      :root:fullscreen .page-footer {
+        display: none;
+      }
+
       .header-icon-button {
         position: absolute;
         top: 50%;
@@ -243,6 +248,11 @@
         width: min(720px, calc(100dvh - 160px));
         max-width: none;
         flex-shrink: 0;
+      }
+
+      :root:fullscreen[data-timer-rotation="90"] .timer-deck,
+      :root:fullscreen[data-timer-rotation="270"] .timer-deck {
+        width: min(720px, calc(100dvh - 48px));
       }
 
       :root[data-timer-layout="minimal"] .timer-deck {
