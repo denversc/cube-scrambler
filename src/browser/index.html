@@ -505,6 +505,45 @@
         color: var(--text-muted);
       }
 
+      .stepper-label-with-help {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .inline-help-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .inline-help-button:hover {
+        color: var(--text);
+        border-color: var(--text-muted);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .inline-help-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
       .stepper-row {
         display: inline-flex;
         align-items: center;
@@ -991,7 +1030,18 @@
           </div>
         </div>
         <div class="stepper-group">
-          <span class="stepper-label">Keyboard Shortcuts</span>
+          <span class="stepper-label-with-help">
+            <span class="stepper-label">Keyboard Shortcuts</span>
+            <button
+              id="settings-shortcuts-help"
+              class="inline-help-button"
+              type="button"
+              aria-label="Show keyboard shortcuts"
+              title="Show keyboard shortcuts"
+            >
+              ?
+            </button>
+          </span>
           <div class="shortcuts-selector" role="group" aria-label="Keyboard shortcuts">
             <button type="button" data-shortcuts-mode="on" aria-pressed="false">On</button>
             <button type="button" data-shortcuts-mode="off" aria-pressed="false">Off</button>

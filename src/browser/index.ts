@@ -86,7 +86,16 @@ function main() {
     throw new TypeError("unable to find #shortcuts-close [err3n7qx4r]");
   }
 
+  const settingsShortcutsHelpButton = document.querySelector("#settings-shortcuts-help");
+  if (!(settingsShortcutsHelpButton instanceof HTMLButtonElement)) {
+    throw new TypeError("unable to find #settings-shortcuts-help [err6v2km8z]");
+  }
+
   shortcutsButton.addEventListener("click", () => {
+    shortcutsDialog.showModal();
+  });
+
+  settingsShortcutsHelpButton.addEventListener("click", () => {
     shortcutsDialog.showModal();
   });
 
