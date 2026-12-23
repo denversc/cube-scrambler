@@ -1,10 +1,11 @@
 // Gradle init script that signs the Android release APK with the debug key.
-// Used by CI and local builds to avoid touching Capacitor's generated `android/` files.
+// Used by CI and local builds to produce an installable release APK without modifying
+// `android/app/build.gradle.kts` (which keeps the `release` build type unsigned by default).
 //
 // Normally, Android builds sign the `debug` APK automatically with a local debug key,
 // while the `release` APK comes out unsigned unless you configure a real signing key.
-// Because our `android/` folder is generated fresh by Capacitor (`bun run android:setup`)
-// and isn't committed to git, we can't permanently edit `android/app/build.gradle`.
+// Keeping debug-key signing in this init script lets CI and local builds verify release
+// APKs without risking accidentally shipping a debug-signed release from the release workflow.
 //
 // How to use it:
 // Pass this file to Gradle with `--init-script`, for example:
