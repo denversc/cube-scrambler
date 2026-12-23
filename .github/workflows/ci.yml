@@ -26,8 +26,8 @@ defaults:
     shell: bash
 
 jobs:
-  tsc:
-    name: tsc
+  check:
+    name: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,8 +45,8 @@ jobs:
       - name: install dependencies
         run: bun install --frozen-lockfile
 
-      - name: tsc
-        run: bun run tsc
+      - name: check
+        run: bun run check
 
   test:
     name: test

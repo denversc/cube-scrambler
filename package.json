@@ -26,7 +26,7 @@
     "fmt:check": "bun fmt --no-script --check",
     "test": "bun test",
     "test:browser": "vitest run",
-    "tsc": "tsc",
+    "check": "bun check --no-script",
     "android:setup": "bunx cap add android",
     "android:open": "bunx cap open android",
     "android:sync": "bunx cap sync android"
@@ -54,7 +54,6 @@
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-webdriverio": "^5.0.0",
     "signale": "^1.4.0",
-    "typescript": "6.0.3",
     "vitest": "^5.1.2",
     "webdriverio": "^10.2.0"
   },
