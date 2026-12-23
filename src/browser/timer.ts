@@ -556,6 +556,7 @@ function main() {
   });
 
   renderDigits();
+  document.documentElement.dataset["ready"] = "true";
 }
 
 function resolveLayout(layout: TimerLayout): "minimal" | "pads" {
