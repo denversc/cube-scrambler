@@ -1,8 +1,12 @@
 import { isMove, type Move } from "../cube";
 
 export interface State {
+  algOllCornersCollapsed: boolean | undefined;
+  algOllEdgesCollapsed: boolean | undefined;
   algorithmCubeScale: number | undefined;
   algorithmTextScale: number | undefined;
+  algPllCornersCollapsed: boolean | undefined;
+  algPllEdgesCollapsed: boolean | undefined;
   lastScramble: Move[] | undefined;
   scramblerCubeScale: number | undefined;
   scramblerTextScale: number | undefined;
@@ -12,8 +16,12 @@ export interface State {
 export type ThemeMode = "auto" | "dark" | "light";
 
 const Keys = Object.freeze({
+  algOllCornersCollapsed: "algOllCornersCollapsed",
+  algOllEdgesCollapsed: "algOllEdgesCollapsed",
   algorithmCubeScale: "algorithmCubeScale",
   algorithmTextScale: "algorithmTextScale",
+  algPllCornersCollapsed: "algPllCornersCollapsed",
+  algPllEdgesCollapsed: "algPllEdgesCollapsed",
   lastScramble: "lastScramble",
   scramblerCubeScale: "scramblerCubeScale",
   scramblerTextScale: "scramblerTextScale",
@@ -28,6 +36,22 @@ interface ValueAsserter<T> {
 }
 
 class StateImpl implements State {
+  get algOllCornersCollapsed(): boolean | undefined {
+    return this.#values.algOllCornersCollapsed.load();
+  }
+
+  set algOllCornersCollapsed(value: boolean | undefined) {
+    this.#values.algOllCornersCollapsed.store(value);
+  }
+
+  get algOllEdgesCollapsed(): boolean | undefined {
+    return this.#values.algOllEdgesCollapsed.load();
+  }
+
+  set algOllEdgesCollapsed(value: boolean | undefined) {
+    this.#values.algOllEdgesCollapsed.store(value);
+  }
+
   get algorithmCubeScale(): number | undefined {
     return this.#values.algorithmCubeScale.load();
   }
@@ -42,6 +66,22 @@ class StateImpl implements State {
 
   set algorithmTextScale(value: number | undefined) {
     this.#values.algorithmTextScale.store(value);
+  }
+
+  get algPllCornersCollapsed(): boolean | undefined {
+    return this.#values.algPllCornersCollapsed.load();
+  }
+
+  set algPllCornersCollapsed(value: boolean | undefined) {
+    this.#values.algPllCornersCollapsed.store(value);
+  }
+
+  get algPllEdgesCollapsed(): boolean | undefined {
+    return this.#values.algPllEdgesCollapsed.load();
+  }
+
+  set algPllEdgesCollapsed(value: boolean | undefined) {
+    this.#values.algPllEdgesCollapsed.store(value);
   }
 
   get lastScramble(): Move[] | undefined {
@@ -80,8 +120,12 @@ class StateImpl implements State {
 
   constructor(storage: Storage | undefined) {
     this.#values = Object.freeze({
+      algOllCornersCollapsed: new StateValue(storage, Keys.algOllCornersCollapsed, isBoolean),
+      algOllEdgesCollapsed: new StateValue(storage, Keys.algOllEdgesCollapsed, isBoolean),
       algorithmCubeScale: new StateValue(storage, Keys.algorithmCubeScale, isScalePercent),
       algorithmTextScale: new StateValue(storage, Keys.algorithmTextScale, isScalePercent),
+      algPllCornersCollapsed: new StateValue(storage, Keys.algPllCornersCollapsed, isBoolean),
+      algPllEdgesCollapsed: new StateValue(storage, Keys.algPllEdgesCollapsed, isBoolean),
       lastScramble: new StateValue(storage, Keys.lastScramble, isMoveArray),
       scramblerCubeScale: new StateValue(storage, Keys.scramblerCubeScale, isScalePercent),
       scramblerTextScale: new StateValue(storage, Keys.scramblerTextScale, isScalePercent),
@@ -146,6 +190,10 @@ function getStorage(): Storage | undefined {
     console.warn("WARNING: unable to retrieve local storage:", error, "[wrnp5drhjn]");
     return undefined;
   }
+}
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
 }
 
 function isMoveArray(value: unknown): value is Move[] {

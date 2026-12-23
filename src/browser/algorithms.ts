@@ -6,6 +6,85 @@ import {
 } from "./shared_controls";
 import { state } from "./state";
 
+function bindCollapsibleGroups(): () => void {
+  const configs: readonly {
+    getCollapsed: () => boolean | undefined;
+    group: string;
+    setCollapsed: (collapsed: boolean | undefined) => void;
+  }[] = [
+    {
+      getCollapsed: () => state.algOllEdgesCollapsed,
+      group: "oll-edges",
+      setCollapsed: value => {
+        state.algOllEdgesCollapsed = value;
+      },
+    },
+    {
+      getCollapsed: () => state.algOllCornersCollapsed,
+      group: "oll-corners",
+      setCollapsed: value => {
+        state.algOllCornersCollapsed = value;
+      },
+    },
+    {
+      getCollapsed: () => state.algPllCornersCollapsed,
+      group: "pll-corners",
+      setCollapsed: value => {
+        state.algPllCornersCollapsed = value;
+      },
+    },
+    {
+      getCollapsed: () => state.algPllEdgesCollapsed,
+      group: "pll-edges",
+      setCollapsed: value => {
+        state.algPllEdgesCollapsed = value;
+      },
+    },
+  ];
+
+  const applyCollapsed = (
+    container: HTMLElement,
+    button: HTMLButtonElement,
+    isCollapsed: boolean,
+  ) => {
+    container.dataset["collapsed"] = String(isCollapsed);
+    button.setAttribute("aria-expanded", String(!isCollapsed));
+  };
+
+  const entries = configs.map(config => {
+    const container = document.querySelector(
+      `.alg-group[data-group="${CSS.escape(config.group)}"]`,
+    );
+    if (!(container instanceof HTMLElement)) {
+      throw new TypeError(`unable to find .alg-group[data-group="${config.group}"] [err2k8vq5m]`);
+    }
+    const button = container.querySelector(".group-label");
+    if (!(button instanceof HTMLButtonElement)) {
+      throw new TypeError(
+        `unable to find .group-label inside .alg-group[data-group="${config.group}"] [err5d3hn8w]`,
+      );
+    }
+
+    const initialCollapsed = config.getCollapsed() ?? false;
+    applyCollapsed(container, button, initialCollapsed);
+    document.documentElement.removeAttribute(`data-collapse-${config.group}`);
+
+    button.addEventListener("click", () => {
+      const isNextCollapsed = container.dataset["collapsed"] !== "true";
+      config.setCollapsed(isNextCollapsed ? true : undefined);
+      applyCollapsed(container, button, isNextCollapsed);
+    });
+
+    return { button, container };
+  });
+
+  return () => {
+    for (const entry of entries) {
+      applyCollapsed(entry.container, entry.button, false);
+    }
+  };
+}
+
 function bindTabs(): void {
   type AlgorithmTab = "oll" | "pll";
 
@@ -75,6 +154,7 @@ function getTabButton(selector: string): HTMLButtonElement {
 
 function main() {
   const resetTheme = bindThemeSelector();
+  const resetGroups = bindCollapsibleGroups();
   bindTabs();
   bindSettingsDialog();
 
@@ -102,7 +182,12 @@ function main() {
     upButtonSelector: "#text-scale-up",
   });
 
-  bindResetAllButton("#settings-reset-all", [resetTheme, resetCubeScale, resetTextScale]);
+  bindResetAllButton("#settings-reset-all", [
+    resetTheme,
+    resetCubeScale,
+    resetTextScale,
+    resetGroups,
+  ]);
 }
 
 main();
