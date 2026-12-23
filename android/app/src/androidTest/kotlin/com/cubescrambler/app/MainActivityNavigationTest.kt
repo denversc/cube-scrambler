@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cubescrambler.app.ui.settings.SettingsTestTags
 import com.cubescrambler.app.ui.theme.ThemeMode
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
@@ -51,10 +52,14 @@ class MainActivityNavigationTest {
   }
 
   @Test
-  fun settingsSheetSwitchesThemeModeAndReturnsToAuto() {
+  fun settingsScreenSwitchesThemeModeAndNavigatesBack() {
     val activity = composeTestRule.activity
     val settingsRepository =
       (activity.application as CubeScramblerApplication).appContainer.settingsRepository
+    val scramblerTab = activity.getString(R.string.nav_scrambler)
+    val algorithmsTab = activity.getString(R.string.nav_algorithms)
+    val timerTab = activity.getString(R.string.nav_timer)
+    val navigateBackDescription = activity.getString(R.string.navigate_back)
     runBlocking { settingsRepository.resetToDefaults() }
     try {
       val settingsDescription = activity.getString(R.string.settings)
@@ -62,11 +67,19 @@ class MainActivityNavigationTest {
 
       composeTestRule.waitUntil(timeoutMillis = 5_000) {
         runCatching {
+            composeTestRule
+              .onNodeWithContentDescription(navigateBackDescription)
+              .assertIsDisplayed()
             composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsDisplayed()
+            composeTestRule.onNodeWithText(scramblerTab).assertDoesNotExist()
             true
           }
           .getOrDefault(false)
       }
+      composeTestRule.onNodeWithContentDescription(navigateBackDescription).assertIsDisplayed()
+      composeTestRule.onNodeWithText(scramblerTab).assertDoesNotExist()
+      composeTestRule.onNodeWithText(algorithmsTab).assertDoesNotExist()
+      composeTestRule.onNodeWithText(timerTab).assertDoesNotExist()
       waitUntilSelected(SettingsTestTags.THEME_AUTO)
 
       composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).performClick()
@@ -87,6 +100,20 @@ class MainActivityNavigationTest {
       composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsSelected()
       composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsNotSelected()
       runBlocking { settingsRepository.settings.first().themeMode } shouldBe ThemeMode.SYSTEM
+
+      composeTestRule.onNodeWithContentDescription(navigateBackDescription).performClick()
+      composeTestRule.waitUntil(timeoutMillis = 5_000) {
+        runCatching {
+            composeTestRule
+              .onNodeWithText(activity.getString(R.string.scrambler_placeholder_subtitle))
+              .assertIsDisplayed()
+            true
+          }
+          .getOrDefault(false)
+      }
+      composeTestRule.onNode(hasText(scramblerTab) and hasClickAction()).assertIsDisplayed()
+      composeTestRule.onNode(hasText(algorithmsTab) and hasClickAction()).assertIsDisplayed()
+      composeTestRule.onNode(hasText(timerTab) and hasClickAction()).assertIsDisplayed()
     } finally {
       runBlocking { settingsRepository.resetToDefaults() }
     }

@@ -12,8 +12,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -25,27 +25,18 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,6 +47,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.cubescrambler.app.ui.settings.SettingsScreen
 import com.cubescrambler.app.ui.theme.CubeScramblerTheme
 import com.cubescrambler.app.ui.theme.ThemeMode
 
@@ -104,24 +96,7 @@ class MainActivity : ComponentActivity() {
   }
 }
 
-internal object SettingsTestTags {
-  const val THEME_LIGHT: String = "settings_theme_light"
-  const val THEME_DARK: String = "settings_theme_dark"
-  const val THEME_AUTO: String = "settings_theme_auto"
-}
-
-private data class ThemeOption(
-  val mode: ThemeMode,
-  @param:StringRes val labelRes: Int,
-  val testTag: String,
-)
-
-private val THEME_OPTIONS: List<ThemeOption> =
-  listOf(
-    ThemeOption(ThemeMode.LIGHT, R.string.settings_theme_light, SettingsTestTags.THEME_LIGHT),
-    ThemeOption(ThemeMode.DARK, R.string.settings_theme_dark, SettingsTestTags.THEME_DARK),
-    ThemeOption(ThemeMode.SYSTEM, R.string.settings_theme_auto, SettingsTestTags.THEME_AUTO),
-  )
+private const val SETTINGS_ROUTE = "settings"
 
 internal enum class AppDestination(
   val route: String,
@@ -158,43 +133,51 @@ fun CubeScramblerApp(
   val navController = rememberNavController()
   val navBackStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = navBackStackEntry?.destination
-  var showSettingsSheet by rememberSaveable { mutableStateOf(false) }
+  val isSettingsScreen = currentDestination?.route == SETTINGS_ROUTE
 
   Scaffold(
     modifier = Modifier.fillMaxSize(),
+    contentWindowInsets =
+      if (isSettingsScreen) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
     topBar = {
-      TopAppBar(
-        title = { Text(text = stringResource(R.string.app_name)) },
-        actions = {
-          IconButton(onClick = { showSettingsSheet = true }) {
-            Icon(
-              imageVector = Icons.Rounded.Settings,
-              contentDescription = stringResource(R.string.settings),
-            )
-          }
-        },
-      )
+      if (!isSettingsScreen) {
+        TopAppBar(
+          title = { Text(text = stringResource(R.string.app_name)) },
+          actions = {
+            IconButton(
+              onClick = { navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true } },
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.Settings,
+                contentDescription = stringResource(R.string.settings),
+              )
+            }
+          },
+        )
+      }
     },
     bottomBar = {
-      NavigationBar {
-        AppDestination.entries.forEach { destination ->
-          val label = stringResource(destination.labelRes)
-          val selected =
-            currentDestination?.hierarchy?.any { it.route == destination.route } == true
-          NavigationBarItem(
-            selected = selected,
-            onClick = {
-              navController.navigate(destination.route) {
-                popUpTo(navController.graph.findStartDestination().id) {
-                  saveState = true
+      if (!isSettingsScreen) {
+        NavigationBar {
+          AppDestination.entries.forEach { destination ->
+            val label = stringResource(destination.labelRes)
+            val selected =
+              currentDestination?.hierarchy?.any { it.route == destination.route } == true
+            NavigationBarItem(
+              selected = selected,
+              onClick = {
+                navController.navigate(destination.route) {
+                  popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                  }
+                  launchSingleTop = true
+                  restoreState = true
                 }
-                launchSingleTop = true
-                restoreState = true
-              }
-            },
-            icon = { Icon(imageVector = destination.icon, contentDescription = null) },
-            label = { Text(text = label) },
-          )
+              },
+              icon = { Icon(imageVector = destination.icon, contentDescription = null) },
+              label = { Text(text = label) },
+            )
+          }
         }
       }
     },
@@ -202,34 +185,24 @@ fun CubeScramblerApp(
     NavHost(
       navController = navController,
       startDestination = AppDestination.Scrambler.route,
-      modifier = Modifier.fillMaxSize().padding(innerPadding),
+      modifier = Modifier.fillMaxSize(),
     ) {
       AppDestination.entries.forEach { destination ->
         composable(route = destination.route) {
           PlaceholderScreen(
             title = stringResource(destination.labelRes),
             subtitle = stringResource(destination.placeholderSubtitleRes),
+            modifier = Modifier.padding(innerPadding),
           )
         }
       }
-    }
-  }
-
-  if (showSettingsSheet) {
-    val sheetState =
-      rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-      )
-    ModalBottomSheet(
-      onDismissRequest = { showSettingsSheet = false },
-      sheetState = sheetState,
-    ) {
-      SettingsSheetContent(
-        themeMode = themeMode,
-        onThemeModeSelected = onThemeModeSelected,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
-      )
+      composable(route = SETTINGS_ROUTE) {
+        SettingsScreen(
+          themeMode = themeMode,
+          onThemeModeSelected = onThemeModeSelected,
+          onNavigateBack = { navController.popBackStack() },
+        )
+      }
     }
   }
 }
@@ -257,53 +230,5 @@ private fun PlaceholderScreen(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
     )
-  }
-}
-
-@Composable
-private fun SettingsSheetContent(
-  themeMode: ThemeMode,
-  onThemeModeSelected: (ThemeMode) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  Column(
-    modifier = modifier,
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      Text(
-        text = stringResource(R.string.settings),
-        style = MaterialTheme.typography.headlineSmall,
-      )
-      Text(
-        text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(
-        text = stringResource(R.string.settings_theme_label),
-        style = MaterialTheme.typography.titleSmall,
-      )
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        THEME_OPTIONS.forEachIndexed { index, option ->
-          SegmentedButton(
-            shape = SegmentedButtonDefaults.itemShape(index = index, count = THEME_OPTIONS.size),
-            onClick = { onThemeModeSelected(option.mode) },
-            selected = themeMode == option.mode,
-            modifier = Modifier.testTag(option.testTag),
-          ) {
-            Text(text = stringResource(option.labelRes))
-          }
-        }
-      }
-      Text(
-        text = stringResource(R.string.settings_more_controls_soon),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-    Spacer(modifier = Modifier.height(16.dp))
   }
 }
