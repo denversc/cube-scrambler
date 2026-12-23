@@ -1,5 +1,6 @@
 package com.cubescrambler.app
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -39,7 +40,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,48 +56,51 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.cubescrambler.app.data.AppSettings
 import com.cubescrambler.app.ui.theme.CubeScramblerTheme
 import com.cubescrambler.app.ui.theme.ThemeMode
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+  private var currentUseDarkTheme = false
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge()
-    val settingsRepository =
-      (application as CubeScramblerApplication).appContainer.settingsRepository
+    val appContainer = (application as CubeScramblerApplication).appContainer
+    currentUseDarkTheme =
+      when (appContainer.themeMode.value) {
+        ThemeMode.SYSTEM ->
+          (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+      }
+    applyEdgeToEdge()
     setContent {
-      val settings by
-        settingsRepository.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
-      val coroutineScope = rememberCoroutineScope()
+      val themeMode by appContainer.themeMode.collectAsStateWithLifecycle()
       val useDarkTheme =
-        when (settings.themeMode) {
+        when (themeMode) {
           ThemeMode.SYSTEM -> isSystemInDarkTheme()
           ThemeMode.LIGHT -> false
           ThemeMode.DARK -> true
         }
 
       DisposableEffect(useDarkTheme) {
-        val barStyle =
-          if (useDarkTheme) {
-            SystemBarStyle.dark(Color.TRANSPARENT)
-          } else {
-            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-          }
-        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        currentUseDarkTheme = useDarkTheme
+        applyEdgeToEdge()
         onDispose {}
       }
 
-      CubeScramblerTheme(themeMode = settings.themeMode) {
+      CubeScramblerTheme(themeMode = themeMode) {
         CubeScramblerApp(
-          themeMode = settings.themeMode,
-          onThemeModeSelected = { mode ->
-            coroutineScope.launch { settingsRepository.setThemeMode(mode) }
-          },
+          themeMode = themeMode,
+          onThemeModeSelected = appContainer::setThemeMode,
         )
       }
     }
+  }
+
+  private fun applyEdgeToEdge() {
+    val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { currentUseDarkTheme }
+    enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
   }
 }
 
