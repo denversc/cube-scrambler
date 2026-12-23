@@ -55,35 +55,41 @@ class MainActivityNavigationTest {
     val activity = composeTestRule.activity
     val settingsRepository =
       (activity.application as CubeScramblerApplication).appContainer.settingsRepository
-    val settingsDescription = activity.getString(R.string.settings)
-    composeTestRule.onNodeWithContentDescription(settingsDescription).performClick()
+    runBlocking { settingsRepository.resetToDefaults() }
+    try {
+      val settingsDescription = activity.getString(R.string.settings)
+      composeTestRule.onNodeWithContentDescription(settingsDescription).performClick()
 
-    composeTestRule.waitUntil(timeoutMillis = 5_000) {
-      runCatching {
-          composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsDisplayed()
-          true
-        }
-        .getOrDefault(false)
+      composeTestRule.waitUntil(timeoutMillis = 5_000) {
+        runCatching {
+            composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsDisplayed()
+            true
+          }
+          .getOrDefault(false)
+      }
+      waitUntilSelected(SettingsTestTags.THEME_AUTO)
+
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).performClick()
+      waitUntilSelected(SettingsTestTags.THEME_DARK)
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).assertIsSelected()
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsNotSelected()
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsNotSelected()
+      runBlocking { settingsRepository.settings.first().themeMode } shouldBe ThemeMode.DARK
+
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).performClick()
+      waitUntilSelected(SettingsTestTags.THEME_LIGHT)
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsSelected()
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).assertIsNotSelected()
+      runBlocking { settingsRepository.settings.first().themeMode } shouldBe ThemeMode.LIGHT
+
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).performClick()
+      waitUntilSelected(SettingsTestTags.THEME_AUTO)
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsSelected()
+      composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsNotSelected()
+      runBlocking { settingsRepository.settings.first().themeMode } shouldBe ThemeMode.SYSTEM
+    } finally {
+      runBlocking { settingsRepository.resetToDefaults() }
     }
-
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).performClick()
-    waitUntilSelected(SettingsTestTags.THEME_DARK)
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).assertIsSelected()
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsNotSelected()
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsNotSelected()
-    runBlocking { settingsRepository.settings.first().themeMode } shouldBe ThemeMode.DARK
-
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).performClick()
-    waitUntilSelected(SettingsTestTags.THEME_LIGHT)
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsSelected()
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_DARK).assertIsNotSelected()
-    runBlocking { settingsRepository.settings.first().themeMode } shouldBe ThemeMode.LIGHT
-
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).performClick()
-    waitUntilSelected(SettingsTestTags.THEME_AUTO)
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_AUTO).assertIsSelected()
-    composeTestRule.onNodeWithTag(SettingsTestTags.THEME_LIGHT).assertIsNotSelected()
-    runBlocking { settingsRepository.settings.first().themeMode } shouldBe ThemeMode.SYSTEM
   }
 
   private fun waitUntilSelected(testTag: String) {

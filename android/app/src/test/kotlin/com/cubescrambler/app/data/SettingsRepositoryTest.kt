@@ -1,16 +1,19 @@
 package com.cubescrambler.app.data
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import com.cubescrambler.app.ui.theme.ThemeMode
 import com.cubescrambler.cube.Move
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -27,7 +30,7 @@ class SettingsRepositoryTest {
   private fun TestScope.createDataStore(): DataStore<Preferences> =
     PreferenceDataStoreFactory.create(
       scope = backgroundScope,
-      produceFile = { tempFolder.newFile("test_settings.preferences_pb") },
+      produceFile = { File(tempFolder.root, "test_settings.preferences_pb") },
     )
 
   @Test
@@ -256,6 +259,38 @@ class SettingsRepositoryTest {
       }
 
     val repository = SettingsRepository(failingDataStore)
+    repository.settings.first() shouldBe AppSettings()
+  }
+
+  @Test
+  fun nonIoExceptionDuringReadIsRethrown() = runTest {
+    val failingDataStore =
+      object : DataStore<Preferences> {
+        override val data: Flow<Preferences> = flow {
+          throw IllegalStateException("unexpected read failure")
+        }
+
+        override suspend fun updateData(
+          transform: suspend (t: Preferences) -> Preferences,
+        ): Preferences = transform(emptyPreferences())
+      }
+
+    val repository = SettingsRepository(failingDataStore)
+    shouldThrow<IllegalStateException> { repository.settings.first() }
+  }
+
+  @Test
+  fun corruptPreferencesFileRecoversToDefaultSettings() = runTest {
+    val file = File(tempFolder.root, "corrupt_settings.preferences_pb")
+    file.writeBytes(byteArrayOf(0xFF.toByte(), 0x00, 0xFE.toByte(), 0x42))
+    val dataStore =
+      PreferenceDataStoreFactory.create(
+        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+        scope = backgroundScope,
+        produceFile = { file },
+      )
+
+    val repository = SettingsRepository(dataStore)
     repository.settings.first() shouldBe AppSettings()
   }
 
