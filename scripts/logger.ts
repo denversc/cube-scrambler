@@ -1,6 +1,7 @@
 import { Signale } from "signale";
 
 export interface Logger {
+  error: (...messages: unknown[]) => void;
   info: (...messages: unknown[]) => void;
 }
 
