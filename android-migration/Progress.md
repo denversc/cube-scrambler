@@ -3,7 +3,7 @@
 ## Standing Rules (Survive `/compact`)
 
 1. **Authoritative Migration Docs (in git under `android-migration/`, delete before merging PR #32 to `main`)**:
-   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md) (and `Milestone<N>Decisions.md` for future milestones)
+   - Decisions: [OverallDecisions.md](OverallDecisions.md), [Milestone2Decisions.md](Milestone2Decisions.md), [Milestone3Decisions.md](Milestone3Decisions.md) (and `Milestone<N>Decisions.md` for future milestones)
    - Plan: [ImplementationPlan.md](ImplementationPlan.md)
    - Ledger: [Progress.md](Progress.md)
    - **Ownership**: ONLY the coordinator edits `android-migration/` directly on `android_native`; parallel worktree subagents treat `android-migration/` as read-only (prevents merge conflicts).
@@ -42,21 +42,38 @@
 
 - **Branch**: `android_native` (Draft PR: https://github.com/denversc/cube-scrambler/pull/32)
 - **Starting HEAD**: `b95a4ab` (`.gitignore: add /.agents/rules/local-* (#31)`)
-- **Current HEAD**: `b186056` (plus following migration-docs update commit; ready to push & validate Milestone 2)
-- **Active M2 Worktrees (prune when starting Milestone 3)**: `worktrees/m2-kotlin-parity`, `worktrees/m2-datastore`
-- **Last Completed Milestone**: Milestone 2 (awaiting user sign-off before Milestone 3)
-- **Next Milestone**: Milestone 3 — Scrambler Screen (decisions go in `android-migration/Milestone3Decisions.md`)
+- **Current HEAD**: `8cb4780` (plus following migration-docs update commit; pushed & polling PR #32 checks)
+- **Active M3 Worktrees (prune when starting Milestone 4)**: `worktrees/m3-scrambler`, `worktrees/m3-settings`
+- **Last Completed Milestone**: Milestone 3 (awaiting user sign-off before Milestone 4)
+- **Next Milestone**: Milestone 4 — 2-Look OLL & PLL Algorithms Screen (decisions go in `android-migration/Milestone4Decisions.md`)
 
 ## Milestone Checklist
 
 - [x] **Milestone 1**: Capacitor Removal, Native Gradle Scaffold & CI Cutover (`b95a4ab..cd38e97`)
-- [x] **Milestone 2**: Cube Engine (`:cube`), Dual TS/Kotlin Parity Codegen, Kotest Assertions & DataStore Persistence (`cd38e97..b186056`)
-- [ ] **Milestone 3**: Scrambler Screen
+- [x] **Milestone 2**: Cube Engine (`:cube`), Dual TS/Kotlin Parity Codegen, Kotest Assertions & DataStore Persistence (`cd38e97..97e104e`)
+- [x] **Milestone 3**: Scrambler Screen & Expanded Unified Settings (`97e104e..8cb4780`)
 - [ ] **Milestone 4**: 2-Look OLL & PLL Algorithms Screen
 - [ ] **Milestone 5**: StackMat-Inspired Solve Timer Screen
 - [ ] **Milestone 6**: Final Polish, Release Hardening & Docs
 
-## Milestone 2 Summary (`cd38e97..b186056`)
+## Milestone 3 Summary (`97e104e..8cb4780`)
+
+- **Decisions**: [Milestone3Decisions.md](Milestone3Decisions.md) (Q1–Q8: Hybrid scale control with `25%` steps, Reset to Defaults with Undo Snackbar, Adaptive portrait/landscape layout, horizontal scroll on large-scale overflow, Icon-only Copy button with `1.5s` green checkmark feedback, Material 3 Card framing for unlabeled WCA 2D cube net, Per-screen `ScramblerViewModel` + `SettingsViewModel`).
+- **Key Deliverables**:
+  - **Scrambler Screen & ViewModel** (`ScramblerViewModel.kt`, `CubeNetCanvas.kt`, `ScramblerScreen.kt`): Cold-start safe `lastScramble` restoration from DataStore (generates & persists a 25-move scramble when absent), adaptive portrait (scrollable cards + pinned full-width **"Generate New Scramble"** CTA) and landscape/wide two-pane layouts, 5×5 monospace move grid with alternating odd-row striping, exact `2ch` column alignment, LTR lock for RTL safety, `LocalClipboard` icon-only copy button with `1.5s` resettable green checkmark feedback, and unlabeled WCA 4×3 2D cube net (`CubeStickerColors`, dark plastic face blocks with dark-mode border contrast, responsive scaling `50%–200%` with centered-or-scrollable overflow).
+  - **Expanded Unified Settings & Reusable Hybrid Scale Control** (`ScaleSettingRow.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `SettingsRepository.kt`, `CubeScramblerApplication.kt`): Reusable Material 3 `SliderState` Hybrid scale control (`50%–200%` in `25%` stops, `−`/`+` nudges, inline Reset-to-`100%`, drag-safe `onValueChangeFinished` persistence), **Scrambler** section (`Moves` & `Cube`), atomic **Reset to Defaults** + **Undo** Snackbar restoring prior `AppSettings` while preserving `lastScramble` (double-tap & TOCTOU safe), app-scoped FIFO `persistScope` preventing `viewModelScope` cancellation from dropping writes on quick Back/exit, and clickable **Source Code on GitHub** row in **About** (catching `IllegalArgumentException` & `ActivityNotFoundException`).
+  - **Tests & Polish**: Migrated instrumented tests to `v2.createAndroidComposeRule` (zero Kotlin compiler warnings across main, unit test, and `androidTest`), added Kotest unit tests (`ScramblerViewModelTest`, `SettingsViewModelTest`, `SettingsRepositoryTest`) and instrumented Compose UI tests (`ScramblerAndSettingsUiTest`, updated `MainActivityNavigationTest`), and addressed all 15 findings from the `Gemini Pro Next` code review.
+- **Commits (5)**: `c2c34dc..8cb4780` (all fast-forward merged cleanly onto `android_native`).
+- **Verified Passes**:
+  - Android: `spotlessApply`, `check compileDebugSources compileDebugUnitTestSources compileDebugAndroidTestSources` (`:cube:test` 67/67, `:app:testDebugUnitTest` 36/36, `:app:lintDebug` 0 errors / 0 `UnusedResources`, 0 Kotlin compiler warnings) — **PASS**.
+  - Emulator (`Small_Phone_API_37`): `:app:connectedDebugAndroidTest` 7/7 **PASS**, live `force-stop` DataStore `lastScramble` persistence verified, Light/Dark/Landscape screenshots verified:
+    - [m3_scrambler_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m3_scrambler_light.png)
+    - [m3_scrambler_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m3_scrambler_dark.png)
+    - [m3_scrambler_landscape.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m3_scrambler_landscape.png)
+    - [m3_settings_light.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m3_settings_light.png)
+    - [m3_settings_dark.png](file:///Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/m3_settings_dark.png)
+
+## Milestone 2 Summary (`cd38e97..97e104e`)
 
 - **Key Deliverables**:
   - **Pure Kotlin `:cube` engine** (`Cube.kt`, `Transform.kt`, `Scrambler.kt`): immutable `CubeState` (54 stickers, single-copy `apply(Iterable<Move>)`), `CubeColor`, `Face`, `MoveAxis`, `MoveFamily`, all 36 `Move`s with notation/parsing/inverses, and 25-move axis-aware redundancy-pruning `Scrambler` matching TypeScript (`src/{cube,transform,scramble}.ts`). Zero runtime dependencies beyond Kotlin stdlib; verified zero JDK 22–25 stdlib APIs absent from `android-37.1/android.jar`.
@@ -88,7 +105,8 @@
 
 ## Discovered Quirks & Verified Commands
 
-- **Compose BOM `2026.12.00` & `android-37.1`**: Compose `1.13.1` requires `compileSdk` `37.1+`. Pre-existing deprecation warning in `MainActivityNavigationTest.kt` for `createAndroidComposeRule` → `v2.createAndroidComposeRule` is deferred to M6.
+- **Compose BOM `2026.12.00` & `android-37.1`**: Compose `1.13.1` requires `compileSdk` `37.1+`. Material 3 `1.5.0` `Slider` deprecates the `(value, onValueChange)` overload in favor of `rememberSliderState` + `Slider(state = ...)` (sync external state via `LaunchedEffect` guarded by `!sliderState.isDragging` and persist in `onValueChangeFinished`). Compose UI `1.13.1`'s `AndroidUriHandler.openUri` wraps `ActivityNotFoundException` in `IllegalArgumentException`.
+- **FIFO DataStore persistence across ViewModel clearing**: `AppContainer.persistScope` uses `CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)` so `DataStore.edit` writes survive `viewModelScope` cancellation on quick Back/exit while preserving strict FIFO enqueue ordering.
 - **`enableEdgeToEdge` listener quirk (`activity:1.13.1`)**: `ComponentActivity.enableEdgeToEdge()` installs its hidden `onConfigurationChanged` listener only on the first call, so pass dynamic `SystemBarStyle.auto(TRANSPARENT, TRANSPARENT) { currentUseDarkTheme }` from the very first call in `onCreate` and re-invoke on theme changes.
 - **Spotless 8.12.0 API**: Use `setTrailingCommaManagementStrategy(TrailingCommaManagementStrategy.COMPLETE)`. Root `android/build.gradle.kts` applies `base` so `./android/gradlew -p android check` runs `:spotlessCheck`.
 - **Java 25 target caveats**: Do NOT use `options.release` in `:app`. Keep `:cube` off JDK 22–25 stdlib APIs absent from `android-37.1/android.jar`.
