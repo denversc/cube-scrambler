@@ -13,7 +13,11 @@ export interface BundleConfig {
 export async function bundle(config: BundleConfig): Promise<void> {
   const { isCapacitor, outputDirectory } = config;
   const appVersion = await readAppVersion();
-  const entryPoints = ["./src/browser/index.html", "./src/browser/algorithms.html"];
+  const entryPoints = [
+    "./src/browser/index.html",
+    "./src/browser/algorithms.html",
+    "./src/browser/timer.html",
+  ];
   const defines = {
     ce2ycyt3gs_appVersion: JSON.stringify(appVersion),
     ce2ycyt3gs_isCapacitor: JSON.stringify(isCapacitor),

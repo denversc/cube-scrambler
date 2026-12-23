@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Timer — Cube Scrambler</title>
+    <script>
+      (() => {
+        try {
+          const saved = JSON.parse(globalThis.localStorage.getItem("themeMode") ?? "null");
+          const mode = saved === "dark" || saved === "light" ? saved : "auto";
+          const isDark =
+            mode === "dark" ||
+            (mode === "auto" && globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+          const savedShortcuts = JSON.parse(
+            globalThis.localStorage.getItem("keyboardShortcutsMode") ?? "null",
+          );
+          const shortcutsMode =
+            savedShortcuts === "on" || savedShortcuts === "off" ? savedShortcuts : "auto";
+          const isTouch = globalThis.matchMedia("(hover: none) and (pointer: coarse)").matches;
+          const shortcutsEnabled = shortcutsMode === "on" || (shortcutsMode === "auto" && !isTouch);
+          document.documentElement.dataset.shortcutsEnabled = String(shortcutsEnabled);
+
+          const savedLayout = JSON.parse(globalThis.localStorage.getItem("timerLayout") ?? "null");
+          const layout =
+            savedLayout === "minimal" || savedLayout === "pads"
+              ? savedLayout
+              : isTouch
+                ? "pads"
+                : "minimal";
+          document.documentElement.dataset.timerLayout = layout;
+        } catch {
+          // Ignore storage errors and fall back to default styles.
+        }
+      })();
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --border: #e2e5ea;
+        --border-strong: #c8cdd5;
+        --text: #1f2328;
+        --text-muted: #656d76;
+        --pad-bg: #eef0f4;
+        --pad-border: #c8cdd5;
+        --timer-red: #dc2626;
+        --timer-green: #16a34a;
+        --led-off: #d1d5db;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1115;
+        --surface: #181b21;
+        --border: #2a2f3a;
+        --border-strong: #3d4452;
+        --text: #e6edf3;
+        --text-muted: #9aa4b2;
+        --pad-bg: #1f242d;
+        --pad-border: #3d4452;
+        --timer-red: #ef4444;
+        --timer-green: #22c55e;
+        --led-off: #2f3542;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px
+          calc(env(safe-area-inset-bottom, 0px) + 28px);
+        background-color: var(--bg);
+        color: var(--text);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .page {
+        width: 100%;
+        max-width: 720px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .page-header {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        transition: opacity 0.15s ease;
+      }
+
+      .page-footer {
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        transition: opacity 0.15s ease;
+      }
+
+      .page[data-timer-state="holding"] .page-header,
+      .page[data-timer-state="armed"] .page-header,
+      .page[data-timer-state="running"] .page-header,
+      .page[data-timer-state="holding"] .page-footer,
+      .page[data-timer-state="armed"] .page-footer,
+      .page[data-timer-state="running"] .page-footer {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .header-icon-button {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .header-icon-button:hover {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .header-icon-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      #settings-button {
+        right: 0;
+      }
+
+      .back-link {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        padding: 6px 10px;
+        border-radius: 8px;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .back-link:hover {
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .timer-stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .timer-deck {
+        width: 100%;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 40px 24px 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        touch-action: none;
+      }
+
+      :root[data-timer-layout="minimal"] .timer-deck {
+        cursor: pointer;
+        max-width: 600px;
+      }
+
+      :root[data-timer-layout="minimal"] .hand-pad {
+        display: none;
+      }
+
+      :root[data-timer-layout="pads"] .timer-deck {
+        display: grid;
+        grid-template-columns: 120px 1fr 120px;
+        align-items: center;
+        gap: 20px;
+        padding: 28px 22px;
+      }
+
+      @media (max-width: 560px) {
+        :root[data-timer-layout="pads"] .timer-deck {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: auto auto;
+        }
+
+        :root[data-timer-layout="pads"] .timer-center {
+          grid-column: 1 / -1;
+          grid-row: 1;
+        }
+      }
+
+      .hand-pad {
+        height: 150px;
+        border-radius: 14px;
+        border: 2px dashed var(--pad-border);
+        background-color: var(--pad-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+        touch-action: none;
+        transition:
+          border-color 0.1s ease,
+          color 0.1s ease,
+          box-shadow 0.1s ease;
+      }
+
+      .hand-pad[data-active="true"] {
+        border-style: solid;
+        border-color: var(--border-strong);
+        color: var(--text);
+      }
+
+      .page[data-timer-state="holding"] .hand-pad[data-active="true"] {
+        border-style: solid;
+        border-color: var(--timer-red);
+        color: var(--timer-red);
+        box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.18);
+      }
+
+      .page[data-timer-state="armed"] .hand-pad {
+        border-style: solid;
+        border-color: var(--timer-green);
+        color: var(--timer-green);
+        box-shadow: inset 0 0 18px rgba(34, 197, 94, 0.22);
+      }
+
+      .timer-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .leds {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .led {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: var(--led-off);
+        transition:
+          background-color 0.08s ease,
+          box-shadow 0.08s ease;
+      }
+
+      .page[data-timer-state="holding"] .led-red {
+        background-color: var(--timer-red);
+        box-shadow: 0 0 10px var(--timer-red);
+      }
+
+      .page[data-timer-state="armed"] .led-green {
+        background-color: var(--timer-green);
+        box-shadow: 0 0 10px var(--timer-green);
+      }
+
+      .timer-digits {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(3rem, 11vw, 5.25rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        transition: color 0.08s ease;
+      }
+
+      .page[data-timer-state="holding"] .timer-digits {
+        color: var(--timer-red);
+      }
+
+      .page[data-timer-state="armed"] .timer-digits {
+        color: var(--timer-green);
+      }
+
+      .timer-digits.hidden-run {
+        font-size: clamp(1.75rem, 5.5vw, 2.5rem);
+        color: var(--text-muted);
+        letter-spacing: 0.06em;
+      }
+
+      .timer-reset {
+        border: 1px solid var(--border);
+        background-color: var(--bg);
+        color: var(--text-muted);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-family: inherit;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease,
+          opacity 0.15s ease;
+      }
+
+      .timer-reset:hover:not(:disabled) {
+        color: var(--text);
+        border-color: var(--border-strong);
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .timer-reset:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .page[data-timer-state="holding"] .timer-reset,
+      .page[data-timer-state="armed"] .timer-reset,
+      .page[data-timer-state="running"] .timer-reset {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .footer-link-button {
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: inherit;
+        cursor: pointer;
+        transition: color 0.15s ease;
+      }
+
+      .footer-link-button:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+
+      :root[data-shortcuts-enabled="false"] .page-footer {
+        display: none;
+      }
+
+      dialog#settings-dialog,
+      dialog#shortcuts-dialog {
+        width: min(360px, calc(100vw - 32px));
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background-color: var(--surface);
+        color: var(--text);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+
+      dialog#shortcuts-dialog {
+        width: min(320px, calc(100vw - 32px));
+      }
+
+      dialog#settings-dialog::backdrop,
+      dialog#shortcuts-dialog::backdrop {
+        background-color: rgba(0, 0, 0, 0.35);
+      }
+
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .dialog-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .dialog-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .dialog-close:hover {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .scale-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+      }
+
+      .stepper-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .stepper-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      .stepper-label-with-help {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .inline-help-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .inline-help-button:hover {
+        color: var(--text);
+        border-color: var(--text-muted);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .inline-help-button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .segmented-control,
+      .theme-selector,
+      .shortcuts-selector {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .segmented-control button,
+      .theme-selector button,
+      .shortcuts-selector button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-width: 36px;
+        height: 32px;
+        padding: 0 10px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .segmented-control button + button,
+      .theme-selector button + button,
+      .shortcuts-selector button + button {
+        border-left: 1px solid var(--border);
+      }
+
+      .segmented-control button:hover:not([aria-pressed="true"]),
+      .theme-selector button:hover:not([aria-pressed="true"]),
+      .shortcuts-selector button:hover:not([aria-pressed="true"]) {
+        color: var(--text);
+        background-color: rgba(128, 128, 128, 0.14);
+      }
+
+      .segmented-control button[aria-pressed="true"],
+      .theme-selector button[aria-pressed="true"],
+      .shortcuts-selector button[aria-pressed="true"] {
+        color: #ffffff;
+        background-color: #2563eb;
+      }
+
+      .segmented-control button:focus-visible,
+      .theme-selector button:focus-visible,
+      .shortcuts-selector button:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+      }
+
+      .dialog-footer {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+      }
+
+      .dialog-reset-all {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .dialog-reset-all:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .dialog-reset-all:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .shortcuts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 16px;
+      }
+
+      .shortcut-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.88rem;
+      }
+
+      .shortcut-item kbd {
+        display: inline-block;
+        min-width: 24px;
+        padding: 2px 7px;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.45;
+        text-align: center;
+        color: var(--text-muted);
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page" data-timer-state="idle">
+      <header class="page-header">
+        <a class="back-link" href="./index.html">&larr; Scrambler</a>
+        <button
+          id="settings-button"
+          class="header-icon-button"
+          type="button"
+          aria-label="Settings"
+          title="Settings"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            />
+          </svg>
+        </button>
+      </header>
+
+      <section class="timer-stage" aria-label="Solve timer">
+        <div id="timer-deck" class="timer-deck">
+          <div
+            id="pad-left"
+            class="hand-pad"
+            role="button"
+            tabindex="-1"
+            aria-label="Left hand pad"
+          >
+            Hand
+          </div>
+          <div class="timer-center">
+            <div class="leds" aria-hidden="true">
+              <span class="led led-red"></span>
+              <span class="led led-green"></span>
+            </div>
+            <div id="timer-digits" class="timer-digits" aria-live="off">0.000</div>
+            <button id="timer-reset" class="timer-reset" type="button" disabled>Reset</button>
+          </div>
+          <div
+            id="pad-right"
+            class="hand-pad"
+            role="button"
+            tabindex="-1"
+            aria-label="Right hand pad"
+          >
+            Hand
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <button id="shortcuts-button" class="footer-link-button" type="button">
+          keyboard shortcuts
+        </button>
+      </footer>
+    </main>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
+      <div class="dialog-header">
+        <h2 id="settings-dialog-title" class="dialog-title">Settings</h2>
+        <button id="settings-close" class="dialog-close" type="button" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="scale-controls">
+        <div class="stepper-group">
+          <span class="stepper-label">Theme</span>
+          <div class="theme-selector" role="group" aria-label="Theme">
+            <button
+              type="button"
+              data-theme-mode="light"
+              aria-label="Light theme"
+              aria-pressed="false"
+              title="Light"
+            ></button>
+            <button
+              type="button"
+              data-theme-mode="dark"
+              aria-label="Dark theme"
+              aria-pressed="false"
+              title="Dark"
+            ></button>
+            <button
+              type="button"
+              data-theme-mode="auto"
+              aria-label="Auto theme"
+              aria-pressed="false"
+              title="Auto"
+            ></button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Start Mode</span>
+          <div class="segmented-control" role="group" aria-label="Start mode">
+            <button type="button" data-start-mode="hold" aria-pressed="false">Hold</button>
+            <button type="button" data-start-mode="instant" aria-pressed="false">Instant</button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Layout</span>
+          <div class="segmented-control" role="group" aria-label="Timer layout">
+            <button type="button" data-layout-mode="auto" aria-pressed="false">Auto</button>
+            <button type="button" data-layout-mode="minimal" aria-pressed="false">Minimal</button>
+            <button type="button" data-layout-mode="pads" aria-pressed="false">Pads</button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">Precision</span>
+          <div class="segmented-control" role="group" aria-label="Decimal precision">
+            <button type="button" data-decimals="0" aria-pressed="false">0</button>
+            <button type="button" data-decimals="1" aria-pressed="false">1</button>
+            <button type="button" data-decimals="2" aria-pressed="false">2</button>
+            <button type="button" data-decimals="3" aria-pressed="false">3</button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label">While Running</span>
+          <div class="segmented-control" role="group" aria-label="Timer visibility while running">
+            <button type="button" data-hide-running="false" aria-pressed="false">Show</button>
+            <button type="button" data-hide-running="true" aria-pressed="false">Hide</button>
+          </div>
+        </div>
+        <div class="stepper-group">
+          <span class="stepper-label-with-help">
+            <span class="stepper-label">Keyboard Shortcuts</span>
+            <button
+              id="settings-shortcuts-help"
+              class="inline-help-button"
+              type="button"
+              aria-label="Show keyboard shortcuts"
+              title="Show keyboard shortcuts"
+            >
+              ?
+            </button>
+          </span>
+          <div class="shortcuts-selector" role="group" aria-label="Keyboard shortcuts">
+            <button type="button" data-shortcuts-mode="on" aria-pressed="false">On</button>
+            <button type="button" data-shortcuts-mode="off" aria-pressed="false">Off</button>
+            <button type="button" data-shortcuts-mode="auto" aria-pressed="false">Auto</button>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="settings-reset-all" class="dialog-reset-all" type="button">
+          Reset to Defaults
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-dialog-title">
+      <div class="dialog-header">
+        <h2 id="shortcuts-dialog-title" class="dialog-title">Keyboard Shortcuts</h2>
+        <button id="shortcuts-close" class="dialog-close" type="button" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-item">
+          <span>Start / stop timer</span>
+          <kbd>Space</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Reset timer</span>
+          <kbd>R</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Go to scrambler page</span>
+          <kbd>S</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Go to algorithms page</span>
+          <kbd>A</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Open settings</span>
+          <kbd>/</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Show keyboard shortcuts</span>
+          <kbd>?</kbd>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="./timer.ts"></script>
+  </body>
+</html>

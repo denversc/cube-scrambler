@@ -141,6 +141,12 @@ function main() {
         void copyScramble(ui, runtime);
         break;
       }
+      case "t":
+      case "T": {
+        event.preventDefault();
+        globalThis.location.assign("./timer.html");
+        break;
+      }
       default: {
         break;
       }

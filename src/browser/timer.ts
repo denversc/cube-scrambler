@@ -1,0 +1,478 @@
+import {
+  bindKeyboardShortcutsSelector,
+  bindResetAllButton,
+  bindSettingsDialog,
+  bindShortcutsDialog,
+  bindThemeSelector,
+  shouldHandleGlobalShortcut,
+} from "./shared_controls";
+import { state, type TimerDecimals, type TimerLayout, type TimerStartMode } from "./state";
+
+const HOLD_TO_ARM_MS = 300;
+const TOUCH_MEDIA_QUERY = "(hover: none) and (pointer: coarse)";
+
+function bindSegmentedSetting<T extends boolean | number | string>(
+  attributeName: string,
+  options: readonly T[],
+  getValue: () => T,
+  setValue: (value: T) => void,
+  onChange: (value: T) => void,
+  defaultValue: T,
+): () => void {
+  const buttons = options.map(option => {
+    const selector = `.segmented-control [${attributeName}="${String(option)}"]`;
+    const element = document.querySelector(selector);
+    if (!(element instanceof HTMLButtonElement)) {
+      throw new TypeError(`unable to find ${selector} [err3k9vn2p]`);
+    }
+    return { button: element, option };
+  });
+
+  const apply = (value: T) => {
+    for (const entry of buttons) {
+      entry.button.setAttribute("aria-pressed", String(entry.option === value));
+    }
+    onChange(value);
+  };
+
+  for (const { button, option } of buttons) {
+    button.addEventListener("click", () => {
+      setValue(option);
+      apply(option);
+    });
+  }
+
+  apply(getValue());
+
+  return () => {
+    apply(defaultValue);
+  };
+}
+
+function formatTime(elapsedMs: number, decimals: TimerDecimals): string {
+  const factor = 10 ** decimals;
+  const roundedUnits = Math.floor((elapsedMs / 1000) * factor);
+  const totalSeconds = Math.floor(roundedUnits / factor);
+  const fraction = roundedUnits % factor;
+
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  const secondsText =
+    minutes > 0 ? `${minutes}:${String(seconds).padStart(2, "0")}` : String(seconds);
+  return decimals === 0
+    ? secondsText
+    : `${secondsText}.${String(fraction).padStart(decimals, "0")}`;
+}
+
+function getElement<T extends HTMLElement>(selector: string, ctor: new () => T): T {
+  const element = document.querySelector(selector);
+  if (!(element instanceof ctor)) {
+    throw new TypeError(`unable to find ${selector} [err7q2mw5k]`);
+  }
+  return element;
+}
+
+function main() {
+  type TimerState = "armed" | "holding" | "idle" | "running" | "stopped";
+
+  const page = getElement(".page", HTMLElement);
+  const deck = getElement("#timer-deck", HTMLElement);
+  const digits = getElement("#timer-digits", HTMLElement);
+  const padLeft = getElement("#pad-left", HTMLElement);
+  const padRight = getElement("#pad-right", HTMLElement);
+  const resetButton = getElement("#timer-reset", HTMLButtonElement);
+  const settingsDialog = getElement("#settings-dialog", HTMLDialogElement);
+
+  const resetTheme = bindThemeSelector();
+  const resetShortcuts = bindKeyboardShortcutsSelector();
+  bindSettingsDialog();
+  const shortcutsDialog = bindShortcutsDialog();
+
+  let timerState: TimerState = "idle";
+  let elapsedMs = 0;
+  let startTimeMs = 0;
+  let armTimeoutId: ReturnType<typeof setTimeout> | undefined;
+  let frameId: number | undefined;
+  let isSpaceHeld = false;
+  let shouldIgnoreSpaceUntilUp = false;
+  let shouldIgnorePointersUntilUp = false;
+
+  const activeLeftPointers = new Set<number>();
+  const activeRightPointers = new Set<number>();
+  const activeDeckPointers = new Set<number>();
+
+  const getDecimals = (): TimerDecimals => state.timerDecimals ?? 3;
+  const shouldHideWhileRunning = (): boolean => state.timerHideWhileRunning ?? false;
+  const getStartMode = (): TimerStartMode => state.timerStartMode ?? "hold";
+  const getLayout = (): "minimal" | "pads" => resolveLayout(state.timerLayout ?? "auto");
+
+  const renderDigits = () => {
+    if (timerState === "running" && shouldHideWhileRunning()) {
+      digits.textContent = "Running…";
+      digits.classList.add("hidden-run");
+      return;
+    }
+    digits.classList.remove("hidden-run");
+    digits.textContent = formatTime(elapsedMs, getDecimals());
+  };
+
+  const setTimerState = (nextState: TimerState) => {
+    timerState = nextState;
+    page.dataset["timerState"] = nextState;
+    resetButton.disabled = !(nextState === "stopped" || (nextState === "idle" && elapsedMs > 0));
+    renderDigits();
+  };
+
+  const updatePadIndicators = () => {
+    padLeft.dataset["active"] = String(activeLeftPointers.size > 0);
+    padRight.dataset["active"] = String(activeRightPointers.size > 0);
+  };
+
+  const clearArmTimer = () => {
+    if (armTimeoutId === undefined) {
+      return;
+    }
+    clearTimeout(armTimeoutId);
+    armTimeoutId = undefined;
+  };
+
+  const cancelAnimation = () => {
+    if (frameId === undefined) {
+      return;
+    }
+    cancelAnimationFrame(frameId);
+    frameId = undefined;
+  };
+
+  const tick = () => {
+    if (timerState !== "running") {
+      return;
+    }
+    elapsedMs = performance.now() - startTimeMs;
+    renderDigits();
+    frameId = requestAnimationFrame(tick);
+  };
+
+  const startTimer = () => {
+    clearArmTimer();
+    elapsedMs = 0;
+    startTimeMs = performance.now();
+    setTimerState("running");
+    frameId = requestAnimationFrame(tick);
+  };
+
+  const stopTimer = () => {
+    if (timerState !== "running") {
+      return;
+    }
+    elapsedMs = performance.now() - startTimeMs;
+    cancelAnimation();
+    setTimerState("stopped");
+  };
+
+  const resetTimer = () => {
+    clearArmTimer();
+    cancelAnimation();
+    elapsedMs = 0;
+    setTimerState("idle");
+  };
+
+  const beginHolding = () => {
+    if (timerState === "holding" || timerState === "armed" || timerState === "running") {
+      return;
+    }
+    if (getStartMode() === "instant") {
+      startTimer();
+      return;
+    }
+    clearArmTimer();
+    elapsedMs = 0;
+    setTimerState("holding");
+    armTimeoutId = setTimeout(() => {
+      armTimeoutId = undefined;
+      if (timerState === "holding") {
+        setTimerState("armed");
+      }
+    }, HOLD_TO_ARM_MS);
+  };
+
+  const releaseHold = () => {
+    if (timerState === "holding") {
+      clearArmTimer();
+      setTimerState("idle");
+    } else if (timerState === "armed") {
+      startTimer();
+    }
+  };
+
+  const handlePadDown = (side: "left" | "right", event: PointerEvent) => {
+    if (event.button !== 0 && event.pointerType === "mouse") {
+      return;
+    }
+    event.stopPropagation();
+    const targetSet = side === "left" ? activeLeftPointers : activeRightPointers;
+    targetSet.add(event.pointerId);
+    updatePadIndicators();
+
+    if (timerState === "running") {
+      stopTimer();
+      shouldIgnorePointersUntilUp = true;
+      return;
+    }
+    if (shouldIgnorePointersUntilUp) {
+      return;
+    }
+    if (getStartMode() === "instant") {
+      startTimer();
+      shouldIgnorePointersUntilUp = true;
+      return;
+    }
+    if (activeLeftPointers.size > 0 && activeRightPointers.size > 0) {
+      beginHolding();
+    }
+  };
+
+  const handlePadUp = (side: "left" | "right", event: PointerEvent) => {
+    const targetSet = side === "left" ? activeLeftPointers : activeRightPointers;
+    targetSet.delete(event.pointerId);
+    updatePadIndicators();
+
+    if (activeLeftPointers.size === 0 && activeRightPointers.size === 0) {
+      shouldIgnorePointersUntilUp = false;
+    }
+    if (activeLeftPointers.size === 0 || activeRightPointers.size === 0) {
+      releaseHold();
+    }
+  };
+
+  padLeft.addEventListener("pointerdown", event => {
+    handlePadDown("left", event);
+  });
+  padLeft.addEventListener("pointerup", event => {
+    handlePadUp("left", event);
+  });
+  padLeft.addEventListener("pointercancel", event => {
+    handlePadUp("left", event);
+  });
+
+  padRight.addEventListener("pointerdown", event => {
+    handlePadDown("right", event);
+  });
+  padRight.addEventListener("pointerup", event => {
+    handlePadUp("right", event);
+  });
+  padRight.addEventListener("pointercancel", event => {
+    handlePadUp("right", event);
+  });
+
+  deck.addEventListener("pointerdown", event => {
+    if (getLayout() !== "minimal") {
+      return;
+    }
+    if (event.target instanceof HTMLElement && event.target.closest("#timer-reset") !== null) {
+      return;
+    }
+    if (event.button !== 0 && event.pointerType === "mouse") {
+      return;
+    }
+    activeDeckPointers.add(event.pointerId);
+    if (timerState === "running") {
+      stopTimer();
+      shouldIgnorePointersUntilUp = true;
+      return;
+    }
+    if (shouldIgnorePointersUntilUp) {
+      return;
+    }
+    beginHolding();
+    if (getStartMode() === "instant") {
+      shouldIgnorePointersUntilUp = true;
+    }
+  });
+
+  const handleDeckUp = (event: PointerEvent) => {
+    if (getLayout() !== "minimal") {
+      return;
+    }
+    activeDeckPointers.delete(event.pointerId);
+    if (activeDeckPointers.size > 0) {
+      return;
+    }
+
+    shouldIgnorePointersUntilUp = false;
+    releaseHold();
+  };
+
+  deck.addEventListener("pointerup", handleDeckUp);
+  deck.addEventListener("pointercancel", handleDeckUp);
+
+  resetButton.addEventListener("click", event => {
+    event.stopPropagation();
+    resetTimer();
+  });
+
+  const resetStartMode = bindSegmentedSetting<TimerStartMode>(
+    "data-start-mode",
+    ["hold", "instant"],
+    () => state.timerStartMode ?? "hold",
+    value => {
+      state.timerStartMode = value;
+    },
+    () => {
+      // Nothing extra needed beyond stored state.
+    },
+    "hold",
+  );
+
+  const resetLayout = bindSegmentedSetting<TimerLayout>(
+    "data-layout-mode",
+    ["auto", "minimal", "pads"],
+    () => state.timerLayout ?? "auto",
+    value => {
+      state.timerLayout = value;
+    },
+    value => {
+      document.documentElement.dataset["timerLayout"] = resolveLayout(value);
+    },
+    "auto",
+  );
+
+  const resetDecimals = bindSegmentedSetting<TimerDecimals>(
+    "data-decimals",
+    [0, 1, 2, 3],
+    () => state.timerDecimals ?? 3,
+    value => {
+      state.timerDecimals = value;
+    },
+    () => {
+      renderDigits();
+    },
+    3,
+  );
+
+  const resetHideRunning = bindSegmentedSetting<boolean>(
+    "data-hide-running",
+    [false, true],
+    () => state.timerHideWhileRunning ?? false,
+    value => {
+      state.timerHideWhileRunning = value;
+    },
+    () => {
+      renderDigits();
+    },
+    false,
+  );
+
+  globalThis.matchMedia(TOUCH_MEDIA_QUERY).addEventListener("change", () => {
+    if ((state.timerLayout ?? "auto") !== "auto") {
+      return;
+    }
+    document.documentElement.dataset["timerLayout"] = resolveLayout("auto");
+  });
+
+  bindResetAllButton("#settings-reset-all", [
+    resetTheme,
+    resetShortcuts,
+    resetStartMode,
+    resetLayout,
+    resetDecimals,
+    resetHideRunning,
+  ]);
+
+  document.addEventListener("keydown", event => {
+    if (document.querySelector("dialog[open]") !== null) {
+      return;
+    }
+
+    // Any key stops a running solve immediately, regardless of shortcuts setting.
+    if (timerState === "running") {
+      event.preventDefault();
+      stopTimer();
+      if (event.code === "Space") {
+        shouldIgnoreSpaceUntilUp = true;
+      }
+      return;
+    }
+
+    if (event.code === "Space" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (
+        event.target instanceof HTMLElement &&
+        ["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      if (shouldIgnoreSpaceUntilUp || isSpaceHeld || event.repeat) {
+        return;
+      }
+      isSpaceHeld = true;
+      beginHolding();
+      if (getStartMode() === "instant") {
+        shouldIgnoreSpaceUntilUp = true;
+      }
+      return;
+    }
+
+    if (!shouldHandleGlobalShortcut(event)) {
+      return;
+    }
+
+    switch (event.key) {
+      case "/": {
+        event.preventDefault();
+        settingsDialog.showModal();
+        break;
+      }
+      case "?": {
+        event.preventDefault();
+        shortcutsDialog.showModal();
+        break;
+      }
+      case "a":
+      case "A": {
+        event.preventDefault();
+        globalThis.location.assign("./algorithms.html");
+        break;
+      }
+      case "r":
+      case "R": {
+        event.preventDefault();
+        resetTimer();
+        break;
+      }
+      case "s":
+      case "S": {
+        event.preventDefault();
+        globalThis.location.assign("./index.html");
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+  });
+
+  document.addEventListener("keyup", event => {
+    if (event.code !== "Space") {
+      return;
+    }
+    isSpaceHeld = false;
+    if (shouldIgnoreSpaceUntilUp) {
+      shouldIgnoreSpaceUntilUp = false;
+      return;
+    }
+    releaseHold();
+  });
+
+  renderDigits();
+}
+
+function resolveLayout(layout: TimerLayout): "minimal" | "pads" {
+  if (layout === "minimal" || layout === "pads") {
+    return layout;
+  }
+  return globalThis.matchMedia(TOUCH_MEDIA_QUERY).matches ? "pads" : "minimal";
+}
+
+main();

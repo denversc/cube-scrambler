@@ -77,6 +77,10 @@ export function bindResetAllButton(
     state.scramblerCubeScale = undefined;
     state.scramblerTextScale = undefined;
     state.themeMode = undefined;
+    state.timerDecimals = undefined;
+    state.timerHideWhileRunning = undefined;
+    state.timerLayout = undefined;
+    state.timerStartMode = undefined;
     for (const reset of resetCallbacks) {
       reset();
     }

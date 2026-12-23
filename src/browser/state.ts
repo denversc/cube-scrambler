@@ -14,9 +14,16 @@ export interface State {
   scramblerCubeScale: number | undefined;
   scramblerTextScale: number | undefined;
   themeMode: ThemeMode | undefined;
+  timerDecimals: TimerDecimals | undefined;
+  timerHideWhileRunning: boolean | undefined;
+  timerLayout: TimerLayout | undefined;
+  timerStartMode: TimerStartMode | undefined;
 }
 
 export type ThemeMode = "auto" | "dark" | "light";
+export type TimerDecimals = 0 | 1 | 2 | 3;
+export type TimerLayout = "auto" | "minimal" | "pads";
+export type TimerStartMode = "hold" | "instant";
 
 const Keys = Object.freeze({
   algOllCornersCollapsed: "algOllCornersCollapsed",
@@ -30,6 +37,10 @@ const Keys = Object.freeze({
   scramblerCubeScale: "scramblerCubeScale",
   scramblerTextScale: "scramblerTextScale",
   themeMode: "themeMode",
+  timerDecimals: "timerDecimals",
+  timerHideWhileRunning: "timerHideWhileRunning",
+  timerLayout: "timerLayout",
+  timerStartMode: "timerStartMode",
 } as const);
 
 type Key = keyof typeof Keys;
@@ -128,6 +139,38 @@ class StateImpl implements State {
     this.#values.themeMode.store(value);
   }
 
+  get timerDecimals(): TimerDecimals | undefined {
+    return this.#values.timerDecimals.load();
+  }
+
+  set timerDecimals(value: TimerDecimals | undefined) {
+    this.#values.timerDecimals.store(value);
+  }
+
+  get timerHideWhileRunning(): boolean | undefined {
+    return this.#values.timerHideWhileRunning.load();
+  }
+
+  set timerHideWhileRunning(value: boolean | undefined) {
+    this.#values.timerHideWhileRunning.store(value);
+  }
+
+  get timerLayout(): TimerLayout | undefined {
+    return this.#values.timerLayout.load();
+  }
+
+  set timerLayout(value: TimerLayout | undefined) {
+    this.#values.timerLayout.store(value);
+  }
+
+  get timerStartMode(): TimerStartMode | undefined {
+    return this.#values.timerStartMode.load();
+  }
+
+  set timerStartMode(value: TimerStartMode | undefined) {
+    this.#values.timerStartMode.store(value);
+  }
+
   readonly #values: Readonly<{ [K in Key]: StateValue<K, Value<K>> }>;
 
   constructor(storage: Storage | undefined) {
@@ -147,6 +190,10 @@ class StateImpl implements State {
       scramblerCubeScale: new StateValue(storage, Keys.scramblerCubeScale, isScalePercent),
       scramblerTextScale: new StateValue(storage, Keys.scramblerTextScale, isScalePercent),
       themeMode: new StateValue(storage, Keys.themeMode, isThemeMode),
+      timerDecimals: new StateValue(storage, Keys.timerDecimals, isTimerDecimals),
+      timerHideWhileRunning: new StateValue(storage, Keys.timerHideWhileRunning, isBoolean),
+      timerLayout: new StateValue(storage, Keys.timerLayout, isTimerLayout),
+      timerStartMode: new StateValue(storage, Keys.timerStartMode, isTimerStartMode),
     });
   }
 }
@@ -227,6 +274,18 @@ function isScalePercent(value: unknown): value is number {
 
 function isThemeMode(value: unknown): value is ThemeMode {
   return ["auto", "dark", "light"].includes(value as string);
+}
+
+function isTimerDecimals(value: unknown): value is TimerDecimals {
+  return [0, 1, 2, 3].includes(value as number);
+}
+
+function isTimerLayout(value: unknown): value is TimerLayout {
+  return ["auto", "minimal", "pads"].includes(value as string);
+}
+
+function isTimerStartMode(value: unknown): value is TimerStartMode {
+  return ["hold", "instant"].includes(value as string);
 }
 
 export const state: State = new StateImpl(getStorage());
