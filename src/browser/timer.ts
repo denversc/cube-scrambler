@@ -14,6 +14,8 @@ import {
   type TimerStartMode,
 } from "./state";
 
+declare let ce2ycyt3gs_isCapacitor: boolean | undefined;
+
 const HOLD_TIME_DEFAULT_SECONDS = 0.8;
 const HOLD_TIME_MAX_SECONDS = 10;
 const HOLD_TIME_MIN_SECONDS = 0;
@@ -21,7 +23,39 @@ const HOLD_TIME_STEP_SECONDS = 0.1;
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const TOUCH_MEDIA_QUERY = "(hover: none) and (pointer: coarse)";
 
+function bindCapacitorFullscreenButton(): () => void {
+  const button = getElement("#fullscreen-button", HTMLButtonElement);
+  let isFullscreen = false;
+
+  const updateUi = () => {
+    document.documentElement.dataset["appFullscreen"] = String(isFullscreen);
+    const label = isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.replaceChildren(createFullscreenIcon(isFullscreen));
+  };
+
+  const toggle = () => {
+    isFullscreen = !isFullscreen;
+    updateUi();
+    void import("@capacitor/status-bar")
+      .then(({ StatusBar }) => (isFullscreen ? StatusBar.hide() : StatusBar.show()))
+      .catch(() => {
+        // Ignore status bar plugin errors.
+      });
+  };
+
+  button.hidden = false;
+  updateUi();
+  button.addEventListener("click", toggle);
+
+  return toggle;
+}
+
 function bindFullscreenButton(): () => void {
+  if (ce2ycyt3gs_isCapacitor) {
+    return bindCapacitorFullscreenButton();
+  }
   if (!document.fullscreenEnabled) {
     return () => {
       // Fullscreen API is unavailable in this browser.
