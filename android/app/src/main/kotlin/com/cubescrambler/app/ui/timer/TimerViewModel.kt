@@ -23,8 +23,7 @@ import kotlinx.coroutines.launch
 /** UI state rendered by [TimerScreen]. */
 data class TimerUiState(
   val phase: TimerPhase = TimerPhase.IDLE,
-  val elapsedMillis: Long = 0L,
-  val displayText: String = TimerFormatter.formatTime(0L, AppSettings.DEFAULT_TIMER_DECIMALS),
+  val stoppedDisplayText: String? = null,
   val solveId: Long = 0L,
   val isLeftPadPressed: Boolean = false,
   val isRightPadPressed: Boolean = false,
@@ -54,18 +53,25 @@ class TimerViewModel(
   private val settings: StateFlow<AppSettings>,
   clock: MonotonicClock = MonotonicClock(SystemClock::elapsedRealtimeNanos),
 ) : ViewModel() {
-  private val stateMachine: TimerStateMachine =
-    settings.value.let { initial ->
-      TimerStateMachine(
-        clock = clock,
-        startMode = initial.timerStartMode,
-        holdTimeMillis = initial.timerHoldTimeMillis,
-        layout = initial.timerLayout,
-      )
-    }
+  private var appliedSettings: AppSettings = settings.value
 
-  private val _uiState = MutableStateFlow(buildUiState(stateMachine.snapshot, settings.value))
+  private val stateMachine: TimerStateMachine = appliedSettings.let { initial ->
+    TimerStateMachine(
+      clock = clock,
+      startMode = initial.timerStartMode,
+      holdTimeMillis = initial.timerHoldTimeMillis,
+      layout = initial.timerLayout,
+    )
+  }
+
+  private val initialDisplayText = formatDisplayText(stateMachine.snapshot, appliedSettings)
+
+  private val _uiState =
+    MutableStateFlow(buildUiState(stateMachine.snapshot, appliedSettings, initialDisplayText))
   val uiState: StateFlow<TimerUiState> = _uiState.asStateFlow()
+
+  private val _displayText = MutableStateFlow(initialDisplayText)
+  val displayText: StateFlow<String> = _displayText.asStateFlow()
 
   private val _hapticEvents = MutableSharedFlow<TimerHapticEvent>(extraBufferCapacity = 8)
   val hapticEvents: SharedFlow<TimerHapticEvent> = _hapticEvents.asSharedFlow()
@@ -75,13 +81,26 @@ class TimerViewModel(
   init {
     viewModelScope.launch {
       settings.collect { currentSettings ->
+        val wasHiddenWhileRunning =
+          stateMachine.snapshot.phase == TimerPhase.RUNNING && appliedSettings.timerHideWhileRunning
+        appliedSettings = currentSettings
         val transition =
           stateMachine.updateConfig(
             startMode = currentSettings.timerStartMode,
             holdTimeMillis = currentSettings.timerHoldTimeMillis,
             layout = currentSettings.timerLayout,
           )
-        applyTransition(transition, currentSettings)
+        val effectiveTransition =
+          if (
+            wasHiddenWhileRunning &&
+              !currentSettings.timerHideWhileRunning &&
+              transition.snapshot.phase == TimerPhase.RUNNING
+          ) {
+            transition.copy(snapshot = stateMachine.onFrameTick().snapshot)
+          } else {
+            transition
+          }
+        applyTransition(effectiveTransition)
       }
     }
   }
@@ -119,9 +138,13 @@ class TimerViewModel(
     applyTransition(stateMachine.onDeckPointerCancel(pointerId))
   }
 
-  /** Driven by Compose `withFrameNanos` while [TimerPhase.RUNNING]. */
+  /** Driven by Compose `withFrameNanos` while [TimerPhase.RUNNING] and digits are visible. */
   fun onFrameTick() {
-    applyTransition(stateMachine.onFrameTick())
+    val transition = stateMachine.onFrameTick()
+    val nextDisplayText = formatDisplayText(transition.snapshot, appliedSettings)
+    if (nextDisplayText != _displayText.value) {
+      _displayText.value = nextDisplayText
+    }
   }
 
   /** Cancels any pending hold/arm on lifecycle `ON_PAUSE` without interrupting a running solve. */
@@ -129,10 +152,8 @@ class TimerViewModel(
     applyTransition(stateMachine.onPause())
   }
 
-  private fun applyTransition(
-    transition: TimerTransition,
-    currentSettings: AppSettings = settings.value,
-  ) {
+  private fun applyTransition(transition: TimerTransition) {
+    val currentSettings = appliedSettings
     when (val action = transition.holdAction) {
       HoldAction.None -> Unit
       HoldAction.Cancel -> {
@@ -149,7 +170,12 @@ class TimerViewModel(
       }
     }
 
-    val nextState = buildUiState(transition.snapshot, currentSettings)
+    val nextDisplayText = formatDisplayText(transition.snapshot, currentSettings)
+    if (nextDisplayText != _displayText.value) {
+      _displayText.value = nextDisplayText
+    }
+
+    val nextState = buildUiState(transition.snapshot, currentSettings, nextDisplayText)
     if (nextState != _uiState.value) {
       _uiState.value = nextState
     }
@@ -160,22 +186,27 @@ class TimerViewModel(
     }
   }
 
+  private fun formatDisplayText(
+    snapshot: TimerSnapshot,
+    currentSettings: AppSettings,
+  ): String {
+    val decimals = currentSettings.timerDecimals
+    val isHidden = snapshot.phase == TimerPhase.RUNNING && currentSettings.timerHideWhileRunning
+    return if (isHidden) {
+      TimerFormatter.hiddenPlaceholder(decimals)
+    } else {
+      TimerFormatter.formatTime(snapshot.elapsedMillis, decimals)
+    }
+  }
+
   private fun buildUiState(
     snapshot: TimerSnapshot,
     currentSettings: AppSettings,
-  ): TimerUiState {
-    val decimals = currentSettings.timerDecimals
-    val isHidden = snapshot.phase == TimerPhase.RUNNING && currentSettings.timerHideWhileRunning
-    val displayText =
-      if (isHidden) {
-        TimerFormatter.hiddenPlaceholder(decimals)
-      } else {
-        TimerFormatter.formatTime(snapshot.elapsedMillis, decimals)
-      }
-    return TimerUiState(
+    displayText: String,
+  ): TimerUiState =
+    TimerUiState(
       phase = snapshot.phase,
-      elapsedMillis = snapshot.elapsedMillis,
-      displayText = displayText,
+      stoppedDisplayText = if (snapshot.phase == TimerPhase.STOPPED) displayText else null,
       solveId = snapshot.solveId,
       isLeftPadPressed = snapshot.isLeftPadPressed,
       isRightPadPressed = snapshot.isRightPadPressed,
@@ -183,12 +214,11 @@ class TimerViewModel(
       layout = currentSettings.timerLayout,
       startMode = currentSettings.timerStartMode,
       rotation = currentSettings.timerRotation,
-      decimals = decimals,
+      decimals = currentSettings.timerDecimals,
       hideWhileRunning = currentSettings.timerHideWhileRunning,
       keepScreenOn = currentSettings.timerKeepScreenOn,
       hapticsEnabled = currentSettings.timerHapticsEnabled,
     )
-  }
 
   companion object {
     /** Creates a [ViewModelProvider.Factory] backed by [settings]. */

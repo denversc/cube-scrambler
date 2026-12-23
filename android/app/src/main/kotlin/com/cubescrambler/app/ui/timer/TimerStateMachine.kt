@@ -115,8 +115,10 @@ class TimerStateMachine(
   ): TimerTransition {
     val layoutChanged = this.layout != layout
     val startModeChanged = this.startMode != startMode
+    val clampedHoldMillis = clampHoldMillis(holdTimeMillis)
+    val holdTimeChanged = this.holdTimeMillis != clampedHoldMillis
     this.startMode = startMode
-    this.holdTimeMillis = clampHoldMillis(holdTimeMillis)
+    this.holdTimeMillis = clampedHoldMillis
     this.layout = layout
 
     var holdAction: HoldAction = HoldAction.None
@@ -125,7 +127,10 @@ class TimerStateMachine(
       if (phase == TimerPhase.HOLDING || phase == TimerPhase.ARMED) {
         holdAction = abortHoldOrArm()
       }
-    } else if (startModeChanged && (phase == TimerPhase.HOLDING || phase == TimerPhase.ARMED)) {
+    } else if (
+      (startModeChanged && (phase == TimerPhase.HOLDING || phase == TimerPhase.ARMED)) ||
+        (holdTimeChanged && phase == TimerPhase.HOLDING)
+    ) {
       holdAction = abortHoldOrArm()
     }
     return TimerTransition(snapshot = buildSnapshot(), holdAction = holdAction)
@@ -144,6 +149,10 @@ class TimerStateMachine(
       return TimerTransition(buildSnapshot())
     }
 
+    if (ignoreUntilAllPointersUp) {
+      return TimerTransition(buildSnapshot())
+    }
+
     val nowNanos = clock.nowNanos()
     if (phase == TimerPhase.RUNNING) {
       return if (isBothPadsPressed()) {
@@ -153,15 +162,13 @@ class TimerStateMachine(
       }
     }
 
-    if (ignoreUntilAllPointersUp || isInStopCooldown(nowNanos)) {
+    if (isInStopCooldown(nowNanos)) {
       ignoreUntilAllPointersUp = true
       return TimerTransition(buildSnapshot())
     }
 
     if (startMode == TimerStartMode.INSTANT) {
-      val transition = startTimer(nowNanos)
-      ignoreUntilAllPointersUp = true
-      return transition
+      return startTimer(nowNanos)
     }
 
     return if (isBothPadsPressed()) {
@@ -224,20 +231,22 @@ class TimerStateMachine(
       return TimerTransition(buildSnapshot())
     }
 
+    if (ignoreUntilAllPointersUp) {
+      return TimerTransition(buildSnapshot())
+    }
+
     val nowNanos = clock.nowNanos()
     if (phase == TimerPhase.RUNNING) {
       return stopTimer(nowNanos)
     }
 
-    if (ignoreUntilAllPointersUp || isInStopCooldown(nowNanos)) {
+    if (isInStopCooldown(nowNanos)) {
       ignoreUntilAllPointersUp = true
       return TimerTransition(buildSnapshot())
     }
 
     if (startMode == TimerStartMode.INSTANT) {
-      val transition = startTimer(nowNanos)
-      ignoreUntilAllPointersUp = true
-      return transition
+      return startTimer(nowNanos)
     }
 
     return beginHolding()
@@ -360,6 +369,7 @@ class TimerStateMachine(
     elapsedMillis = 0L
     runStartNanos = nowNanos
     phase = TimerPhase.RUNNING
+    ignoreUntilAllPointersUp = !allPointersEmpty()
     return TimerTransition(
       snapshot = buildSnapshot(),
       holdAction = if (hadPendingHold) HoldAction.Cancel else HoldAction.None,

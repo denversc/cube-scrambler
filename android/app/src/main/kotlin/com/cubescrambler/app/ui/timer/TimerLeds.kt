@@ -9,16 +9,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.cubescrambler.app.R
 
@@ -50,6 +55,7 @@ internal fun TimerLeds(
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
 ) {
+  val ledsDescription = stringResource(R.string.timer_leds_cd)
   val statusDescription =
     stringResource(
       when (phase) {
@@ -61,35 +67,38 @@ internal fun TimerLeds(
       },
     )
 
-  Row(
-    modifier =
-      modifier
-        .semantics(mergeDescendants = false) {
-          contentDescription = statusDescription
-          stateDescription = statusDescription
-        }
-        .testTag(TimerTestTags.LEDS),
-    horizontalArrangement = Arrangement.spacedBy(LedGap),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    StatusLedDot(
-      isLit = phase == TimerPhase.HOLDING,
-      litColor = timerHoldingColor(isDarkTheme),
-      isDarkTheme = isDarkTheme,
-      modifier = Modifier.testTag(TimerTestTags.LED_HOLDING),
-    )
-    StatusLedDot(
-      isLit = phase == TimerPhase.ARMED,
-      litColor = timerArmedColor(isDarkTheme),
-      isDarkTheme = isDarkTheme,
-      modifier = Modifier.testTag(TimerTestTags.LED_ARMED),
-    )
-    StatusLedDot(
-      isLit = phase == TimerPhase.RUNNING,
-      litColor = timerRunningColor(isDarkTheme),
-      isDarkTheme = isDarkTheme,
-      modifier = Modifier.testTag(TimerTestTags.LED_RUNNING),
-    )
+  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    Row(
+      modifier =
+        modifier
+          .semantics(mergeDescendants = false) {
+            contentDescription = ledsDescription
+            stateDescription = statusDescription
+            liveRegion = LiveRegionMode.Polite
+          }
+          .testTag(TimerTestTags.LEDS),
+      horizontalArrangement = Arrangement.spacedBy(LedGap),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      StatusLedDot(
+        isLit = phase == TimerPhase.HOLDING,
+        litColor = timerHoldingColor(isDarkTheme),
+        isDarkTheme = isDarkTheme,
+        modifier = Modifier.testTag(TimerTestTags.LED_HOLDING),
+      )
+      StatusLedDot(
+        isLit = phase == TimerPhase.ARMED,
+        litColor = timerArmedColor(isDarkTheme),
+        isDarkTheme = isDarkTheme,
+        modifier = Modifier.testTag(TimerTestTags.LED_ARMED),
+      )
+      StatusLedDot(
+        isLit = phase == TimerPhase.RUNNING,
+        litColor = timerRunningColor(isDarkTheme),
+        isDarkTheme = isDarkTheme,
+        modifier = Modifier.testTag(TimerTestTags.LED_RUNNING),
+      )
+    }
   }
 }
 

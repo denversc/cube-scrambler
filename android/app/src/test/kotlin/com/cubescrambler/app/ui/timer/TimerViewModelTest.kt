@@ -12,6 +12,7 @@ import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -97,7 +98,8 @@ class TimerViewModelTest {
 
     val state = viewModel.uiState.value
     state.phase shouldBe TimerPhase.IDLE
-    state.displayText shouldBe "0.00"
+    state.stoppedDisplayText.shouldBeNull()
+    viewModel.displayText.value shouldBe "0.00"
     state.layout shouldBe TimerLayout.MINIMAL
     state.startMode shouldBe TimerStartMode.INSTANT
     state.rotation shouldBe TimerRotation.DEG_90
@@ -159,6 +161,10 @@ class TimerViewModelTest {
       val clock = FakeClock()
       val viewModel = createViewModel(settings, clock)
       val haptics = collectHaptics(viewModel)
+      var uiStateEmissions = 0
+      backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+        viewModel.uiState.collect { uiStateEmissions++ }
+      }
 
       viewModel.onPadPointerDown(TimerPad.LEFT, 1L)
       viewModel.onPadPointerDown(TimerPad.RIGHT, 2L)
@@ -169,25 +175,37 @@ class TimerViewModelTest {
       viewModel.onPadPointerUp(TimerPad.RIGHT, 2L)
       viewModel.uiState.value.phase shouldBe TimerPhase.RUNNING
       viewModel.uiState.value.isTimeHidden.shouldBeTrue()
-      viewModel.uiState.value.displayText shouldBe "-.--"
+      viewModel.uiState.value.stoppedDisplayText.shouldBeNull()
+      viewModel.displayText.value shouldBe "-.--"
       viewModel.uiState.value.isChromeHidden.shouldBeTrue()
 
+      // Frame ticks update displayText without emitting uiState while RUNNING.
+      val emissionsBeforeHiddenTicks = uiStateEmissions
       clock.advanceMillis(7_659L)
       viewModel.onFrameTick()
-      viewModel.uiState.value.displayText shouldBe "-.--"
+      viewModel.displayText.value shouldBe "-.--"
+      uiStateEmissions shouldBe emissionsBeforeHiddenTicks
 
-      // Live toggle off hideWhileRunning reveals truncated time.
+      // Live toggle off hideWhileRunning immediately reveals current clock time without a tick.
+      clock.advanceMillis(100L)
       settings.value = settings.value.copy(timerHideWhileRunning = false)
       runCurrent()
-      viewModel.uiState.value.displayText shouldBe "7.65"
+      viewModel.displayText.value shouldBe "7.75"
+
+      val emissionsBeforeVisibleTick = uiStateEmissions
+      clock.advanceMillis(40L)
+      viewModel.onFrameTick()
+      viewModel.displayText.value shouldBe "7.79"
+      uiStateEmissions shouldBe emissionsBeforeVisibleTick
 
       // Stop reveals final truncated time and emits STOPPED.
-      clock.advanceMillis(40L)
+      clock.advanceMillis(20L)
       viewModel.onPadPointerDown(TimerPad.LEFT, 3L)
       viewModel.onPadPointerDown(TimerPad.RIGHT, 4L)
       val stopped = viewModel.uiState.value
       stopped.phase shouldBe TimerPhase.STOPPED
-      stopped.displayText shouldBe "7.69"
+      stopped.stoppedDisplayText shouldBe "7.81"
+      viewModel.displayText.value shouldBe "7.81"
       stopped.isChromeHidden.shouldBeFalse()
       stopped.solveId shouldBe 1L
 
@@ -258,6 +276,6 @@ class TimerViewModelTest {
       val factory = TimerViewModel.factory(settings)
       val viewModel = factory.create(TimerViewModel::class, CreationExtras.Empty)
       advanceUntilIdle()
-      viewModel.uiState.value.displayText shouldBe "0.0"
+      viewModel.displayText.value shouldBe "0.0"
     }
 }

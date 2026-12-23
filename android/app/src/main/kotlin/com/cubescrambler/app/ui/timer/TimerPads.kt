@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -84,12 +85,16 @@ internal fun Modifier.multiTouchSurface(
             }
           }
 
-          if (activePointerIds.isNotEmpty()) {
-            val presentIds = event.changes.mapTo(HashSet(event.changes.size)) { it.id.value }
+          val isTouchEvent =
+            event.type == PointerEventType.Press ||
+              event.type == PointerEventType.Release ||
+              (event.type == PointerEventType.Move &&
+                event.changes.any { it.pressed || it.previousPressed })
+          if (isTouchEvent && activePointerIds.isNotEmpty()) {
             val iterator = activePointerIds.iterator()
             while (iterator.hasNext()) {
               val id = iterator.next()
-              if (id !in presentIds) {
+              if (event.changes.none { it.id.value == id }) {
                 iterator.remove()
                 onPointerCancel.value(id)
               }

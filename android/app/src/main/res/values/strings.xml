@@ -42,7 +42,7 @@
     <string name="settings_timer_hold_time_seconds">%1$d.%2$ds</string>
     <string name="settings_timer_hold_time_decrease_cd">Decrease hold time</string>
     <string name="settings_timer_hold_time_increase_cd">Increase hold time</string>
-    <string name="settings_timer_hold_time_reset_cd">Reset hold time to 0.8s</string>
+    <string name="settings_timer_hold_time_reset_cd">Reset hold time to %1$s</string>
     <string name="settings_timer_hold_time_disabled_hint">Only used in Hold mode</string>
     <string name="settings_timer_layout_label">Layout</string>
     <string name="settings_timer_layout_pads">Pads</string>

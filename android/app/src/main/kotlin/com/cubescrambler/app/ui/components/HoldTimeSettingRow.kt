@@ -17,6 +17,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -105,12 +110,17 @@ fun HoldTimeSettingRow(
       AppSettings.MIN_TIMER_HOLD_TIME_MILLIS,
       AppSettings.MAX_TIMER_HOLD_TIME_MILLIS,
     )
+  var displayMillis by remember { mutableIntStateOf(clampedValue) }
+  LaunchedEffect(clampedValue) { displayMillis = clampedValue }
+
   val textAlpha = if (enabled) 1f else DISABLED_CONTENT_ALPHA
+  val defaultFormatted = formatHoldTimeSecondsText(clampedDefault)
 
   val commitValue: (Int) -> Unit = { next ->
     val clampedNext =
       next.coerceIn(AppSettings.MIN_TIMER_HOLD_TIME_MILLIS, AppSettings.MAX_TIMER_HOLD_TIME_MILLIS)
-    if (clampedNext != clampedValue) {
+    if (clampedNext != displayMillis) {
+      displayMillis = clampedNext
       onValueMillisChange(clampedNext)
     }
   }
@@ -144,12 +154,13 @@ fun HoldTimeSettingRow(
       }
       IconButton(
         onClick = { commitValue(clampedDefault) },
-        enabled = enabled && clampedValue != clampedDefault,
+        enabled = enabled && displayMillis != clampedDefault,
         modifier = Modifier.testTag("${testTagPrefix}_reset"),
       ) {
         Icon(
           imageVector = Icons.Rounded.RestartAlt,
-          contentDescription = stringResource(R.string.settings_timer_hold_time_reset_cd),
+          contentDescription =
+            stringResource(R.string.settings_timer_hold_time_reset_cd, defaultFormatted),
         )
       }
     }
@@ -160,8 +171,8 @@ fun HoldTimeSettingRow(
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       FilledTonalIconButton(
-        onClick = { commitValue(stepDownHoldTimeMillis(clampedValue)) },
-        enabled = enabled && clampedValue > AppSettings.MIN_TIMER_HOLD_TIME_MILLIS,
+        onClick = { commitValue(stepDownHoldTimeMillis(displayMillis)) },
+        enabled = enabled && displayMillis > AppSettings.MIN_TIMER_HOLD_TIME_MILLIS,
         modifier = Modifier.size(48.dp).testTag("${testTagPrefix}_decrease"),
       ) {
         Icon(
@@ -170,15 +181,15 @@ fun HoldTimeSettingRow(
         )
       }
       Text(
-        text = formatHoldTimeSecondsText(clampedValue),
+        text = formatHoldTimeSecondsText(displayMillis),
         style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = textAlpha),
         textAlign = TextAlign.Center,
         modifier = Modifier.weight(1f).testTag("${testTagPrefix}_value"),
       )
       FilledTonalIconButton(
-        onClick = { commitValue(stepUpHoldTimeMillis(clampedValue)) },
-        enabled = enabled && clampedValue < AppSettings.MAX_TIMER_HOLD_TIME_MILLIS,
+        onClick = { commitValue(stepUpHoldTimeMillis(displayMillis)) },
+        enabled = enabled && displayMillis < AppSettings.MAX_TIMER_HOLD_TIME_MILLIS,
         modifier = Modifier.size(48.dp).testTag("${testTagPrefix}_increase"),
       ) {
         Icon(
@@ -195,7 +206,7 @@ fun HoldTimeSettingRow(
     ) {
       HOLD_TIME_PRESETS_MILLIS.forEach { presetMillis ->
         FilterChip(
-          selected = clampedValue == presetMillis,
+          selected = displayMillis == presetMillis,
           onClick = { commitValue(presetMillis) },
           enabled = enabled,
           label = {

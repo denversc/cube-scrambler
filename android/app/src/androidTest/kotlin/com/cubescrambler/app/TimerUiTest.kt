@@ -6,6 +6,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -84,7 +87,8 @@ class TimerUiTest {
     composeTestRule
       .onNodeWithTag(TimerTestTags.LEDS)
       .assertIsDisplayed()
-      .assertContentDescriptionEquals(activity.getString(R.string.timer_status_idle))
+      .assertContentDescriptionEquals(activity.getString(R.string.timer_leds_cd))
+      .assertTimerStatus(activity.getString(R.string.timer_status_idle))
     composeTestRule.onNodeWithTag(TimerTestTags.LED_HOLDING).assertIsDisplayed()
     composeTestRule.onNodeWithTag(TimerTestTags.LED_ARMED).assertIsDisplayed()
     composeTestRule.onNodeWithTag(TimerTestTags.LED_RUNNING).assertIsDisplayed()
@@ -222,6 +226,10 @@ class TimerUiTest {
       settingsRepository.setTimerStartMode(TimerStartMode.INSTANT)
       settingsRepository.setTimerLayout(TimerLayout.MINIMAL)
     }
+    waitUntilCondition {
+      val current = appContainer.settings.value
+      current.timerStartMode == TimerStartMode.INSTANT && current.timerLayout == TimerLayout.MINIMAL
+    }
     try {
       openTimerTab()
       waitUntilNode {
@@ -239,7 +247,7 @@ class TimerUiTest {
       }
 
       waitUntilNode {
-        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertContentDescriptionEquals(runningCd)
+        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(runningCd)
       }
       waitUntilNode {
         composeTestRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).assertIsNotEnabled()
@@ -256,7 +264,7 @@ class TimerUiTest {
       }
 
       waitUntilNode {
-        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertContentDescriptionEquals(stoppedCd)
+        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(stoppedCd)
         composeTestRule.onNodeWithTag(TimerTestTags.COPY_BUTTON).assertIsDisplayed()
       }
 
@@ -266,6 +274,8 @@ class TimerUiTest {
       stoppedTime shouldNotBe "0.000"
       waitUntilNode { composeTestRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).assertIsEnabled() }
 
+      // Wait past the 300ms post-stop cooldown before clicking Copy to verify touch isolation.
+      SystemClock.sleep(350L)
       composeTestRule.onNodeWithTag(TimerTestTags.COPY_BUTTON).performClick()
       waitUntilNode {
         composeTestRule
@@ -274,9 +284,8 @@ class TimerUiTest {
       }
 
       // Verify timer stays Stopped with the exact same displayed time (did not restart).
-      SystemClock.sleep(350L)
       composeTestRule.waitForIdle()
-      composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertContentDescriptionEquals(stoppedCd)
+      composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(stoppedCd)
       readDigitsText() shouldBe stoppedTime
       readClipboardText(clipboardManager) shouldBe stoppedTime
     } finally {
@@ -323,13 +332,13 @@ class TimerUiTest {
         down(1, rightCenter)
       }
       waitUntilNode {
-        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertContentDescriptionEquals(armedCd)
+        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(armedCd)
       }
 
       // Lift one finger -> Running.
       composeTestRule.onNodeWithTag(TimerTestTags.ROOT).performTouchInput { up(0) }
       waitUntilNode {
-        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertContentDescriptionEquals(runningCd)
+        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(runningCd)
       }
       composeTestRule.onNodeWithTag(TimerTestTags.ROOT).performTouchInput { up(1) }
 
@@ -342,7 +351,7 @@ class TimerUiTest {
         down(1, rightCenter)
       }
       waitUntilNode {
-        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertContentDescriptionEquals(stoppedCd)
+        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(stoppedCd)
         composeTestRule.onNodeWithTag(TimerTestTags.COPY_BUTTON).assertIsDisplayed()
       }
       composeTestRule.onNodeWithTag(TimerTestTags.ROOT).performTouchInput {
@@ -387,6 +396,67 @@ class TimerUiTest {
   }
 
   @Test
+  fun fullscreenSurvivesRecreationAndOmitsExitButtonWhileRunning() {
+    val runningCd = activity.getString(R.string.timer_status_running)
+    val stoppedCd = activity.getString(R.string.timer_status_stopped)
+
+    runBlocking {
+      settingsRepository.setTimerStartMode(TimerStartMode.INSTANT)
+      settingsRepository.setTimerLayout(TimerLayout.MINIMAL)
+    }
+    waitUntilCondition {
+      val current = appContainer.settings.value
+      current.timerStartMode == TimerStartMode.INSTANT && current.timerLayout == TimerLayout.MINIMAL
+    }
+
+    openTimerTab()
+    composeTestRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
+    waitUntilNode {
+      composeTestRule.onNodeWithTag(TimerTestTags.EXIT_FULLSCREEN_BUTTON).assertIsDisplayed()
+    }
+
+    // While running in fullscreen, Exit Fullscreen button is omitted from composition.
+    composeTestRule.mainClock.autoAdvance = false
+    try {
+      composeTestRule.onNodeWithTag(TimerTestTags.MINIMAL_SURFACE).performTouchInput {
+        val tapPoint = Offset(width * 0.2f, height * 0.2f)
+        down(tapPoint)
+        up()
+      }
+      waitUntilNode {
+        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(runningCd)
+        composeTestRule.onNodeWithTag(TimerTestTags.EXIT_FULLSCREEN_BUTTON).assertDoesNotExist()
+      }
+
+      composeTestRule.onNodeWithTag(TimerTestTags.MINIMAL_SURFACE).performTouchInput {
+        val tapPoint = Offset(width * 0.2f, height * 0.2f)
+        down(tapPoint)
+        up()
+      }
+      waitUntilNode {
+        composeTestRule.onNodeWithTag(TimerTestTags.LEDS).assertTimerStatus(stoppedCd)
+        composeTestRule.onNodeWithTag(TimerTestTags.EXIT_FULLSCREEN_BUTTON).assertIsDisplayed()
+      }
+    } finally {
+      composeTestRule.mainClock.autoAdvance = true
+    }
+
+    // Recreate activity and confirm fullscreen state is preserved, then exit cleanly.
+    composeTestRule.activityRule.scenario.recreate()
+    waitUntilNode {
+      composeTestRule.onNodeWithTag(TimerTestTags.ROOT).assertIsDisplayed()
+      composeTestRule.onNodeWithTag(TimerTestTags.EXIT_FULLSCREEN_BUTTON).assertIsDisplayed()
+      composeTestRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).assertDoesNotExist()
+    }
+
+    composeTestRule.onNodeWithTag(TimerTestTags.EXIT_FULLSCREEN_BUTTON).performClick()
+    waitUntilNode {
+      composeTestRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).assertIsDisplayed()
+      composeTestRule.onNodeWithTag(TimerTestTags.EXIT_FULLSCREEN_BUTTON).assertDoesNotExist()
+    }
+  }
+
+  @Test
   fun softwareRotation90RendersPadsAndDigitsInsideScreenBounds() {
     runBlocking { settingsRepository.setTimerRotation(TimerRotation.DEG_90) }
     waitUntilCondition { appContainer.settings.value.timerRotation == TimerRotation.DEG_90 }
@@ -418,6 +488,9 @@ class TimerUiTest {
       composeTestRule.onNodeWithTag(TimerTestTags.DIGITS).assertIsDisplayed()
     }
   }
+
+  private fun SemanticsNodeInteraction.assertTimerStatus(status: String): SemanticsNodeInteraction =
+    assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, status))
 
   private fun readDigitsText(): String =
     composeTestRule

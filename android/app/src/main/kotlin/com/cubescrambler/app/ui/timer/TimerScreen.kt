@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -15,6 +14,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +23,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -48,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -64,6 +66,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -77,6 +80,7 @@ import com.cubescrambler.app.data.TimerLayout
 import com.cubescrambler.app.data.TimerRotation
 import com.cubescrambler.app.data.TimerStartMode
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** Test tags exposed by the Timer screen and its subcomponents. */
@@ -161,8 +165,8 @@ fun TimerScreen(
     }
   }
 
-  LaunchedEffect(uiState.phase, viewModel) {
-    if (uiState.phase == TimerPhase.RUNNING) {
+  LaunchedEffect(uiState.phase, uiState.isTimeHidden, viewModel) {
+    if (uiState.phase == TimerPhase.RUNNING && !uiState.isTimeHidden) {
       while (true) {
         withFrameNanos { viewModel.onFrameTick() }
       }
@@ -181,6 +185,7 @@ fun TimerScreen(
 
   TimerScreenContent(
     uiState = uiState,
+    displayTextFlow = viewModel.displayText,
     isDarkTheme = isDarkTheme,
     isFullscreen = isFullscreen,
     onExitFullscreen = onExitFullscreen,
@@ -200,6 +205,7 @@ fun TimerScreen(
 @Composable
 fun TimerScreenContent(
   uiState: TimerUiState,
+  displayTextFlow: StateFlow<String>,
   isDarkTheme: Boolean,
   isFullscreen: Boolean,
   onExitFullscreen: () -> Unit,
@@ -216,7 +222,11 @@ fun TimerScreenContent(
   Box(modifier = modifier.fillMaxSize().testTag(TimerTestTags.ROOT)) {
     RotatedDeckContainer(
       rotation = uiState.rotation,
-      modifier = Modifier.fillMaxSize().padding(StageOuterPadding).testTag(TimerTestTags.DECK),
+      modifier =
+        Modifier.fillMaxSize()
+          .displayCutoutPadding()
+          .padding(StageOuterPadding)
+          .testTag(TimerTestTags.DECK),
     ) {
       BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth > maxHeight
@@ -225,6 +235,7 @@ fun TimerScreenContent(
             if (isWide) {
               WidePadsDeck(
                 uiState = uiState,
+                displayTextFlow = displayTextFlow,
                 isDarkTheme = isDarkTheme,
                 onPadPointerDown = onPadPointerDown,
                 onPadPointerUp = onPadPointerUp,
@@ -233,6 +244,7 @@ fun TimerScreenContent(
             } else {
               PortraitPadsDeck(
                 uiState = uiState,
+                displayTextFlow = displayTextFlow,
                 isDarkTheme = isDarkTheme,
                 onPadPointerDown = onPadPointerDown,
                 onPadPointerUp = onPadPointerUp,
@@ -242,6 +254,7 @@ fun TimerScreenContent(
           TimerLayout.MINIMAL ->
             MinimalDeck(
               uiState = uiState,
+              displayTextFlow = displayTextFlow,
               isDarkTheme = isDarkTheme,
               onDeckPointerDown = onDeckPointerDown,
               onDeckPointerUp = onDeckPointerUp,
@@ -251,22 +264,14 @@ fun TimerScreenContent(
       }
     }
 
-    if (isFullscreen) {
-      val exitAlpha by
-        animateFloatAsState(
-          targetValue = if (uiState.isChromeHidden) 0f else 1f,
-          label = "timer_exit_fullscreen_alpha",
-        )
+    if (isFullscreen && !uiState.isChromeHidden) {
       FilledTonalIconButton(
         onClick = onExitFullscreen,
-        enabled = !uiState.isChromeHidden,
         modifier =
           Modifier.align(Alignment.TopEnd)
-            .statusBarsPadding()
-            .displayCutoutPadding()
+            .windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.statusBars))
             .padding(StageOuterPadding)
             .size(ExitFullscreenButtonSize)
-            .graphicsLayer { alpha = exitAlpha }
             .testTag(TimerTestTags.EXIT_FULLSCREEN_BUTTON),
       ) {
         Icon(
@@ -333,6 +338,7 @@ internal fun RotatedDeckContainer(
 @Composable
 private fun PortraitPadsDeck(
   uiState: TimerUiState,
+  displayTextFlow: StateFlow<String>,
   isDarkTheme: Boolean,
   onPadPointerDown: (TimerPad, Long) -> Unit,
   onPadPointerUp: (TimerPad, Long) -> Unit,
@@ -345,13 +351,55 @@ private fun PortraitPadsDeck(
   ) {
     TimerCenterDisplay(
       uiState = uiState,
+      displayTextFlow = displayTextFlow,
       isDarkTheme = isDarkTheme,
       showMinimalHint = false,
       modifier = Modifier.weight(PORTRAIT_DISPLAY_WEIGHT).fillMaxWidth().padding(horizontal = 8.dp),
     )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+      Row(
+        modifier = Modifier.weight(PORTRAIT_PADS_WEIGHT).fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(DeckElementGap),
+      ) {
+        TimerPadSurface(
+          pad = TimerPad.LEFT,
+          isPressed = uiState.isLeftPadPressed,
+          phase = uiState.phase,
+          isDarkTheme = isDarkTheme,
+          onPointerDown = { pointerId -> onPadPointerDown(TimerPad.LEFT, pointerId) },
+          onPointerUp = { pointerId -> onPadPointerUp(TimerPad.LEFT, pointerId) },
+          onPointerCancel = { pointerId -> onPadPointerCancel(TimerPad.LEFT, pointerId) },
+          modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        TimerPadSurface(
+          pad = TimerPad.RIGHT,
+          isPressed = uiState.isRightPadPressed,
+          phase = uiState.phase,
+          isDarkTheme = isDarkTheme,
+          onPointerDown = { pointerId -> onPadPointerDown(TimerPad.RIGHT, pointerId) },
+          onPointerUp = { pointerId -> onPadPointerUp(TimerPad.RIGHT, pointerId) },
+          onPointerCancel = { pointerId -> onPadPointerCancel(TimerPad.RIGHT, pointerId) },
+          modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun WidePadsDeck(
+  uiState: TimerUiState,
+  displayTextFlow: StateFlow<String>,
+  isDarkTheme: Boolean,
+  onPadPointerDown: (TimerPad, Long) -> Unit,
+  onPadPointerUp: (TimerPad, Long) -> Unit,
+  onPadPointerCancel: (TimerPad, Long) -> Unit,
+) {
+  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Row(
-      modifier = Modifier.weight(PORTRAIT_PADS_WEIGHT).fillMaxWidth(),
+      modifier = Modifier.fillMaxSize(),
       horizontalArrangement = Arrangement.spacedBy(DeckElementGap),
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       TimerPadSurface(
         pad = TimerPad.LEFT,
@@ -361,7 +409,14 @@ private fun PortraitPadsDeck(
         onPointerDown = { pointerId -> onPadPointerDown(TimerPad.LEFT, pointerId) },
         onPointerUp = { pointerId -> onPadPointerUp(TimerPad.LEFT, pointerId) },
         onPointerCancel = { pointerId -> onPadPointerCancel(TimerPad.LEFT, pointerId) },
-        modifier = Modifier.weight(1f).fillMaxHeight(),
+        modifier = Modifier.weight(WIDE_PAD_WEIGHT).fillMaxHeight(),
+      )
+      TimerCenterDisplay(
+        uiState = uiState,
+        displayTextFlow = displayTextFlow,
+        isDarkTheme = isDarkTheme,
+        showMinimalHint = false,
+        modifier = Modifier.weight(WIDE_DISPLAY_WEIGHT).fillMaxHeight().padding(horizontal = 4.dp),
       )
       TimerPadSurface(
         pad = TimerPad.RIGHT,
@@ -371,57 +426,16 @@ private fun PortraitPadsDeck(
         onPointerDown = { pointerId -> onPadPointerDown(TimerPad.RIGHT, pointerId) },
         onPointerUp = { pointerId -> onPadPointerUp(TimerPad.RIGHT, pointerId) },
         onPointerCancel = { pointerId -> onPadPointerCancel(TimerPad.RIGHT, pointerId) },
-        modifier = Modifier.weight(1f).fillMaxHeight(),
+        modifier = Modifier.weight(WIDE_PAD_WEIGHT).fillMaxHeight(),
       )
     }
   }
 }
 
 @Composable
-private fun WidePadsDeck(
-  uiState: TimerUiState,
-  isDarkTheme: Boolean,
-  onPadPointerDown: (TimerPad, Long) -> Unit,
-  onPadPointerUp: (TimerPad, Long) -> Unit,
-  onPadPointerCancel: (TimerPad, Long) -> Unit,
-) {
-  Row(
-    modifier = Modifier.fillMaxSize(),
-    horizontalArrangement = Arrangement.spacedBy(DeckElementGap),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    TimerPadSurface(
-      pad = TimerPad.LEFT,
-      isPressed = uiState.isLeftPadPressed,
-      phase = uiState.phase,
-      isDarkTheme = isDarkTheme,
-      onPointerDown = { pointerId -> onPadPointerDown(TimerPad.LEFT, pointerId) },
-      onPointerUp = { pointerId -> onPadPointerUp(TimerPad.LEFT, pointerId) },
-      onPointerCancel = { pointerId -> onPadPointerCancel(TimerPad.LEFT, pointerId) },
-      modifier = Modifier.weight(WIDE_PAD_WEIGHT).fillMaxHeight(),
-    )
-    TimerCenterDisplay(
-      uiState = uiState,
-      isDarkTheme = isDarkTheme,
-      showMinimalHint = false,
-      modifier = Modifier.weight(WIDE_DISPLAY_WEIGHT).fillMaxHeight().padding(horizontal = 4.dp),
-    )
-    TimerPadSurface(
-      pad = TimerPad.RIGHT,
-      isPressed = uiState.isRightPadPressed,
-      phase = uiState.phase,
-      isDarkTheme = isDarkTheme,
-      onPointerDown = { pointerId -> onPadPointerDown(TimerPad.RIGHT, pointerId) },
-      onPointerUp = { pointerId -> onPadPointerUp(TimerPad.RIGHT, pointerId) },
-      onPointerCancel = { pointerId -> onPadPointerCancel(TimerPad.RIGHT, pointerId) },
-      modifier = Modifier.weight(WIDE_PAD_WEIGHT).fillMaxHeight(),
-    )
-  }
-}
-
-@Composable
 private fun MinimalDeck(
   uiState: TimerUiState,
+  displayTextFlow: StateFlow<String>,
   isDarkTheme: Boolean,
   onDeckPointerDown: (Long) -> Unit,
   onDeckPointerUp: (Long) -> Unit,
@@ -448,6 +462,7 @@ private fun MinimalDeck(
     // event without firing onDeckPointerDown, while touches on LEDs/digits fall through.
     TimerCenterDisplay(
       uiState = uiState,
+      displayTextFlow = displayTextFlow,
       isDarkTheme = isDarkTheme,
       showMinimalHint = uiState.phase == TimerPhase.IDLE,
       modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -458,6 +473,7 @@ private fun MinimalDeck(
 @Composable
 private fun TimerCenterDisplay(
   uiState: TimerUiState,
+  displayTextFlow: StateFlow<String>,
   isDarkTheme: Boolean,
   showMinimalHint: Boolean,
   modifier: Modifier = Modifier,
@@ -469,8 +485,8 @@ private fun TimerCenterDisplay(
   ) {
     TimerLeds(phase = uiState.phase, isDarkTheme = isDarkTheme)
 
-    AutoSizeTimerDigits(
-      displayText = uiState.displayText,
+    LiveTimerDigits(
+      displayTextFlow = displayTextFlow,
       isTimeHidden = uiState.isTimeHidden,
       modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
     )
@@ -479,9 +495,10 @@ private fun TimerCenterDisplay(
       modifier = Modifier.height(CopySlotHeight).testTag(TimerTestTags.COPY_SLOT),
       contentAlignment = Alignment.Center,
     ) {
-      if (uiState.phase == TimerPhase.STOPPED) {
+      val stoppedDisplayText = uiState.stoppedDisplayText
+      if (stoppedDisplayText != null) {
         CopyTimeButton(
-          formattedTime = uiState.displayText,
+          formattedTime = stoppedDisplayText,
           solveId = uiState.solveId,
           isDarkTheme = isDarkTheme,
         )
@@ -499,11 +516,26 @@ private fun TimerCenterDisplay(
           textAlign = TextAlign.Center,
           maxLines = 1,
           softWrap = false,
+          overflow = TextOverflow.Ellipsis,
           modifier = Modifier.testTag(TimerTestTags.MINIMAL_HINT),
         )
       }
     }
   }
+}
+
+@Composable
+private fun LiveTimerDigits(
+  displayTextFlow: StateFlow<String>,
+  isTimeHidden: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  val displayText by displayTextFlow.collectAsStateWithLifecycle()
+  AutoSizeTimerDigits(
+    displayText = displayText,
+    isTimeHidden = isTimeHidden,
+    modifier = modifier,
+  )
 }
 
 @Composable
@@ -539,30 +571,36 @@ private fun AutoSizeTimerDigits(
 
     val fittedFontSizeSp =
       remember(measureTemplate, maxWidthPx, maxHeightPx, textMeasurer, density) {
+        fun fits(fontSizeSp: Float): Boolean {
+          val measured =
+            textMeasurer
+              .measure(
+                text = measureTemplate,
+                style =
+                  TextStyle(
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = fontSizeSp.sp,
+                    fontFeatureSettings = "tnum",
+                  ),
+                maxLines = 1,
+                softWrap = false,
+                layoutDirection = LayoutDirection.Ltr,
+              )
+              .size
+          return measured.width <= maxWidthPx && measured.height <= maxHeightPx
+        }
+
         if (maxWidthPx <= 0 || maxHeightPx <= 0) {
           MIN_DIGIT_FONT_SIZE_SP
+        } else if (fits(MAX_DIGIT_FONT_SIZE_SP)) {
+          MAX_DIGIT_FONT_SIZE_SP
         } else {
           var low = MIN_DIGIT_FONT_SIZE_SP
           var high = MAX_DIGIT_FONT_SIZE_SP
           repeat(FONT_SEARCH_ITERATIONS) {
             val mid = (low + high) / 2f
-            val measured =
-              textMeasurer
-                .measure(
-                  text = measureTemplate,
-                  style =
-                    TextStyle(
-                      fontFamily = FontFamily.Monospace,
-                      fontWeight = FontWeight.Bold,
-                      fontSize = mid.sp,
-                      fontFeatureSettings = "tnum",
-                    ),
-                  maxLines = 1,
-                  softWrap = false,
-                  layoutDirection = LayoutDirection.Ltr,
-                )
-                .size
-            if (measured.width <= maxWidthPx && measured.height <= maxHeightPx) {
+            if (fits(mid)) {
               low = mid
             } else {
               high = mid
@@ -580,7 +618,6 @@ private fun AutoSizeTimerDigits(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
             fontSize = fittedFontSizeSp.sp,
-            lineHeight = (fittedFontSizeSp * 1.05f).sp,
             fontFeatureSettings = "tnum",
             color = digitColor,
           ),

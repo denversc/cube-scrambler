@@ -414,4 +414,156 @@ class TimerStateMachineTest {
     switchedRunning.snapshot.phase shouldBe TimerPhase.RUNNING
     switchedRunning.snapshot.isDeckPressed.shouldBeFalse()
   }
+
+  @Test
+  fun padsInstantStaggeredTwoHandTouchDownDoesNotStopUntilBothLift() {
+    val clock = FakeClock()
+    val machine =
+      TimerStateMachine(
+        clock = clock,
+        startMode = TimerStartMode.INSTANT,
+        layout = TimerLayout.PADS,
+      )
+
+    machine.onPadPointerDown(TimerPad.LEFT, 1L).snapshot.phase shouldBe TimerPhase.RUNNING
+    clock.advanceMillis(15L)
+
+    // Right hand touching down while Left is still held must not prematurely stop the solve.
+    machine.onPadPointerDown(TimerPad.RIGHT, 2L).snapshot.phase shouldBe TimerPhase.RUNNING
+
+    // Lifting only Left still keeps latch active until Right also lifts.
+    machine.onPadPointerUp(TimerPad.LEFT, 1L).snapshot.phase shouldBe TimerPhase.RUNNING
+    machine.onPadPointerDown(TimerPad.LEFT, 3L).snapshot.phase shouldBe TimerPhase.RUNNING
+
+    // After both hands lift, placing both pads stops cleanly.
+    machine.onPadPointerUp(TimerPad.LEFT, 3L)
+    machine.onPadPointerUp(TimerPad.RIGHT, 2L)
+    clock.advanceMillis(1_000L)
+    machine.onPadPointerDown(TimerPad.LEFT, 4L).snapshot.phase shouldBe TimerPhase.RUNNING
+    val stopped = machine.onPadPointerDown(TimerPad.RIGHT, 5L)
+    stopped.snapshot.phase shouldBe TimerPhase.STOPPED
+    stopped.snapshot.elapsedMillis shouldBe 1_015L
+  }
+
+  @Test
+  fun minimalInstantTwoFingerTouchDownDoesNotStopUntilBothLift() {
+    val clock = FakeClock()
+    val machine =
+      TimerStateMachine(
+        clock = clock,
+        startMode = TimerStartMode.INSTANT,
+        layout = TimerLayout.MINIMAL,
+      )
+
+    machine.onDeckPointerDown(1L).snapshot.phase shouldBe TimerPhase.RUNNING
+    clock.advanceMillis(10L)
+
+    // Second finger while finger 1 is still pressed must not stop the solve.
+    machine.onDeckPointerDown(2L).snapshot.phase shouldBe TimerPhase.RUNNING
+
+    // Lifting only finger 1 keeps latch active until finger 2 lifts too.
+    machine.onDeckPointerUp(1L).snapshot.phase shouldBe TimerPhase.RUNNING
+    machine.onDeckPointerDown(3L).snapshot.phase shouldBe TimerPhase.RUNNING
+
+    machine.onDeckPointerUp(2L)
+    machine.onDeckPointerUp(3L)
+    clock.advanceMillis(500L)
+    val stopped = machine.onDeckPointerDown(4L)
+    stopped.snapshot.phase shouldBe TimerPhase.STOPPED
+    stopped.snapshot.elapsedMillis shouldBe 510L
+  }
+
+  @Test
+  fun padsHoldLiftBounceDoesNotPrematurelyStopBeforeBothHandsLift() {
+    val clock = FakeClock()
+    val machine =
+      TimerStateMachine(
+        clock = clock,
+        startMode = TimerStartMode.HOLD,
+        holdTimeMillis = 300,
+        layout = TimerLayout.PADS,
+      )
+
+    machine.onPadPointerDown(TimerPad.LEFT, 1L)
+    val schedule =
+      machine
+        .onPadPointerDown(TimerPad.RIGHT, 2L)
+        .holdAction
+        .shouldBeInstanceOf<HoldAction.Schedule>()
+        .schedule
+    machine.onHoldElapsed(schedule.token).snapshot.phase shouldBe TimerPhase.ARMED
+
+    // Lifting Left starts RUNNING while Right is still pressed.
+    machine.onPadPointerUp(TimerPad.LEFT, 1L).snapshot.phase shouldBe TimerPhase.RUNNING
+    clock.advanceMillis(5L)
+
+    // Bouncing Left back down before Right lifts must not prematurely stop the solve.
+    machine.onPadPointerDown(TimerPad.LEFT, 3L).snapshot.phase shouldBe TimerPhase.RUNNING
+
+    // Once both lift, placing both stops cleanly.
+    machine.onPadPointerUp(TimerPad.LEFT, 3L)
+    machine.onPadPointerUp(TimerPad.RIGHT, 2L)
+    clock.advanceMillis(2_000L)
+    machine.onPadPointerDown(TimerPad.LEFT, 4L).snapshot.phase shouldBe TimerPhase.RUNNING
+    val stopped = machine.onPadPointerDown(TimerPad.RIGHT, 5L)
+    stopped.snapshot.phase shouldBe TimerPhase.STOPPED
+    stopped.snapshot.elapsedMillis shouldBe 2_005L
+  }
+
+  @Test
+  fun zeroInitialClockDoesNotTriggerStopCooldown() {
+    val clock = FakeClock(initialMillis = 0L)
+    val machine =
+      TimerStateMachine(
+        clock = clock,
+        startMode = TimerStartMode.INSTANT,
+        layout = TimerLayout.MINIMAL,
+      )
+
+    clock.nowNanos() shouldBe 0L
+    machine.onDeckPointerDown(1L).snapshot.phase shouldBe TimerPhase.RUNNING
+  }
+
+  @Test
+  fun updateConfigHoldTimeChangeMidHoldCancelsAndRestoresPriorState() {
+    val clock = FakeClock()
+    val machine =
+      TimerStateMachine(
+        clock = clock,
+        startMode = TimerStartMode.HOLD,
+        holdTimeMillis = 800,
+        layout = TimerLayout.PADS,
+      )
+
+    // Mid-hold from IDLE cancels back to IDLE.
+    machine.onPadPointerDown(TimerPad.LEFT, 1L)
+    val schedule1 =
+      machine
+        .onPadPointerDown(TimerPad.RIGHT, 2L)
+        .holdAction
+        .shouldBeInstanceOf<HoldAction.Schedule>()
+        .schedule
+    val cancelledIdle = machine.updateConfig(TimerStartMode.HOLD, 500, TimerLayout.PADS)
+    cancelledIdle.snapshot.phase shouldBe TimerPhase.IDLE
+    cancelledIdle.holdAction shouldBe HoldAction.Cancel
+    machine.onHoldElapsed(schedule1.token).snapshot.phase shouldBe TimerPhase.IDLE
+    machine.onPadPointerUp(TimerPad.LEFT, 1L)
+    machine.onPadPointerUp(TimerPad.RIGHT, 2L)
+
+    // Mid-hold from STOPPED cancels back to STOPPED with prior elapsed time preserved.
+    completePadSolve(machine, clock, holdMillis = 500L, solveMillis = 6_789L)
+    clock.advanceMillis(TimerStateMachine.STOP_COOLDOWN_MILLIS)
+    machine.onPadPointerDown(TimerPad.LEFT, 10L)
+    val schedule2 =
+      machine
+        .onPadPointerDown(TimerPad.RIGHT, 11L)
+        .holdAction
+        .shouldBeInstanceOf<HoldAction.Schedule>()
+        .schedule
+    val cancelledStopped = machine.updateConfig(TimerStartMode.HOLD, 300, TimerLayout.PADS)
+    cancelledStopped.snapshot.phase shouldBe TimerPhase.STOPPED
+    cancelledStopped.snapshot.elapsedMillis shouldBe 6_789L
+    cancelledStopped.holdAction shouldBe HoldAction.Cancel
+    machine.onHoldElapsed(schedule2.token).snapshot.phase shouldBe TimerPhase.STOPPED
+  }
 }

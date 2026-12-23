@@ -129,17 +129,19 @@ internal object SettingsTestTags {
 
 private val COMPACT_SEGMENTED_CONTENT_PADDING: PaddingValues = PaddingValues(horizontal = 4.dp)
 
-private val TIMER_START_MODE_LABELS: Map<TimerStartMode, Int> =
-  mapOf(
-    TimerStartMode.HOLD to R.string.settings_timer_start_mode_hold,
-    TimerStartMode.INSTANT to R.string.settings_timer_start_mode_instant,
-  )
+@StringRes
+private fun timerStartModeLabelRes(mode: TimerStartMode): Int =
+  when (mode) {
+    TimerStartMode.HOLD -> R.string.settings_timer_start_mode_hold
+    TimerStartMode.INSTANT -> R.string.settings_timer_start_mode_instant
+  }
 
-private val TIMER_LAYOUT_LABELS: Map<TimerLayout, Int> =
-  mapOf(
-    TimerLayout.PADS to R.string.settings_timer_layout_pads,
-    TimerLayout.MINIMAL to R.string.settings_timer_layout_minimal,
-  )
+@StringRes
+private fun timerLayoutLabelRes(layout: TimerLayout): Int =
+  when (layout) {
+    TimerLayout.PADS -> R.string.settings_timer_layout_pads
+    TimerLayout.MINIMAL -> R.string.settings_timer_layout_minimal
+  }
 
 private val TIMER_DECIMALS_OPTIONS: List<Int> =
   (AppSettings.MIN_TIMER_DECIMALS..AppSettings.MAX_TIMER_DECIMALS).toList()
@@ -371,9 +373,7 @@ fun SettingsScreenContent(
           options = TimerStartMode.entries,
           selectedOption = settings.timerStartMode,
           onOptionSelected = onTimerStartModeSelected,
-          optionLabel = { mode ->
-            stringResource(requireNotNull(TIMER_START_MODE_LABELS[mode]))
-          },
+          optionLabel = { mode -> stringResource(timerStartModeLabelRes(mode)) },
           optionTestTag = SettingsTestTags::timerStartModeTag,
         )
         HoldTimeSettingRow(
@@ -389,9 +389,7 @@ fun SettingsScreenContent(
           options = TimerLayout.entries,
           selectedOption = settings.timerLayout,
           onOptionSelected = onTimerLayoutSelected,
-          optionLabel = { layout ->
-            stringResource(requireNotNull(TIMER_LAYOUT_LABELS[layout]))
-          },
+          optionLabel = { layout -> stringResource(timerLayoutLabelRes(layout)) },
           optionTestTag = SettingsTestTags::timerLayoutTag,
         )
         SegmentedSettingRow(

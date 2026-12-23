@@ -16,6 +16,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -50,6 +51,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -172,7 +175,7 @@ fun CubeScramblerApp(
   var isTimerChromeHidden by remember { mutableStateOf(false) }
 
   LaunchedEffect(currentRoute) {
-    if (currentRoute != AppDestination.Timer.route) {
+    if (currentRoute != null && currentRoute != AppDestination.Timer.route) {
       isTimerFullscreen = false
       isTimerChromeHidden = false
     }
@@ -181,16 +184,21 @@ fun CubeScramblerApp(
   val context = LocalContext.current
   val view = LocalView.current
   DisposableEffect(isTimerFullscreen, view) {
+    if (!isTimerFullscreen) {
+      return@DisposableEffect onDispose {}
+    }
     val window = context.findActivity()?.window
     val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-    if (isTimerFullscreen) {
-      controller?.systemBarsBehavior =
-        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-      controller?.hide(WindowInsetsCompat.Type.systemBars())
-    } else {
+    val previousBehavior = controller?.systemBarsBehavior
+    controller?.systemBarsBehavior =
+      WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    controller?.hide(WindowInsetsCompat.Type.systemBars())
+    onDispose {
+      if (previousBehavior != null) {
+        controller.systemBarsBehavior = previousBehavior
+      }
       controller?.show(WindowInsetsCompat.Type.systemBars())
     }
-    onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
   }
 
   val hideChromeInPlace = isTimerScreen && isTimerChromeHidden
@@ -217,6 +225,8 @@ fun CubeScramblerApp(
         },
       )
 
+  val hideChromeSemantics =
+    if (hideChromeInPlace) Modifier.semantics { hideFromAccessibility() } else Modifier
   val hideBars = isSettingsScreen || isTimerFullscreen
 
   Scaffold(
@@ -227,13 +237,15 @@ fun CubeScramblerApp(
       if (!hideBars) {
         Box(modifier = chromeModifier) {
           TopAppBar(
-            title = { Text(text = stringResource(R.string.app_name)) },
+            title = {
+              Text(text = stringResource(R.string.app_name), modifier = hideChromeSemantics)
+            },
             actions = {
               if (isTimerScreen) {
                 IconButton(
                   onClick = { isTimerFullscreen = true },
                   enabled = !hideChromeInPlace,
-                  modifier = Modifier.testTag("timer_fullscreen_button"),
+                  modifier = hideChromeSemantics.testTag("timer_fullscreen_button"),
                 ) {
                   Icon(
                     imageVector = Icons.Rounded.Fullscreen,
@@ -244,6 +256,7 @@ fun CubeScramblerApp(
               IconButton(
                 onClick = { navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true } },
                 enabled = !hideChromeInPlace,
+                modifier = hideChromeSemantics,
               ) {
                 Icon(
                   imageVector = Icons.Rounded.Settings,
@@ -266,6 +279,7 @@ fun CubeScramblerApp(
               NavigationBarItem(
                 selected = selected,
                 enabled = !hideChromeInPlace,
+                modifier = hideChromeSemantics,
                 onClick = {
                   navController.navigate(destination.route) {
                     popUpTo(navController.graph.findStartDestination().id) {
@@ -315,7 +329,11 @@ fun CubeScramblerApp(
           onExitFullscreen = { isTimerFullscreen = false },
           onChromeHiddenChanged = { isTimerChromeHidden = it },
           modifier =
-            if (isTimerFullscreen) Modifier.fillMaxSize() else Modifier.padding(innerPadding),
+            if (isTimerFullscreen) {
+              Modifier.fillMaxSize()
+            } else {
+              Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
+            },
         )
       }
       composable(route = SETTINGS_ROUTE) {
