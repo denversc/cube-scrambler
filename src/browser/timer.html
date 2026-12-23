@@ -155,7 +155,8 @@
         pointer-events: none;
       }
 
-      :root:fullscreen .page-header,
+      :root:fullscreen .page-header .back-link,
+      :root:fullscreen #settings-button,
       :root:fullscreen .page-footer {
         display: none;
       }
@@ -260,7 +261,7 @@
 
       :root:fullscreen[data-timer-rotation="90"] .timer-deck,
       :root:fullscreen[data-timer-rotation="270"] .timer-deck {
-        width: min(720px, calc(100dvh - 48px));
+        width: min(720px, calc(100dvh - 120px));
       }
 
       :root[data-timer-layout="minimal"] .timer-deck {
