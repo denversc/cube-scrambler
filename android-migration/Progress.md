@@ -10,8 +10,8 @@
    - **Binary/Scratch Storage**: Keep emulator screenshots (`m<N>_*.png`) and verbose `scratch/` logs in `/Users/dconeybe/.gemini/antigravity/brain/ec381e0e-1f12-4bee-aa13-ea0e8fb4b12e/` (outside git).
 2. **Subagent Model Selection Policy**:
    - **Default**: Pass `Model: "Gemini Neon Next (Medium)"` explicitly for general subagent tasks (scaffolding, implementation, boilerplate, tests, builds, routine research).
-   - **Deep Reasoning**: Pass `Model: "inherit"` upfront for code review, code analysis, and tracing behavior across multiple files.
-   - **Tie-Breaker & Escalation**: Start with `"Gemini Neon Next (Medium)"`; only escalate other implementation/debugging tasks to `"inherit"` if `"Gemini Neon Next (Medium)"` gets stuck.
+   - **Deep Reasoning**: Pass `Model: "Gemini Pro Next"` explicitly upfront for code review, code analysis, and tracing behavior across multiple files (do not use `"inherit"`).
+   - **Tie-Breaker & Escalation**: Start with `"Gemini Neon Next (Medium)"`; only escalate other implementation/debugging tasks to `"Gemini Pro Next"` if `"Gemini Neon Next (Medium)"` gets stuck.
    - **Error / Fallback Handling**: If `"Gemini Neon Next (Medium)"` fails due to quota exhaustion or model unavailability, **pause and ask the user** before switching models—never switch silently.
 3. **Context Hygiene (All 5 Active)**:
    - **Delegate**: Coordinator delegates exploration, edits, builds, tests, and debugging to subagents; subagents return compact structured summaries only.

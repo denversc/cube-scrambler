@@ -207,8 +207,8 @@ Durable record of planning questions and user decisions for replacing Apache Cap
   - **Scratch**: Redirect bulky build/lint/test logs and helper scripts into `<artifactDir>/scratch/`, and store emulator screenshots under milestone-prefixed filenames in `<artifactDir>/`.
 - **Subagent Model Selection Policy**:
   - **Default (`"Gemini Neon Next (Medium)"`)**: Pass `Model: "Gemini Neon Next (Medium)"` explicitly for general subagent tasks (scaffolding, implementation, boilerplate, tests, builds, routine research).
-  - **Deep Reasoning (`"inherit"`)**: Pass `Model: "inherit"` upfront for tasks requiring deeper reasoning (code review, code analysis, tracing behavior across multiple files).
-  - **Tie-Breaker & Escalation**: Start with `"Gemini Neon Next (Medium)"`; only escalate other implementation/debugging tasks to `"inherit"` if `"Gemini Neon Next (Medium)"` gets stuck.
+  - **Deep Reasoning (`"Gemini Pro Next"`)**: Pass `Model: "Gemini Pro Next"` explicitly upfront for tasks requiring deeper reasoning (code review, code analysis, tracing behavior across multiple files). _(Updated from `"inherit"` so deep-reasoning subagents always use Gemini Pro Next regardless of the main chat's selected model.)_
+  - **Tie-Breaker & Escalation**: Start with `"Gemini Neon Next (Medium)"`; only escalate other implementation/debugging tasks to `"Gemini Pro Next"` if `"Gemini Neon Next (Medium)"` gets stuck.
   - **Error / Fallback Handling**: If `"Gemini Neon Next (Medium)"` fails due to quota exhaustion or model unavailability, pause and ask the user before switching models rather than switching silently.
   - **Persistence Across `/compact`**: Anchored in `OverallDecisions.md`, `ImplementationPlan.md`, and a **"Standing Rules"** section at the top of `Progress.md`.
 
