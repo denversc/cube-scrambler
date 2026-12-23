@@ -1,6 +1,12 @@
-/android/
+android/local.properties
+android/.gradle/
+android/**/build/
+android/.idea/
+android/captures/
+*.iml
 /gh-pages/
 /build/
 /node_modules/
+/worktrees/
 .DS_Store
 /.agents/rules/local-*
