@@ -1,4 +1,6 @@
-import { state, type ThemeMode } from "./state";
+import { type KeyboardShortcutsMode, state, type ThemeMode } from "./state";
+
+const KEYBOARD_SHORTCUTS_MODES: readonly KeyboardShortcutsMode[] = ["on", "off", "auto"];
 
 const SCALE_DEFAULT = 100;
 const SCALE_MAX = 999_999;
@@ -29,6 +31,36 @@ interface ScaleControl {
   upButton: HTMLButtonElement;
 }
 
+export function bindKeyboardShortcutsSelector(): () => void {
+  const buttons = KEYBOARD_SHORTCUTS_MODES.map(mode => {
+    return {
+      button: getButton(`.shortcuts-selector [data-shortcuts-mode="${mode}"]`),
+      mode,
+    };
+  });
+
+  for (const { button, mode } of buttons) {
+    button.addEventListener("click", () => {
+      state.keyboardShortcutsMode = mode;
+      applyKeyboardShortcutsMode(buttons, mode);
+    });
+  }
+
+  const mediaQuery = globalThis.matchMedia("(hover: none) and (pointer: coarse)");
+  applyKeyboardShortcutsMode(buttons, state.keyboardShortcutsMode ?? "auto");
+
+  mediaQuery.addEventListener("change", () => {
+    if ((state.keyboardShortcutsMode ?? "auto") === "auto") {
+      applyKeyboardShortcutsMode(buttons, "auto");
+    }
+  });
+
+  return () => {
+    state.keyboardShortcutsMode = "auto";
+    applyKeyboardShortcutsMode(buttons, "auto");
+  };
+}
+
 export function bindResetAllButton(
   selector: string,
   resetCallbacks: readonly (() => void)[],
@@ -41,6 +73,7 @@ export function bindResetAllButton(
     state.algPllEdgesCollapsed = undefined;
     state.algorithmCubeScale = undefined;
     state.algorithmTextScale = undefined;
+    state.keyboardShortcutsMode = undefined;
     state.scramblerCubeScale = undefined;
     state.scramblerTextScale = undefined;
     state.themeMode = undefined;
@@ -137,6 +170,37 @@ export function bindSettingsDialog(): void {
   });
 }
 
+export function bindShortcutsDialog(): HTMLDialogElement {
+  const shortcutsDialog = document.querySelector("#shortcuts-dialog");
+  if (!(shortcutsDialog instanceof HTMLDialogElement)) {
+    throw new TypeError("unable to find #shortcuts-dialog [err8h4kp2v]");
+  }
+
+  const shortcutsButton = getButton("#shortcuts-button");
+  const shortcutsCloseButton = getButton("#shortcuts-close");
+  const settingsShortcutsHelpButton = getButton("#settings-shortcuts-help");
+
+  shortcutsButton.addEventListener("click", () => {
+    shortcutsDialog.showModal();
+  });
+
+  settingsShortcutsHelpButton.addEventListener("click", () => {
+    shortcutsDialog.showModal();
+  });
+
+  shortcutsCloseButton.addEventListener("click", () => {
+    shortcutsDialog.close();
+  });
+
+  shortcutsDialog.addEventListener("click", event => {
+    if (event.target === shortcutsDialog) {
+      shortcutsDialog.close();
+    }
+  });
+
+  return shortcutsDialog;
+}
+
 export function bindThemeSelector(): () => void {
   const buttons = THEME_MODES.map(mode => {
     return {
@@ -172,6 +236,38 @@ export function bindThemeSelector(): () => void {
     state.themeMode = "auto";
     applyTheme(buttons, "auto");
   };
+}
+
+export function isKeyboardShortcutsEnabled(mode: KeyboardShortcutsMode): boolean {
+  if (mode === "on") {
+    return true;
+  }
+  if (mode === "off") {
+    return false;
+  }
+  return !globalThis.matchMedia("(hover: none) and (pointer: coarse)").matches;
+}
+
+export function shouldHandleGlobalShortcut(event: KeyboardEvent): boolean {
+  return (
+    isKeyboardShortcutsEnabled(state.keyboardShortcutsMode ?? "auto") &&
+    !event.repeat &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    document.querySelector("dialog[open]") === null &&
+    !isInteractiveTarget(event.target)
+  );
+}
+
+function applyKeyboardShortcutsMode(
+  buttons: readonly { button: HTMLButtonElement; mode: KeyboardShortcutsMode }[],
+  mode: KeyboardShortcutsMode,
+): void {
+  document.documentElement.dataset["shortcutsEnabled"] = String(isKeyboardShortcutsEnabled(mode));
+  for (const entry of buttons) {
+    entry.button.setAttribute("aria-pressed", String(entry.mode === mode));
+  }
 }
 
 function applyScale(control: ScaleControl, percent: number): void {
@@ -271,6 +367,14 @@ function getInput(selector: string): HTMLInputElement {
     throw new TypeError(`unable to find ${selector} [err9c4kt1b]`);
   }
   return element;
+}
+
+function isInteractiveTarget(target: unknown): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      ["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(target.tagName))
+  );
 }
 
 function parsePositiveInteger(raw: string): number | undefined {
