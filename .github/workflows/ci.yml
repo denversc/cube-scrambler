@@ -12,7 +12,7 @@ on:
     - cron: "0 11 * * *" # Run nightly at 11am UTC (3am Pacific, 6am Eastern)
 
 env:
-  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.4.5' }}
+  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.5.0' }}
 
 permissions:
   contents: read
