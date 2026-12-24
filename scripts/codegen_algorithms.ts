@@ -1,4 +1,5 @@
 import path from "node:path";
+import { parseArgs } from "node:util";
 
 import { type AlgorithmEntry, type AlgorithmGroupKey, loadAlgorithms } from "./algorithms_loader";
 
@@ -8,10 +9,8 @@ const ALGORITHMS_DIR = path.join(REPO_ROOT, ALGORITHMS_RELATIVE_DIR);
 const TOML_RELATIVE_PATH = `${ALGORITHMS_RELATIVE_DIR}/algorithms.toml`;
 const TOML_PATH = path.join(REPO_ROOT, TOML_RELATIVE_PATH);
 const KOTLIN_OUTPUT_RELATIVE_PATH =
-  "android/app/src/main/kotlin/com/cubescrambler/app/ui/algorithms/AlgorithmsCatalogGenerated.kt";
-const STRINGS_OUTPUT_RELATIVE_PATH = "android/app/src/main/res/values/strings_algorithms_cases.xml";
-const KOTLIN_OUTPUT_PATH = path.join(REPO_ROOT, KOTLIN_OUTPUT_RELATIVE_PATH);
-const STRINGS_OUTPUT_PATH = path.join(REPO_ROOT, STRINGS_OUTPUT_RELATIVE_PATH);
+  "app/src/main/kotlin/com/cubescrambler/app/ui/algorithms/AlgorithmsCatalogGenerated.kt";
+const STRINGS_OUTPUT_RELATIVE_PATH = "app/src/main/res/values/strings_algorithms_cases.xml";
 
 const KOTLIN_GENERATED_HEADER =
   '// GENERATED FILE — DO NOT EDIT DIRECTLY. Run "bun run codegen:algorithms" to regenerate.';
@@ -592,42 +591,45 @@ ${lines.join("\n")}
 }
 
 async function main(): Promise<void> {
-  const args = Bun.argv.slice(2);
-  let checkOnly = false;
-  for (const arg of args) {
-    if (arg === "--check") {
-      checkOnly = true;
-    } else {
-      console.error(`Unknown argument: ${arg}`);
-      process.exitCode = 1;
-      return;
-    }
-  }
+  const { values } = parseArgs({
+    args: Bun.argv.slice(2),
+    options: {
+      "android-dir": { type: "string" },
+      check: { default: false, type: "boolean" },
+    },
+    strict: true,
+  });
 
   const sections = await loadSections();
+  const androidDir = values["android-dir"];
+  if (androidDir === undefined) {
+    return;
+  }
+
+  const resolvedAndroidDir = path.resolve(androidDir);
   const outputs: readonly GeneratedOutput[] = [
     {
       content: renderKotlinFile(sections),
-      path: KOTLIN_OUTPUT_PATH,
+      path: path.join(resolvedAndroidDir, KOTLIN_OUTPUT_RELATIVE_PATH),
       relativePath: KOTLIN_OUTPUT_RELATIVE_PATH,
     },
     {
       content: renderStringsFile(sections),
-      path: STRINGS_OUTPUT_PATH,
+      path: path.join(resolvedAndroidDir, STRINGS_OUTPUT_RELATIVE_PATH),
       relativePath: STRINGS_OUTPUT_RELATIVE_PATH,
     },
   ];
 
-  if (checkOnly) {
+  if (values.check) {
     const errors = await Promise.all(
       outputs.map(async output => {
         const outputFile = Bun.file(output.path);
         if (!(await outputFile.exists())) {
-          return `${output.relativePath} is missing (generated from ${TOML_RELATIVE_PATH}). Run 'bun run codegen:algorithms' to regenerate.`;
+          return `${output.relativePath} is missing (generated from ${TOML_RELATIVE_PATH}). Run 'bun run codegen:algorithms -- --android-dir ${androidDir}' to regenerate.`;
         }
         const existing = await outputFile.text();
         if (existing !== output.content) {
-          return `${output.relativePath} is out of date with ${TOML_RELATIVE_PATH}. Run 'bun run codegen:algorithms' to regenerate.`;
+          return `${output.relativePath} is out of date with ${TOML_RELATIVE_PATH}. Run 'bun run codegen:algorithms -- --android-dir ${androidDir}' to regenerate.`;
         }
         return null;
       }),
