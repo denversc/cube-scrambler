@@ -260,7 +260,16 @@ async function withOriginMainWorktree<T>(
   }
 
   const worktreeDir = await mkdtemp(path.join(tmpdir(), "cube-scrambler-release-"));
-  await runCommand(["git", "worktree", "add", "-b", branchName, worktreeDir, "origin/main"]);
+  await runCommand([
+    "git",
+    "worktree",
+    "add",
+    "--no-track",
+    "-b",
+    branchName,
+    worktreeDir,
+    "origin/main",
+  ]);
   try {
     return await callback(worktreeDir);
   } finally {
@@ -310,7 +319,7 @@ async function runVersionPrStep(options: {
 
     await runCommand(["git", "add", "package.json"], { cwd: worktreeDir });
     await runCommand(["git", "commit", "-m", title], { cwd: worktreeDir });
-    await runCommand(["git", "push", "-u", "origin", branch], { cwd: worktreeDir });
+    await runCommand(["git", "push", "-u", "origin", `${branch}:${branch}`], { cwd: worktreeDir });
 
     const prUrl = await runCommand(
       ["gh", "pr", "create", "--base", "main", "--head", branch, "--title", title, "--body", ""],

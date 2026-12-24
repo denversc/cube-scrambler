@@ -22,9 +22,10 @@ progress in a checklist artifact.
   the `schedule` tool) until completion.
 - **Version-Bump PR Lifecycle**: Delegate branch/worktree creation, `package.json` editing,
   committing, pushing, and PR creation to `scripts/release.ts` (which uses a temporary worktree
-  branched from `origin/main` and removes it afterward). Poll the PR's GitHub Actions checks every
-  **2 minutes** (following the `poll-pr-actions` workflow) until all checks pass (applying
-  `StopAndReport` if any check fails or is cancelled), squash-merge
+  branched from `origin/main` with `--no-track`, pushes explicitly via `${branch}:${branch}` so
+  `push.default=upstream` cannot target `main`, and removes the worktree afterward). Poll the PR's
+  GitHub Actions checks every **2 minutes** (following the `poll-pr-actions` workflow) until all
+  checks pass (applying `StopAndReport` if any check fails or is cancelled), squash-merge
   (`gh pr merge <prNumber> --squash`), delete the local branch if it still exists, and record the
   outcome in the checklist artifact.
 - **Failure Policy (`StopAndReport`)**: If `gh-pages.yml` fails (`conclusion != "success"`) or any
