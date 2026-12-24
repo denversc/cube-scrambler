@@ -8,8 +8,8 @@ description: >-
 
 # Cube Scrambler GitHub Release
 
-Runs the unified Android + Web release process against `origin/main`, delegating deterministic
-`package.json` edits, PR creation, and release-note formatting to `scripts/release.ts`.
+Runs the web release process against `origin/main`, delegating deterministic `package.json` edits
+and PR creation to `scripts/release.ts`.
 
 ## Conventions & Guardrails
 
@@ -17,9 +17,8 @@ Runs the unified Android + Web release process against `origin/main`, delegating
   auto-deletes head branches.
 - **Polling Cadence**: Poll both PR checks and workflow runs every **2 minutes** (`120` seconds via
   the `schedule` tool).
-- **Workflow Failure Policy (`StopAndReport`)**: If `release.yml` or `gh-pages.yml` fails
-  (`conclusion != "success"`), stop immediately, report the failed job/logs and run URL to the user,
-  and wait for instructions.
+- **Workflow Failure Policy (`StopAndReport`)**: If `gh-pages.yml` fails (`conclusion != "success"`),
+  stop immediately, report the failed job/logs and run URL to the user, and wait for instructions.
 
 ---
 
@@ -44,31 +43,10 @@ Runs the unified Android + Web release process against `origin/main`, delegating
     gh pr view <prNumber> --json mergeCommit --jq '.mergeCommit.oid'
     ```
 
-### 2. Run and Poll `release.yml`
+### 2. Deploy Web App via `gh-pages.yml`
 
-1.  Dispatch `.github/workflows/release.yml` from `main` with the 40-character merge commit SHA:
-    ```bash
-    gh workflow run release.yml --ref main -f commit=<SHA>
-    ```
-2.  Locate the dispatched workflow run and poll every **2 minutes** until it completes.
-3.  If `conclusion != "success"`, stop and report (`StopAndReport`).
-
-### 3. Clean Up Draft Release Notes and Publish (Human-in-the-Loop)
-
-1.  Run `scripts/release.ts` to reformat the draft release notes (`## Changes` +
-    `## Full Changelog`):
-    ```bash
-    bun scripts/release.ts clean_release_notes --tag v<newVersion>
-    ```
-2.  Instruct the user to browse to `https://github.com/denversc/cube-scrambler/releases` and publish
-    the draft release.
-3.  Wait for the user's confirmation that the release has been published.
-4.  Verify via GitHub that `v<newVersion>` is published (no longer a draft).
-
-### 4. Deploy Web App via `gh-pages.yml`
-
-1.  Dispatch `.github/workflows/gh-pages.yml` from `main` with the **same** 40-character release
-    commit SHA from Step 1/2:
+1.  Dispatch `.github/workflows/gh-pages.yml` from `main` with the 40-character release commit SHA
+    from Step 1:
     ```bash
     gh workflow run gh-pages.yml --ref main -f commit=<SHA>
     ```
@@ -77,7 +55,7 @@ Runs the unified Android + Web release process against `origin/main`, delegating
 4.  Once complete, share the live URL with the user to test it out:
     `https://denversc.github.io/cube-scrambler/`
 
-### 5. Bump `package.json` to Next `-dev` Version via PR
+### 3. Bump `package.json` to Next `-dev` Version via PR
 
 1.  Run `scripts/release.ts` to create the patch-bump `-dev` PR (`<X.Y.(Z+1)-dev>`):
     ```bash
