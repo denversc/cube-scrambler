@@ -1,0 +1,90 @@
+name: common
+
+on:
+  workflow_dispatch:
+    inputs:
+      bun-version:
+        description: "Bun version to use"
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - ".github/workflows/common.yml"
+      - "common"
+      - "assets/algorithms/oll-antisune.svg"
+      - "assets/algorithms/oll-dot.svg"
+      - "assets/algorithms/oll-h.svg"
+      - "assets/algorithms/oll-l-shape.svg"
+      - "assets/algorithms/oll-l.svg"
+      - "assets/algorithms/oll-line.svg"
+      - "assets/algorithms/oll-pi.svg"
+      - "assets/algorithms/oll-sune.svg"
+      - "assets/algorithms/oll-t.svg"
+      - "assets/algorithms/oll-u.svg"
+      - "assets/algorithms/pll-h.svg"
+      - "assets/algorithms/pll-t.svg"
+      - "assets/algorithms/pll-ua.svg"
+      - "assets/algorithms/pll-ub.svg"
+      - "assets/algorithms/pll-y.svg"
+      - "assets/algorithms/pll-z.svg"
+      - "test/parity_vectors.generated.test.ts"
+  schedule:
+    - cron: "0 11 * * *" # Run nightly at 11am UTC (3am Pacific, 6am Eastern)
+
+env:
+  E5VFCV_BUN_VERSION: ${{ inputs.bun-version || '1.5.0' }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  codegen-check:
+    name: codegen-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
+        with:
+          show-progress: false
+          persist-credentials: false
+          submodules: true
+
+      - name: setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # ratchet:oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: ${{ env.E5VFCV_BUN_VERSION }}
+
+      - name: install dependencies
+        working-directory: common
+        run: bun install --frozen-lockfile
+
+      - name: codegen algorithms
+        working-directory: common
+        run: bun run codegen:algorithms -- --web-dir "${GITHUB_WORKSPACE}"
+
+      - name: codegen parity check
+        working-directory: common
+        run: bun run codegen:parity:check -- --web-dir "${GITHUB_WORKSPACE}"
+
+      - name: fail if generated files changed
+        run: git diff --exit-code
+
+      - name: check workflow paths
+        working-directory: common
+        run: |
+          out_dir="${RUNNER_TEMP}/codegen-outputs"
+          mkdir -p "$out_dir"
+          bun run codegen:algorithms -- --web-dir "$out_dir"
+          bun run codegen:parity -- --web-dir "$out_dir"
+          bun run check:workflow-paths -- \
+            --dir "$out_dir" \
+            --workflow "${GITHUB_WORKSPACE}/.github/workflows/common.yml"

@@ -1,77 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame, #1f2328)" />
-    <rect
-      x="14"
-      y="14"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="32"
-      y="14"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect x="50" y="14" width="16" height="16" rx="2" fill="var(--sticker-off, #9aa4b2)" />
-    <rect
-      x="14"
-      y="32"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="32"
-      y="32"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="50"
-      y="32"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect x="14" y="50" width="16" height="16" rx="2" fill="var(--sticker-off, #9aa4b2)" />
-    <rect
-      x="32"
-      y="50"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="50"
-      y="50"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="14"
-      y="72"
-      width="16"
-      height="5"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="72"
-      y="14"
-      width="5"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
+<svg aria-hidden="true" class="case-diagram" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <rect fill="var(--sticker-off, #9aa4b2)" height="6" rx="3" width="18" x="13" y="67"/>
+  <rect fill="var(--sticker-off, #9aa4b2)" height="18" rx="3" width="6" x="67" y="13"/>
+  <rect fill="var(--cube-frame, #1f2328)" height="60" rx="6" width="60" x="10" y="10"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="14" y="14"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="32" y="14"/>
+  <rect fill="var(--sticker-off, #9aa4b2)" height="16" rx="2" width="16" x="50" y="14"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="14" y="32"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="32" y="32"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="50" y="32"/>
+  <rect fill="var(--sticker-off, #9aa4b2)" height="16" rx="2" width="16" x="14" y="50"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="32" y="50"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="50" y="50"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="4" rx="2" width="16" x="14" y="68"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="4" x="68" y="14"/>
 </svg>
