@@ -1,108 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="case-diagram" viewBox="0 0 80 80" aria-hidden="true">
-    <defs>
-      <marker
-        id="arr-z"
-        viewBox="0 0 10 10"
-        refX="5.25"
-        refY="5"
-        markerWidth="5"
-        markerHeight="5"
-        orient="auto-start-reverse"
-      >
-        <path d="M 0 1 L 7.5 5 L 0 9 L 1.5 5 z" fill="var(--arrow-color, #f8fafc)" />
-      </marker>
-    </defs>
-    <rect x="10" y="10" width="60" height="60" rx="6" fill="var(--cube-frame, #1f2328)" />
-    <rect
-      x="14"
-      y="14"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="32"
-      y="14"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="50"
-      y="14"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="14"
-      y="32"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="32"
-      y="32"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="50"
-      y="32"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="14"
-      y="50"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="32"
-      y="50"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <rect
-      x="50"
-      y="50"
-      width="16"
-      height="16"
-      rx="2"
-      fill="var(--sticker-yellow, #facc15)"
-    />
-    <line
-      x1="40"
-      y1="22"
-      x2="58"
-      y2="40"
-      stroke="var(--arrow-color, #f8fafc)"
-      stroke-width="3"
-      marker-start="url(#arr-z)"
-      marker-end="url(#arr-z)"
-    />
-    <line
-      x1="22"
-      y1="40"
-      x2="40"
-      y2="58"
-      stroke="var(--arrow-color, #f8fafc)"
-      stroke-width="3"
-      marker-start="url(#arr-z)"
-      marker-end="url(#arr-z)"
-    />
+<svg aria-hidden="true" class="case-diagram" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <rect fill="var(--cube-frame, #1f2328)" height="60" rx="6" width="60" x="10" y="10"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="14" y="14" opacity="var(--sticker-pll-inactive-opacity, 0.45)"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="32" y="14"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="50" y="14" opacity="var(--sticker-pll-inactive-opacity, 0.45)"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="14" y="32"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="32" y="32" opacity="var(--sticker-pll-inactive-opacity, 0.45)"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="50" y="32"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="14" y="50" opacity="var(--sticker-pll-inactive-opacity, 0.45)"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="32" y="50"/>
+  <rect fill="var(--sticker-yellow, #facc15)" height="16" rx="2" width="16" x="50" y="50" opacity="var(--sticker-pll-inactive-opacity, 0.45)"/>
+  <path d="M 43.71 25.71 L 54.29 36.29" fill="none" stroke="var(--arrow-outline, #000000)" stroke-width="3.8"/>
+  <path d="M 25.71 43.71 L 36.29 54.29" fill="none" stroke="var(--arrow-outline, #000000)" stroke-width="3.8"/>
+  <path d="M 54.29 27.8 L 58 40 L 45.8 36.29 L 51.64 33.64 Z" fill="var(--arrow-outline, #000000)" stroke="var(--arrow-outline, #000000)" stroke-linejoin="round" stroke-width="1.6"/>
+  <path d="M 43.71 34.2 L 40 22 L 52.2 25.71 L 46.36 28.36 Z" fill="var(--arrow-outline, #000000)" stroke="var(--arrow-outline, #000000)" stroke-linejoin="round" stroke-width="1.6"/>
+  <path d="M 36.29 45.8 L 40 58 L 27.8 54.29 L 33.64 51.64 Z" fill="var(--arrow-outline, #000000)" stroke="var(--arrow-outline, #000000)" stroke-linejoin="round" stroke-width="1.6"/>
+  <path d="M 25.71 52.2 L 22 40 L 34.2 43.71 L 28.36 46.36 Z" fill="var(--arrow-outline, #000000)" stroke="var(--arrow-outline, #000000)" stroke-linejoin="round" stroke-width="1.6"/>
+  <path d="M 43.71 25.71 L 54.29 36.29" fill="none" stroke="var(--arrow-color, #f8fafc)" stroke-width="2.2"/>
+  <path d="M 25.71 43.71 L 36.29 54.29" fill="none" stroke="var(--arrow-color, #f8fafc)" stroke-width="2.2"/>
+  <path d="M 54.29 27.8 L 58 40 L 45.8 36.29 L 51.64 33.64 Z" fill="var(--arrow-color, #f8fafc)"/>
+  <path d="M 43.71 34.2 L 40 22 L 52.2 25.71 L 46.36 28.36 Z" fill="var(--arrow-color, #f8fafc)"/>
+  <path d="M 36.29 45.8 L 40 58 L 27.8 54.29 L 33.64 51.64 Z" fill="var(--arrow-color, #f8fafc)"/>
+  <path d="M 25.71 52.2 L 22 40 L 34.2 43.71 L 28.36 46.36 Z" fill="var(--arrow-color, #f8fafc)"/>
 </svg>
