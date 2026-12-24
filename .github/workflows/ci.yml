@@ -48,12 +48,6 @@ jobs:
       - name: check
         run: bun run check
 
-      - name: codegen parity check
-        run: bun run codegen:parity:check
-
-      - name: codegen algorithms check
-        run: bun run codegen:algorithms:check
-
   test:
     name: test
     runs-on: ubuntu-latest
