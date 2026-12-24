@@ -1,6 +1,6 @@
 [lint]
 typeAware = true
-ignorePatterns = ["android/", "build/", "gh-pages/", "node_modules/"]
+ignorePatterns = ["build/", "gh-pages/", "node_modules/"]
 
 [lint.categories]
 correctness = "error"
