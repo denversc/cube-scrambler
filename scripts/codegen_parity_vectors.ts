@@ -1,4 +1,5 @@
 import path from "node:path";
+import { parseArgs } from "node:util";
 
 import { isMove, type Move, Moves } from "../src/cube";
 
@@ -6,10 +7,9 @@ const REPO_ROOT = path.resolve(import.meta.dir, "..");
 const TOML_RELATIVE_PATH = "test-vectors/cube_parity.toml";
 const TS_OUTPUT_RELATIVE_PATH = "test/parity_vectors.generated.test.ts";
 const KOTLIN_OUTPUT_RELATIVE_PATH =
-  "android/cube/src/test/kotlin/com/cubescrambler/cube/ParityVectorsGeneratedTest.kt";
+  "cube/src/test/kotlin/com/cubescrambler/cube/ParityVectorsGeneratedTest.kt";
 const TOML_PATH = path.join(REPO_ROOT, TOML_RELATIVE_PATH);
 const TS_OUTPUT_PATH = path.join(REPO_ROOT, TS_OUTPUT_RELATIVE_PATH);
-const KOTLIN_OUTPUT_PATH = path.join(REPO_ROOT, KOTLIN_OUTPUT_RELATIVE_PATH);
 const STICKERS_PATTERN = /^[GBROWY]{54}$/u;
 const VECTOR_NAME_PATTERN = /^[A-Za-z0-9_-]{1,64}$/u;
 const PRINT_WIDTH = 100;
@@ -259,37 +259,37 @@ ${tests.join("\n\n")}
 }
 
 async function main(): Promise<void> {
-  const args = Bun.argv.slice(2);
-  let checkOnly = false;
-  for (const arg of args) {
-    if (arg === "--check") {
-      checkOnly = true;
-    } else {
-      console.error(`Unknown argument: ${arg}`);
-      process.exitCode = 1;
-      return;
-    }
-  }
+  const { values } = parseArgs({
+    args: Bun.argv.slice(2),
+    options: {
+      "android-dir": { type: "string" },
+      check: { default: false, type: "boolean" },
+    },
+    strict: true,
+  });
 
   const tomlText = await Bun.file(TOML_PATH).text();
   const parsed: unknown = Bun.TOML.parse(tomlText);
   const vectors = parseVectors(parsed);
   validateVectorCoverage(vectors);
 
-  const outputs: readonly GeneratedOutput[] = [
+  const outputs: GeneratedOutput[] = [
     {
       content: renderTypeScriptFile(vectors),
       path: TS_OUTPUT_PATH,
       relativePath: TS_OUTPUT_RELATIVE_PATH,
     },
-    {
-      content: renderKotlinFile(vectors),
-      path: KOTLIN_OUTPUT_PATH,
-      relativePath: KOTLIN_OUTPUT_RELATIVE_PATH,
-    },
   ];
+  const androidDir = values["android-dir"];
+  if (androidDir !== undefined) {
+    outputs.push({
+      content: renderKotlinFile(vectors),
+      path: path.join(path.resolve(androidDir), KOTLIN_OUTPUT_RELATIVE_PATH),
+      relativePath: KOTLIN_OUTPUT_RELATIVE_PATH,
+    });
+  }
 
-  if (checkOnly) {
+  if (values.check) {
     const errors = await Promise.all(
       outputs.map(async output => {
         const outputFile = Bun.file(output.path);
