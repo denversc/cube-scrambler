@@ -17,8 +17,9 @@ and PR creation to `scripts/release.ts`.
   auto-deletes head branches.
 - **Polling Cadence**: Poll both PR checks and workflow runs every **2 minutes** (`120` seconds via
   the `schedule` tool).
-- **Workflow Failure Policy (`StopAndReport`)**: If `gh-pages.yml` fails (`conclusion != "success"`),
-  stop immediately, report the failed job/logs and run URL to the user, and wait for instructions.
+- **Workflow Failure Policy (`StopAndReport`)**: If `gh-pages.yml` fails
+  (`conclusion != "success"`), stop immediately, report the failed job/logs and run URL to the user,
+  and wait for instructions.
 
 ---
 

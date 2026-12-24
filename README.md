@@ -2,7 +2,8 @@
 
 A 3×3 Rubik's Cube scrambler, 2D net visualizer, move optimizer, white-cross solver, 2-Look OLL/PLL
 algorithm reference, and solve timer — available as a TypeScript CLI and web app (powered by Bun).
-The native Android app lives in [cube-scrambler-android](https://github.com/denversc/cube-scrambler-android).
+The native Android app lives in
+[cube-scrambler-android](https://github.com/denversc/cube-scrambler-android).
 
 **[Try it online →](https://denversc.github.io/cube-scrambler)**
 
